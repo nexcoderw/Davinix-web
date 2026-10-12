@@ -1,0 +1,9 @@
+# Media streaming standard
+
+Use authenticated, short-lived multipart direct uploads with per-role size quotas and an allowlist of containers/codecs; verify magic bytes and scan before processing. Celery probes media, transcodes multiple HLS renditions, creates thumbnails/posters, validates duration/audio, and records failures. Original and derivatives use immutable object keys.
+
+The Phase 3 foundation stores private object keys in `MediaAsset`, tracks pending/processing/ready/failed state, and authorizes ten-minute `PlaybackSession` records. Configure `MEDIA_DELIVERY_BASE_URL` with an HTTPS media origin that validates the signed token before serving an object. The current Celery inspection task records a configuration or FFmpeg failure honestly; it is not a completed upload, probing, thumbnail, cleanup, or HLS-transcoding pipeline. Do not mark assets ready until an external processor has produced and validated the manifest. DRM is not implemented or claimed.
+
+Interactive video scenes reference the same ready HLS `MediaAsset` records and reuse user-owned short-lived playback sessions. Story APIs never expose storage keys. Text-preview scenes are permitted only as explicitly labeled development content; all other published scene types fail graph validation unless a ready HLS asset exists. Clients load one authorized scene at a time and dispose the previous player during transitions.
+
+Publish only after ownership declaration, moderation, metadata completion, and successful processing. Playback APIs authorize entitlement and return short-lived CDN URLs/cookies; never expose permanent private objects. Record resumable playback separately from media. Support copyright reports, evidence preservation, timely takedown, appeal, and repeat-infringer policy. Lifecycle jobs remove abandoned uploads and expired derivatives while respecting legal holds and retention.
