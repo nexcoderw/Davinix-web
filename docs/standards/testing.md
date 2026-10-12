@@ -1,0 +1,17 @@
+# Testing standard
+
+Administration coverage includes ordinary-user denial, least-privilege capabilities, escalation prevention, restriction and restoration, creator verification, publication decisions, moderation closure, financial isolation, payout review, setting validation, audit creation, analytics authorization, and honest health reporting.
+
+Billing coverage verifies backend products, checkout authorization, signatures, duplicate events, failed/pending payments, subscription lifecycle, ledger accuracy, insufficient and concurrent reservations on PostgreSQL, settlement/release, refund idempotency, earnings authorization, payout limits, premium playback, and sandbox isolation. Tests never call live providers or transfer money.
+
+Use pytest/pytest-django for backend units, API tests, permissions, and transactions; use Flutter unit, widget, golden where stable, and integration tests for journeys. Required coverage includes authentication/authorization, catalog/playback metadata, creator upload/publish, story branches, AI creation/credit settlement, payment and webhook idempotency, moderation, navigation, and key viewer/creator journeys.
+
+Tests are deterministic, isolated, and assert outcomes rather than implementation. Factories must not hide meaningful setup. CI runs formatting, linting, migrations checks, tests, and build checks. A flaky test is quarantined only with an owner, issue, and deadline. Production regressions receive a failing test before the fix where feasible.
+
+Authentication coverage includes registration validation and duplicates, generic login failures, unauthorized profile access, role-field protection, refresh rotation, logout revocation, reset-request enumeration resistance, reset expiration/reuse, and throttling. Email tests use an in-memory backend; they never contact an external provider. Flutter auth tests use repository/provider overrides rather than live services.
+
+Catalog coverage must verify genre/list/detail visibility, filters, search, pagination, season/episode ordering, watchlist authentication and uniqueness, progress completion, playback readiness/ownership, signed delivery redirects, and explicit media-processing failure state. Flutter discovery tests should override `movieRepositoryProvider`; tests must never depend on a live API or network images. Run locally with `venv/bin/python -m pytest backend/tests`, `flutter analyze`, and `flutter test` from their documented project directories.
+
+Interactive coverage verifies graph publication rules, reachability and cycle rejection, available characters, customization allowlists, session ownership, version restoration, valid and invalid transitions, idempotent duplicate submissions, ending detection, restart behavior, unpublished-story restrictions, countdown presentation, preview labeling, and navigation guards. Transaction tests must use a PostgreSQL CI job before production because SQLite cannot reproduce PostgreSQL row-lock behavior.
+
+Community coverage verifies public-profile privacy, owner-only editing, published-movie visibility, retry-safe follows, self-follow rejection, authoritative counts, one-level comment replies, comment/review ownership, valid rating aggregates, report behavior, recipient-isolated notifications, preferences, and staff-only audited moderation. Flutter community tests override Riverpod repositories/providers and cover profiles, follower lists, comment/reply presentation, star input, notification lists/badges, empty/error states, and navigation.
