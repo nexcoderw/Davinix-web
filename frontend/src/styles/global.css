@@ -1,0 +1,122 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--color-bg);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--color-text);
+  background: var(--gradient-cinematic);
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-lavender);
+  outline-offset: 3px;
+}
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  overflow: hidden;
+  padding: var(--space-6);
+}
+
+.ambient-glow {
+  position: absolute;
+  z-index: -1;
+  width: min(42rem, 80vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.22;
+}
+
+.ambient-glow--primary {
+  top: -24rem;
+  right: -8rem;
+  background: var(--color-primary);
+}
+
+.ambient-glow--secondary {
+  bottom: -26rem;
+  left: -12rem;
+  background: #2563eb;
+}
+
+.glass-panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--glass-fill);
+  box-shadow: var(--shadow-glass), var(--shadow-glow);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  -webkit-backdrop-filter: blur(var(--glass-blur))
+    saturate(var(--glass-saturation));
+}
+
+.welcome-panel {
+  width: min(52rem, 100%);
+  padding: clamp(var(--space-8), 8vw, var(--space-16));
+}
+
+.eyebrow {
+  color: var(--color-lavender);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+h1 {
+  max-width: 14ch;
+  margin: var(--space-4) 0;
+  font-size: clamp(2.25rem, 7vw, 4.75rem);
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+}
+
+p {
+  max-width: 58ch;
+  color: var(--color-text-muted);
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  line-height: 1.65;
+}
+
+.foundation-status {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--space-6);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--gradient-brand);
+  box-shadow: 0 12px 32px rgb(109 40 217 / 35%);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-panel {
+    background: var(--glass-fill-strong);
+  }
+}
