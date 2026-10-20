@@ -9,11 +9,14 @@
   }
 }
 
-.welcome-panel {
+.welcome-panel,
+.login-card,
+.account-card,
+.state-card {
   animation: enter-panel var(--duration-emphasis) var(--ease-emphasis) both;
 }
 
-.foundation-status {
+.button {
   transition:
     transform var(--duration-fast) var(--ease-standard),
     filter var(--duration-standard) var(--ease-standard),
