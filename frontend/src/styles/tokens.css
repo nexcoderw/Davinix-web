@@ -1,18 +1,23 @@
 :root {
   color-scheme: dark;
   --color-bg: #090817;
+  --color-bg-deep: #05040d;
   --color-bg-raised: #11101e;
   --color-surface: #1c1930;
   --color-surface-strong: #292343;
+  --color-surface-soft: rgb(28 25 48 / 72%);
   --color-primary: #8b5cf6;
   --color-primary-bright: #a855f7;
+  --color-accent-blue: #2563eb;
   --color-lavender: #c5a3ff;
   --color-text: #f5f3ff;
   --color-text-muted: #b9b4ca;
   --color-border: rgb(197 163 255 / 28%);
+  --color-border-subtle: rgb(185 180 202 / 16%);
   --color-error: #ff5c77;
   --color-success: #3ddc97;
   --color-warning: #ffbe55;
+  --color-black: #000000;
   --glass-fill: rgb(28 25 48 / 62%);
   --glass-fill-strong: rgb(28 25 48 / 82%);
   --glass-blur: 20px;
@@ -32,7 +37,9 @@
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
+  --space-10: 2.5rem;
   --space-8: 2rem;
   --space-12: 3rem;
   --space-16: 4rem;
@@ -40,8 +47,13 @@
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
+  --radius-round: 999px;
   --shadow-glass: 0 24px 80px rgb(0 0 0 / 38%);
   --shadow-glow: 0 0 48px rgb(139 92 246 / 28%);
+  --shadow-card: 0 18px 48px rgb(0 0 0 / 32%);
+  --content-max: 90rem;
+  --header-height: 4.75rem;
+  --mobile-nav-height: 4.5rem;
   --duration-fast: 140ms;
   --duration-standard: 240ms;
   --duration-emphasis: 420ms;
