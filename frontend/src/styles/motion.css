@@ -9,6 +9,12 @@
   }
 }
 
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
 .welcome-panel,
 .login-card,
 .account-card,
@@ -21,6 +27,17 @@
     transform var(--duration-fast) var(--ease-standard),
     filter var(--duration-standard) var(--ease-standard),
     box-shadow var(--duration-standard) var(--ease-standard);
+}
+
+.movie-card__art {
+  transition:
+    transform var(--duration-standard) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.movie-card:hover .movie-card__art {
+  border-color: var(--color-border);
+  transform: translateY(-4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
