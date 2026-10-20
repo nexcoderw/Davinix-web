@@ -5,8 +5,8 @@ import { Icon } from "@/components/icons/Icon";
 
 const navigation = [
   { label: "Home", href: "/" },
-  { label: "Explore", href: "/#catalog" },
-  { label: "Search", href: "/#catalog" },
+  { label: "Explore", href: "/explore" },
+  { label: "Search", href: "/search" },
   { label: "Create", href: "/#create" },
   { label: "My Library", href: "/account" },
 ];
@@ -26,7 +26,7 @@ export function SiteHeader() {
         <div className="header-actions">
           <Link
             className="icon-button"
-            href="/#catalog"
+            href="/search"
             aria-label="Search catalog"
           >
             <Icon name="search" />
