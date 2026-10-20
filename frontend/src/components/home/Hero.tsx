@@ -15,7 +15,7 @@ export function Hero({ title }: { title: CatalogTitle | null }) {
             comes next.
           </p>
           <div className="button-row">
-            <Link className="button button--primary" href="#catalog">
+            <Link className="button button--primary" href="/explore">
               Explore the catalog <Icon name="arrow" />
             </Link>
             <Link className="button button--secondary" href="#create">
@@ -49,10 +49,10 @@ export function Hero({ title }: { title: CatalogTitle | null }) {
         <p className="hero__meta">{meta}</p>
         <p className="hero__synopsis">{title.synopsis}</p>
         <div className="button-row">
-          <a className="button button--primary" href="#catalog">
+          <Link className="button button--primary" href={`/movies/${title.id}`}>
             <Icon name="play" />
-            Explore titles
-          </a>
+            View details
+          </Link>
           {title.isInteractive && (
             <span className="hero__label">Interactive story</span>
           )}
