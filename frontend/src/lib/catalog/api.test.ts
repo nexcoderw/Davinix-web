@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getHomeCatalog } from "./api";
+import {
+  CatalogError,
+  getHomeCatalog,
+  getMovieDetail,
+  getStoryDetail,
+  searchCatalog,
+} from "./api";
+
+const stableId = "123e4567-e89b-42d3-a456-426614174000";
 
 const movie = {
   id: "1",
@@ -76,5 +84,56 @@ describe("catalog API", () => {
     await expect(getHomeCatalog(fetcher)).rejects.toMatchObject({
       kind: "service",
     });
+  });
+
+  it("encodes search terms and returns only typed catalog records", async () => {
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ results: [movie, { title: "invalid" }] }), {
+        status: 200,
+      }),
+    );
+    await expect(searchCatalog("lost kingdom", fetcher)).resolves.toHaveLength(
+      1,
+    );
+    expect(fetcher).toHaveBeenCalledWith(
+      expect.stringContaining("q=lost+kingdom"),
+      expect.any(Object),
+    );
+  });
+
+  it("rejects unsafe identifiers before requesting movie details", async () => {
+    const fetcher = vi.fn();
+    await expect(getMovieDetail("../private", fetcher)).rejects.toEqual(
+      expect.objectContaining<Partial<CatalogError>>({ kind: "notFound" }),
+    );
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("loads public interactive story metadata and available characters", async () => {
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          id: stableId,
+          movie_id: stableId,
+          title: "The Last Gate",
+          description: "Choose a path.",
+          version: 2,
+          estimated_duration_minutes: 24,
+          characters: [
+            {
+              id: stableId,
+              name: "Traveler",
+              description: "A determined explorer.",
+              image_url: "https://media.example.test/traveler.jpg",
+              role: "Hero",
+            },
+          ],
+        }),
+        { status: 200 },
+      ),
+    );
+    await expect(getStoryDetail(stableId, fetcher)).resolves.toEqual(
+      expect.objectContaining({ title: "The Last Gate", version: 2 }),
+    );
   });
 });
