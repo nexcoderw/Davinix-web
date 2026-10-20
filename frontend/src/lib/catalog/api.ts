@@ -1,4 +1,11 @@
-import type { CatalogTitle, Genre, HomeCatalog } from "./types";
+import type {
+  CatalogTitle,
+  ExploreCatalog,
+  Genre,
+  HomeCatalog,
+  InteractiveStory,
+  StoryCharacter,
+} from "./types";
 
 interface DjangoGenre {
   id: unknown;
@@ -14,12 +21,16 @@ interface DjangoMovie {
   content_type: unknown;
   source_type: unknown;
   creator_name: unknown;
+  creator_profile_id: unknown;
   release_date: unknown;
   duration_seconds: unknown;
   age_rating: unknown;
   poster_url: unknown;
   backdrop_url: unknown;
+  trailer_url: unknown;
+  is_featured: unknown;
   is_interactive: unknown;
+  access_type: unknown;
   is_playable: unknown;
   genres: unknown;
 }
@@ -31,14 +42,22 @@ interface PaginatedResponse {
 type Fetcher = typeof fetch;
 
 export class CatalogError extends Error {
-  constructor(readonly kind: "offline" | "service") {
+  constructor(readonly kind: "offline" | "service" | "notFound") {
     super(
       kind === "offline"
         ? "The catalog is currently unreachable."
-        : "The catalog is temporarily unavailable.",
+        : kind === "notFound"
+          ? "This title could not be found."
+          : "The catalog is temporarily unavailable.",
     );
     this.name = "CatalogError";
   }
+}
+
+export function isStableId(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(
+    value,
+  );
 }
 
 function catalogUrl(path: string): string {
@@ -62,7 +81,7 @@ function parseGenres(value: unknown): Genre[] {
   });
 }
 
-function parseMovie(value: unknown): CatalogTitle | null {
+export function parseMovie(value: unknown): CatalogTitle | null {
   if (!value || typeof value !== "object") return null;
   const movie = value as DjangoMovie;
   const id = stringValue(movie.id);
@@ -89,6 +108,10 @@ function parseMovie(value: unknown): CatalogTitle | null {
     contentType,
     sourceType,
     creatorName: stringValue(movie.creator_name),
+    creatorProfileId:
+      typeof movie.creator_profile_id === "string"
+        ? movie.creator_profile_id
+        : null,
     releaseDate:
       typeof movie.release_date === "string" ? movie.release_date : null,
     durationSeconds:
@@ -98,16 +121,16 @@ function parseMovie(value: unknown): CatalogTitle | null {
     ageRating: stringValue(movie.age_rating),
     posterUrl: stringValue(movie.poster_url),
     backdropUrl: stringValue(movie.backdrop_url),
+    trailerUrl: stringValue(movie.trailer_url),
+    isFeatured: movie.is_featured === true,
     isInteractive: movie.is_interactive === true,
+    accessType: movie.access_type === "premium" ? "premium" : "free",
     isPlayable: movie.is_playable === true,
     genres: parseGenres(movie.genres),
   };
 }
 
-async function fetchList(
-  path: string,
-  fetcher: Fetcher,
-): Promise<CatalogTitle[]> {
+async function requestJson(path: string, fetcher: Fetcher): Promise<unknown> {
   let response: Response;
   try {
     response = await fetcher(catalogUrl(path), {
@@ -119,17 +142,153 @@ async function fetchList(
     if (error instanceof CatalogError) throw error;
     throw new CatalogError("offline");
   }
+  if (response.status === 404) throw new CatalogError("notFound");
   if (!response.ok) throw new CatalogError("service");
-  let body: PaginatedResponse;
   try {
-    body = (await response.json()) as PaginatedResponse;
+    return (await response.json()) as unknown;
   } catch {
     throw new CatalogError("service");
   }
+}
+
+async function fetchList(
+  path: string,
+  fetcher: Fetcher,
+): Promise<CatalogTitle[]> {
+  const body = (await requestJson(path, fetcher)) as PaginatedResponse;
   if (!Array.isArray(body.results)) throw new CatalogError("service");
   return body.results
     .map(parseMovie)
     .filter((movie): movie is CatalogTitle => movie !== null);
+}
+
+export async function getGenres(fetcher: Fetcher = fetch): Promise<Genre[]> {
+  const body = (await requestJson("genres/", fetcher)) as
+    PaginatedResponse | unknown[];
+  const values = Array.isArray(body)
+    ? body
+    : Array.isArray(body.results)
+      ? body.results
+      : null;
+  if (!values) throw new CatalogError("service");
+  return parseGenres(values);
+}
+
+export async function getExploreCatalog(
+  filters: { genre?: string; contentType?: string } = {},
+  fetcher: Fetcher = fetch,
+): Promise<ExploreCatalog> {
+  const query = new URLSearchParams({ page_size: "18" });
+  if (filters.genre) query.set("genre", filters.genre);
+  if (filters.contentType === "movie" || filters.contentType === "series")
+    query.set("content_type", filters.contentType);
+  const [genres, featured, recommended, recent, all] = await Promise.all([
+    getGenres(fetcher),
+    fetchList(`movies/featured/?${query}`, fetcher),
+    fetchList(`movies/recommended/?${query}`, fetcher),
+    fetchList(`movies/recent/?${query}`, fetcher),
+    fetchList(`movies/?${query}`, fetcher),
+  ]);
+  return {
+    genres,
+    featured,
+    recommended,
+    recent,
+    stories: all.filter((title) => title.isInteractive),
+  };
+}
+
+export async function searchCatalog(
+  query: string,
+  fetcher: Fetcher = fetch,
+): Promise<CatalogTitle[]> {
+  const value = query.trim().slice(0, 120);
+  if (!value) return [];
+  return fetchList(
+    `movies/search/?${new URLSearchParams({ q: value })}`,
+    fetcher,
+  );
+}
+
+export async function getMovieDetail(
+  id: string,
+  fetcher: Fetcher = fetch,
+): Promise<CatalogTitle> {
+  if (!isStableId(id)) throw new CatalogError("notFound");
+  const movie = parseMovie(await requestJson(`movies/${id}/`, fetcher));
+  if (!movie) throw new CatalogError("service");
+  return movie;
+}
+
+function parseCharacter(value: unknown): StoryCharacter | null {
+  if (!value || typeof value !== "object") return null;
+  const item = value as Record<string, unknown>;
+  const id = stringValue(item.id);
+  const name = stringValue(item.name);
+  if (!id || !name) return null;
+  return {
+    id,
+    name,
+    description: stringValue(item.description),
+    imageUrl: stringValue(item.image_url),
+    role: stringValue(item.role),
+  };
+}
+
+function parseStory(value: unknown): InteractiveStory | null {
+  if (!value || typeof value !== "object") return null;
+  const item = value as Record<string, unknown>;
+  const id = stringValue(item.id);
+  const movieId = stringValue(item.movie_id);
+  const title = stringValue(item.title);
+  if (!id || !movieId || !title) return null;
+  return {
+    id,
+    movieId,
+    title,
+    description: stringValue(item.description),
+    version: typeof item.version === "number" ? item.version : 1,
+    estimatedDurationMinutes:
+      typeof item.estimated_duration_minutes === "number"
+        ? item.estimated_duration_minutes
+        : null,
+    characters: Array.isArray(item.characters)
+      ? item.characters
+          .map(parseCharacter)
+          .filter(
+            (character): character is StoryCharacter => character !== null,
+          )
+      : [],
+  };
+}
+
+export async function getStoryDetail(
+  id: string,
+  fetcher: Fetcher = fetch,
+): Promise<InteractiveStory> {
+  if (!isStableId(id)) throw new CatalogError("notFound");
+  const story = parseStory(
+    await requestJson(`interactive/stories/${id}/`, fetcher),
+  );
+  if (!story) throw new CatalogError("service");
+  return story;
+}
+
+export async function getMovieStory(
+  movieId: string,
+  fetcher: Fetcher = fetch,
+): Promise<InteractiveStory | null> {
+  if (!isStableId(movieId)) return null;
+  try {
+    const story = parseStory(
+      await requestJson(`movies/${movieId}/interactive/`, fetcher),
+    );
+    if (!story) throw new CatalogError("service");
+    return story;
+  } catch (error) {
+    if (error instanceof CatalogError && error.kind === "notFound") return null;
+    throw error;
+  }
 }
 
 export async function getHomeCatalog(
