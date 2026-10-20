@@ -27,7 +27,7 @@ async function readError(response: Response): Promise<BrowserAuthError> {
   }
 }
 
-async function csrfToken(): Promise<string> {
+export async function browserCsrfToken(): Promise<string> {
   const response = await fetch("/api/auth/csrf", {
     credentials: "same-origin",
     cache: "no-store",
@@ -42,7 +42,7 @@ async function csrfToken(): Promise<string> {
 export async function browserSignIn(
   credentials: Credentials,
 ): Promise<AuthenticatedUser> {
-  const csrf = await csrfToken();
+  const csrf = await browserCsrfToken();
   const response = await fetch("/api/auth/login", {
     method: "POST",
     credentials: "same-origin",
@@ -63,7 +63,7 @@ export async function browserCurrentUser(): Promise<AuthenticatedUser> {
 }
 
 export async function browserSignOut(): Promise<void> {
-  const csrf = await csrfToken();
+  const csrf = await browserCsrfToken();
   const response = await fetch("/api/auth/logout", {
     method: "POST",
     credentials: "same-origin",
