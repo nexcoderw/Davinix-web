@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">DANIVIX</title>
+  <defs>
+    <linearGradient id="a" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C5A3FF"/>
+      <stop offset=".48" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#C026D3"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#a)" d="M14 9.8c0-3.4 3.8-5.5 6.7-3.7l33.4 20.4a6.4 6.4 0 0 1 0 10.9L20.7 57.9c-2.9 1.8-6.7-.3-6.7-3.7V9.8Z"/>
+  <path fill="#090817" fill-opacity=".72" d="m27 21.7 17 10.4-17 10.4V21.7Z"/>
+</svg>
