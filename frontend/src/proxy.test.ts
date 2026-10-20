@@ -19,4 +19,17 @@ describe("protected route proxy", () => {
     });
     expect(proxy(request).headers.get("x-middleware-next")).toBe("1");
   });
+
+  it("protects movie watching and interactive reading with their return path", () => {
+    for (const path of [
+      "/movies/123e4567-e89b-42d3-a456-426614174000/watch",
+      "/stories/123e4567-e89b-42d3-a456-426614174000/read",
+    ]) {
+      const response = proxy(new NextRequest(`https://danivix.test${path}`));
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toContain(
+        `returnTo=${encodeURIComponent(path)}`,
+      );
+    }
+  });
 });
