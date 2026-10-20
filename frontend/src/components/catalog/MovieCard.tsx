@@ -16,7 +16,7 @@ function metadata(title: CatalogTitle): string {
 
 export function MovieCard({ title }: { title: CatalogTitle }) {
   return (
-    <article className="movie-card">
+    <Link className="movie-card" href={`/movies/${title.id}`}>
       <div className="movie-card__art">
         <MediaArtwork src={title.posterUrl} alt={title.title} />
         <div className="movie-card__badges">
@@ -28,6 +28,7 @@ export function MovieCard({ title }: { title: CatalogTitle }) {
         <h3>{title.title}</h3>
         <p>{metadata(title)}</p>
       </div>
-    </article>
+    </Link>
   );
 }
+import Link from "next/link";
