@@ -1,8 +1,14 @@
 # Web API standard
 
-Use the configured Django `/api/v1/` base URL through a single typed transport
-layer. Components must not call `fetch` directly. Define request and response
-types at the feature boundary and parse untrusted responses before use.
+Use the configured Django `/api/v1/` base URL through a single typed,
+server-only transport layer. Components may call only same-origin web Route
+Handlers and must never call Django directly. Define request and response types
+at the feature boundary and parse untrusted responses before use.
+
+JWT access and refresh values remain inside the server boundary in `HttpOnly`
+cookies. Never serialize tokens into props, client state, storage, logs, or
+error responses. Cookie-authenticated mutations require same-origin validation
+and a double-submit CSRF token.
 
 Never hardcode application records, prices, plan benefits, account roles,
 statistics, movie metadata, creator profiles, notification counts, generation
