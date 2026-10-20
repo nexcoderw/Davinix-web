@@ -59,11 +59,42 @@ export class AuthenticationError extends Error {
   }
 }
 
-function apiUrl(path: string): string {
+export function apiUrl(path: string): string {
   const base = process.env.DJANGO_API_BASE_URL;
   if (!base)
     throw new AuthenticationError("Authentication is unavailable.", 503);
   return `${base.replace(/\/$/u, "")}/${path.replace(/^\//u, "")}`;
+}
+
+export async function authenticatedRequest(
+  cookies: SessionCookies,
+  path: string,
+  init: RequestInit = {},
+  fetcher: Fetcher = fetch,
+): Promise<Response> {
+  let access = cookies.get(ACCESS_COOKIE)?.value;
+  if (!access) access = await refreshSession(cookies, fetcher);
+
+  const request = (token: string) =>
+    fetcher(apiUrl(path), {
+      ...init,
+      headers: {
+        accept: "application/json",
+        ...init.headers,
+        authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
+    });
+
+  let response = await request(access);
+  if (response.status === 401) {
+    access = await refreshSession(cookies, fetcher);
+    response = await request(access);
+  }
+  if (response.status === 401) {
+    clearSession(cookies);
+  }
+  return response;
 }
 
 function cookieOptions(maxAge: number): CookieOptions {
