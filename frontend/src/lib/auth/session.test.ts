@@ -4,6 +4,7 @@ import {
   AuthenticationError,
   REFRESH_COOKIE,
   getCurrentUser,
+  authenticatedRequest,
   signIn,
   signOut,
   type SessionCookies,
@@ -170,5 +171,40 @@ describe("server session adapter", () => {
       expect.objectContaining({ body: JSON.stringify({ refresh: "refresh" }) }),
     );
     expect(jar.values.size).toBe(0);
+  });
+
+  it("proxies authenticated backend requests without exposing the token", async () => {
+    const jar = new MemoryCookies();
+    jar.set(ACCESS_COOKIE, "access-secret", {});
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(new Response("ok", { status: 200 }));
+    const response = await authenticatedRequest(
+      jar,
+      "playback/sessions/",
+      { method: "POST" },
+      fetcher,
+    );
+    expect(await response.text()).toBe("ok");
+    expect(fetcher).toHaveBeenCalledWith(
+      "http://django.test/api/v1/playback/sessions/",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          authorization: "Bearer access-secret",
+        }),
+      }),
+    );
+  });
+
+  it("preserves the session when an authenticated action is forbidden", async () => {
+    const jar = new MemoryCookies();
+    jar.set(ACCESS_COOKIE, "access", {});
+    jar.set(REFRESH_COOKIE, "refresh", {});
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 403 }));
+    await authenticatedRequest(jar, "playback/sessions/", {}, fetcher);
+    expect(jar.get(ACCESS_COOKIE)?.value).toBe("access");
+    expect(jar.get(REFRESH_COOKIE)?.value).toBe("refresh");
   });
 });
