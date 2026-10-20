@@ -15,6 +15,11 @@ body {
   background: var(--gradient-cinematic);
 }
 
+button:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
 button,
 a,
 input,
@@ -79,6 +84,15 @@ a {
   padding: clamp(var(--space-8), 8vw, var(--space-16));
 }
 
+.brand {
+  display: inline-block;
+  margin-bottom: var(--space-12);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+}
+
 .eyebrow {
   color: var(--color-lavender);
   font-size: 0.875rem;
@@ -101,18 +115,146 @@ p {
   line-height: 1.65;
 }
 
-.foundation-status {
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.button {
   display: inline-flex;
   min-height: 3rem;
   align-items: center;
   justify-content: center;
-  margin-top: var(--space-6);
   padding: var(--space-3) var(--space-6);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button--primary {
   background: var(--gradient-brand);
   box-shadow: 0 12px 32px rgb(109 40 217 / 35%);
+}
+
+.button--secondary {
+  border-color: var(--color-border);
+  background: rgb(17 16 30 / 72%);
+}
+
+.button--full {
+  width: 100%;
+}
+
+.auth-shell,
+.account-shell,
+.state-shell {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  overflow: hidden;
+  padding: var(--space-6);
+}
+
+.login-card,
+.account-card,
+.state-card {
+  width: min(31rem, 100%);
+  padding: clamp(var(--space-6), 6vw, var(--space-12));
+}
+
+.login-card h1,
+.account-card h1,
+.state-card h1 {
+  font-size: clamp(2.25rem, 7vw, 3.75rem);
+}
+
+.login-form {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.field-group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field-group label {
+  font-size: 0.875rem;
   font-weight: 700;
+}
+
+.field-group input {
+  min-height: 3.25rem;
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: rgb(9 8 23 / 70%);
   color: var(--color-text);
+  padding: 0 var(--space-4);
+}
+
+.field-group input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.field-error,
+.form-message {
+  color: var(--color-error);
+  font-size: 0.875rem;
+}
+
+.form-message {
+  min-height: 1.35rem;
+}
+
+.text-link {
+  display: inline-block;
+  margin-top: var(--space-6);
+  color: var(--color-lavender);
+}
+
+.profile-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-8) 0;
+}
+
+.profile-facts div {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.profile-facts dt {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.profile-facts dd {
+  margin: var(--space-2) 0 0;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.account-note {
+  font-size: 0.875rem;
+}
+
+.skeleton {
+  width: 100%;
+  height: 5rem;
+  margin-top: var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-strong);
 }
 
 @supports not (backdrop-filter: blur(1px)) {
