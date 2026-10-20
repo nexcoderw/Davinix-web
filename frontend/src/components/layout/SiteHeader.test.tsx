@@ -29,6 +29,14 @@ describe("shared site navigation", () => {
     }
     expect(desktop).toHaveTextContent("My Library");
     expect(mobile).toHaveTextContent("Library");
+    expect(screen.getAllByRole("link", { name: "Explore" })[0]).toHaveAttribute(
+      "href",
+      "/explore",
+    );
+    expect(screen.getAllByRole("link", { name: "Search" })[0]).toHaveAttribute(
+      "href",
+      "/search",
+    );
     await waitFor(() =>
       expect(screen.getByRole("link", { name: "Sign in" })).toBeVisible(),
     );
