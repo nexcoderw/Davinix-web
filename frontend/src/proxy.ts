@@ -17,4 +17,10 @@ export function proxy(request: NextRequest): NextResponse {
   return NextResponse.redirect(login);
 }
 
-export const config = { matcher: ["/account/:path*"] };
+export const config = {
+  matcher: [
+    "/account/:path*",
+    "/movies/:movieId/watch",
+    "/stories/:storyId/read",
+  ],
+};
