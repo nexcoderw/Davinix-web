@@ -27,6 +27,17 @@ describe("LoginForm", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("lets the viewer reveal and hide their password", () => {
+    render(<LoginForm returnTo="/account" />);
+    const password = screen.getByLabelText("Password");
+
+    expect(password).toHaveAttribute("type", "password");
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(password).toHaveAttribute("type", "text");
+    fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(password).toHaveAttribute("type", "password");
+  });
+
   it("signs in through same-origin handlers and never writes browser storage", async () => {
     const localSet = vi.spyOn(Storage.prototype, "setItem");
     vi.spyOn(globalThis, "fetch")
