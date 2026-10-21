@@ -22,5 +22,8 @@ export const config = {
     "/account/:path*",
     "/movies/:movieId/watch",
     "/stories/:storyId/read",
+    "/stories/new",
+    "/stories/manage/:path*",
+    "/studio/:path*",
   ],
 };
