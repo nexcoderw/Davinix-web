@@ -62,6 +62,22 @@ export async function browserCurrentUser(): Promise<AuthenticatedUser> {
   return ((await response.json()) as { user: AuthenticatedUser }).user;
 }
 
+export async function browserUpdateUser(input: {
+  displayName: string;
+  bio: string;
+  avatarUrl: string;
+}): Promise<AuthenticatedUser> {
+  const csrf = await browserCsrfToken();
+  const response = await fetch("/api/auth/me", {
+    method: "PATCH",
+    credentials: "same-origin",
+    headers: { "content-type": "application/json", "x-csrf-token": csrf },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) throw await readError(response);
+  return ((await response.json()) as { user: AuthenticatedUser }).user;
+}
+
 export async function browserSignOut(): Promise<void> {
   const csrf = await browserCsrfToken();
   const response = await fetch("/api/auth/logout", {
