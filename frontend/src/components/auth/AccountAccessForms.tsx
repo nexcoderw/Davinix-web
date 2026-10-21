@@ -26,6 +26,7 @@ export function SignUpForm() {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   async function create(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -49,50 +50,91 @@ export function SignUpForm() {
     }
   }
   return (
-    <section className="login-card glass-panel">
-      <Link className="brand" href="/">
-        DANIVIX
-      </Link>
-      <span className="eyebrow">JOIN THE STORY</span>
-      <h1>Create your account.</h1>
-      <p>
-        Registration creates a Viewer account. Staff roles cannot be selected
-        here.
-      </p>
-      <form className="login-form" onSubmit={create}>
-        <label>
-          Full name
-          <input name="fullName" autoComplete="name" maxLength={80} required />
-        </label>
-        <label>
-          Email address
-          <input name="email" type="email" autoComplete="email" required />
-        </label>
-        <label>
-          Password
-          <input
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            required
-          />
-        </label>
-        {message ? (
-          <div className="form-message" role="alert">
-            {message}
+    <section
+      className="auth-form-panel auth-form-panel--light"
+      aria-labelledby="signup-title"
+    >
+      <div className="auth-form-panel__inner">
+        <div className="auth-heading">
+          <h1 id="signup-title">Create your account</h1>
+          <p>
+            Join DANIVIX to stream, create and discover extraordinary stories.
+          </p>
+        </div>
+        <form className="login-form" onSubmit={create}>
+          <div className="field-group">
+            <label htmlFor="signup-name">Full name</label>
+            <input
+              id="signup-name"
+              name="fullName"
+              autoComplete="name"
+              maxLength={80}
+              placeholder="Jane Doe"
+              required
+            />
           </div>
-        ) : null}
-        <button
-          className="button button--primary button--full"
-          disabled={pending}
-        >
-          {pending ? "Creating account…" : "Create account"}
-        </button>
-      </form>
-      <Link className="text-link" href="/login">
-        Already have an account? Sign in
-      </Link>
+          <div className="field-group">
+            <label htmlFor="signup-email">
+              Email<span className="sr-only"> address</span>
+            </label>
+            <input
+              id="signup-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+          <div className="field-group">
+            <label htmlFor="signup-password">Password</label>
+            <div className="password-control">
+              <input
+                id="signup-password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                minLength={8}
+                placeholder="Create a strong password"
+                required
+              />
+              <button
+                className="password-toggle"
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2.8 12s3.35-5 9.2-5 9.2 5 9.2 5-3.35 5-9.2 5-9.2-5-9.2-5Z" />
+                  <circle cx="12" cy="12" r="2.6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p className="auth-legal-copy">
+            Registration creates a Viewer account. Staff access is never granted
+            here.
+          </p>
+          {message ? (
+            <div className="form-message" role="alert">
+              {message}
+            </div>
+          ) : null}
+          <button
+            className="button button--primary button--full"
+            disabled={pending}
+          >
+            {pending ? "Creating account…" : "Create account"}
+          </button>
+        </form>
+        <p className="auth-switch-copy">
+          Already a member?{" "}
+          <Link className="auth-inline-link" href="/login">
+            Log in
+          </Link>
+        </p>
+      </div>
     </section>
   );
 }
@@ -123,18 +165,31 @@ export function PasswordResetRequestForm() {
     }
   }
   return (
-    <section className="login-card glass-panel">
-      <Link className="brand" href="/">
-        DANIVIX
-      </Link>
-      <span className="eyebrow">ACCOUNT RECOVERY</span>
-      <h1>Reset your password.</h1>
-      <p>The response remains the same whether or not an account exists.</p>
+    <section className="auth-recovery-card" aria-labelledby="reset-title">
+      <div className="auth-icon-orb" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <circle cx="8.4" cy="15.6" r="3.3" />
+          <path d="m10.8 13.2 6.9-6.9m0 0 2 2m-2-2-1.6-1.6m-7.2 13.2-2.1 2.1m-1.7-1.7 2.1-2.1" />
+        </svg>
+      </div>
+      <div className="auth-heading auth-heading--centered">
+        <h1 id="reset-title">Reset your password</h1>
+        <p>Enter your email to receive a secure reset link.</p>
+      </div>
       <form className="login-form" onSubmit={requestReset}>
-        <label>
-          Email address
-          <input name="email" type="email" autoComplete="email" required />
-        </label>
+        <div className="field-group">
+          <label htmlFor="reset-email">
+            Email<span className="sr-only"> address</span>
+          </label>
+          <input
+            id="reset-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            required
+          />
+        </div>
         {message ? (
           <div className="form-message" role="status">
             {message}
@@ -144,11 +199,12 @@ export function PasswordResetRequestForm() {
           className="button button--primary button--full"
           disabled={pending}
         >
-          {pending ? "Requesting…" : "Send reset instructions"}
+          {pending ? "Sending…" : "Send reset link"}
         </button>
       </form>
-      <Link className="text-link" href="/login">
-        Back to sign in
+      <div className="auth-card-divider" aria-hidden="true" />
+      <Link className="auth-card-back" href="/login">
+        <span aria-hidden="true">←</span> Back to log in
       </Link>
     </section>
   );
@@ -163,9 +219,12 @@ export function PasswordResetConfirmForm({
 }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
   async function reset(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    setPending(true);
+    setMessage("");
     try {
       await submit("/api/auth/password-reset/confirm", {
         uid,
@@ -180,49 +239,69 @@ export function PasswordResetConfirmForm({
           ? reason.message
           : "The password could not be reset.",
       );
+    } finally {
+      setPending(false);
     }
   }
   return (
-    <section className="login-card glass-panel">
-      <Link className="brand" href="/">
-        DANIVIX
-      </Link>
-      <span className="eyebrow">SECURE RESET</span>
-      <h1>Choose a new password.</h1>
+    <section className="auth-recovery-card" aria-labelledby="confirm-title">
+      <div className="auth-icon-orb" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="4" y="10" width="16" height="11" rx="2.5" />
+          <path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10M12 14v3" />
+        </svg>
+      </div>
+      <div className="auth-heading auth-heading--centered">
+        <h1 id="confirm-title">Choose a new password</h1>
+        <p>Use at least eight characters for your new password.</p>
+      </div>
       {!uid || !token ? (
         <div className="form-message" role="alert">
-          This reset link is incomplete.
+          This reset link is incomplete. Request a new link to continue.
         </div>
       ) : (
         <form className="login-form" onSubmit={reset}>
-          <label>
-            New password
+          <div className="field-group">
+            <label htmlFor="new-password">New password</label>
             <input
+              id="new-password"
               name="password"
               type="password"
               autoComplete="new-password"
+              minLength={8}
+              placeholder="Create a strong password"
               required
             />
-          </label>
-          <label>
-            Confirm password
+          </div>
+          <div className="field-group">
+            <label htmlFor="confirm-password">Confirm password</label>
             <input
+              id="confirm-password"
               name="confirmPassword"
               type="password"
               autoComplete="new-password"
+              minLength={8}
+              placeholder="Repeat your new password"
               required
             />
-          </label>
+          </div>
           {message ? (
             <div className="form-message" role="alert">
               {message}
             </div>
           ) : null}
-          <button className="button button--primary button--full">
-            Reset password
+          <button
+            className="button button--primary button--full"
+            disabled={pending}
+          >
+            {pending ? "Resetting…" : "Reset password"}
           </button>
         </form>
       )}
+      <div className="auth-card-divider" aria-hidden="true" />
+      <Link className="auth-card-back" href="/forgot-password">
+        <span aria-hidden="true">←</span> Request another link
+      </Link>
     </section>
   );
 }
