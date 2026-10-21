@@ -3,6 +3,7 @@ import {
   CatalogError,
   getHomeCatalog,
   getMovieDetail,
+  getSeriesSeasons,
   getStoryDetail,
   searchCatalog,
 } from "./api";
@@ -135,5 +136,43 @@ describe("catalog API", () => {
     await expect(getStoryDetail(stableId, fetcher)).resolves.toEqual(
       expect.objectContaining({ title: "The Last Gate", version: 2 }),
     );
+  });
+
+  it("loads published seasons and their published episodes", async () => {
+    const fetcher = vi.fn().mockImplementation((url: string) => {
+      const body = url.includes("/episodes/")
+        ? {
+            results: [
+              {
+                id: stableId,
+                number: 1,
+                title: "The Gate",
+                description: "A beginning.",
+                duration_seconds: 2400,
+                thumbnail_url: "https://media.example.test/episode.jpg",
+              },
+            ],
+          }
+        : {
+            results: [
+              {
+                id: stableId,
+                number: 1,
+                title: "Awakening",
+                description: "The first season.",
+              },
+            ],
+          };
+      return Promise.resolve(
+        new Response(JSON.stringify(body), { status: 200 }),
+      );
+    });
+    await expect(getSeriesSeasons(stableId, fetcher)).resolves.toEqual([
+      expect.objectContaining({
+        title: "Awakening",
+        episodes: [expect.objectContaining({ title: "The Gate" })],
+      }),
+    ]);
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });
