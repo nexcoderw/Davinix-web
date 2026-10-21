@@ -37,6 +37,9 @@ describe("shared site navigation", () => {
       "href",
       "/search",
     );
+    expect(
+      screen.getAllByRole("link", { name: /library/i })[0],
+    ).toHaveAttribute("href", "/library");
     await waitFor(() =>
       expect(screen.getByRole("link", { name: "Sign in" })).toBeVisible(),
     );
