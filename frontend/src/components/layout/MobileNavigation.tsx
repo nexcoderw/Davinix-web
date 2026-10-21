@@ -6,7 +6,7 @@ const items = [
   { label: "Explore", href: "/explore", icon: "compass" as const },
   { label: "Search", href: "/search", icon: "search" as const },
   { label: "Create", href: "/studio", icon: "sparkles" as const },
-  { label: "Library", href: "/account", icon: "library" as const },
+  { label: "Library", href: "/library", icon: "library" as const },
 ];
 
 export function MobileNavigation() {
