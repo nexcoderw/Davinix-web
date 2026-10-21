@@ -8,7 +8,7 @@ const navigation = [
   { label: "Explore", href: "/explore" },
   { label: "Search", href: "/search" },
   { label: "Create", href: "/studio" },
-  { label: "My Library", href: "/account" },
+  { label: "My Library", href: "/library" },
 ];
 
 export function SiteHeader() {
