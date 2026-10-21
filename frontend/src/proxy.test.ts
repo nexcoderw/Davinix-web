@@ -61,6 +61,22 @@ describe("protected route proxy", () => {
     }
   });
 
+  it("protects account-backed platform surfaces", () => {
+    for (const path of [
+      "/library",
+      "/notifications",
+      "/billing",
+      "/admin",
+      "/movies/123e4567-e89b-42d3-a456-426614174000/community",
+    ]) {
+      const response = proxy(new NextRequest(`https://danivix.test${path}`));
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toContain(
+        `returnTo=${encodeURIComponent(path)}`,
+      );
+    }
+  });
+
   it("keeps a published text story reader public", () => {
     expect(config.matcher).not.toContain("/stories/read/:storyId");
   });
