@@ -1,0 +1,119 @@
+export interface PageResult<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
+export interface PublicAuthor {
+  id: string;
+  username: string;
+  display_name: string;
+  avatar_url: string;
+}
+
+export interface CreatorProfile {
+  id: string;
+  slug: string;
+  display_name: string;
+  username: string;
+  biography: string;
+  avatar_url: string;
+  cover_url: string;
+  public_region: string;
+  is_verified: boolean;
+  follower_count: number;
+  following_count: number;
+  published_movie_count: number;
+  is_following: boolean;
+}
+
+export interface MovieComment {
+  id: string;
+  movie_id: string;
+  author: PublicAuthor;
+  parent_id: string | null;
+  content: string;
+  reply_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MovieReview {
+  id: string;
+  movie_id: string;
+  author: PublicAuthor;
+  rating: number;
+  review_text: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ReviewPage extends PageResult<MovieReview> {
+  average_rating: number;
+  rating_count: number;
+}
+
+export interface NotificationItem {
+  id: string;
+  notification_type: string;
+  actor: PublicAuthor | null;
+  title: string;
+  message: string;
+  destination_path: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface NotificationPreferences {
+  new_follower_enabled: boolean;
+  comment_reply_enabled: boolean;
+  creator_release_enabled: boolean;
+  publication_updates_enabled: boolean;
+  updated_at: string;
+}
+
+export interface BillingPlan {
+  id: string;
+  name: string;
+  slug: string;
+  price: string;
+  currency: string;
+  billing_interval: string;
+  benefits: string[];
+}
+
+export interface CreditPackage {
+  id: string;
+  name: string;
+  credit_amount: number;
+  price: string;
+  currency: string;
+  purchase_limit: number | null;
+  expiration_terms: string;
+  refund_terms: string;
+}
+
+export interface PaymentTransaction {
+  id: string;
+  purpose: string;
+  amount: string;
+  currency: string;
+  provider: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreditWallet {
+  available_credits: number;
+  reserved_credits: number;
+  transactions: Array<{
+    id: string;
+    entry_type: string;
+    amount: number;
+    available_after: number;
+    reserved_after: number;
+    created_at: string;
+  }>;
+}
