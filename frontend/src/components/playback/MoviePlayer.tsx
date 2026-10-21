@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { browserCsrfToken } from "@/lib/auth/client";
+import { jsonBody, platformRequest } from "@/lib/platform/client";
 import { HlsVideo } from "./HlsVideo";
 
 type State =
@@ -19,6 +20,7 @@ export function MoviePlayer({
   poster: string;
 }) {
   const [state, setState] = useState<State>({ status: "loading" });
+  const lastSaved = useRef(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -56,6 +58,27 @@ export function MoviePlayer({
     return () => controller.abort();
   }, [movieId]);
 
+  function saveProgress(positionSeconds: number, durationSeconds: number) {
+    if (
+      !Number.isFinite(positionSeconds) ||
+      !Number.isFinite(durationSeconds) ||
+      durationSeconds <= 0
+    )
+      return;
+    const now = Date.now();
+    const atEnd = positionSeconds >= durationSeconds - 1;
+    if (!atEnd && now - lastSaved.current < 10_000) return;
+    lastSaved.current = now;
+    void platformRequest("me/watch-progress", {
+      method: "PUT",
+      ...jsonBody({
+        movie: movieId,
+        position_seconds: Math.max(0, Math.floor(positionSeconds)),
+        duration_seconds: Math.max(1, Math.ceil(durationSeconds)),
+      }),
+    }).catch(() => undefined);
+  }
+
   if (state.status === "loading")
     return <div className="player-message">Preparing your secure stream…</div>;
   if (state.status === "error")
@@ -64,5 +87,12 @@ export function MoviePlayer({
         {state.message}
       </div>
     );
-  return <HlsVideo source={state.manifestUrl} title={title} poster={poster} />;
+  return (
+    <HlsVideo
+      source={state.manifestUrl}
+      title={title}
+      poster={poster}
+      onProgress={saveProgress}
+    />
+  );
 }
