@@ -20,7 +20,12 @@ export function proxy(request: NextRequest): NextResponse {
 export const config = {
   matcher: [
     "/account/:path*",
+    "/admin/:path*",
+    "/billing/:path*",
+    "/library/:path*",
+    "/notifications/:path*",
     "/movies/:movieId/watch",
+    "/movies/:movieId/community",
     "/stories/:storyId/read",
     "/stories/new",
     "/stories/manage/:path*",
