@@ -2362,3 +2362,365 @@ button.character-card {
     flex-direction: column;
   }
 }
+
+/* Backend-backed platform surfaces */
+.platform-page {
+  width: min(100% - 2rem, var(--content-max));
+  min-height: 70vh;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 7vw, 6rem) 0 7rem;
+}
+
+.platform-page--narrow {
+  max-width: 72rem;
+}
+
+.platform-hero {
+  max-width: 58rem;
+  margin-bottom: var(--space-12);
+}
+
+.platform-hero--compact {
+  margin-bottom: var(--space-8);
+}
+
+.platform-hero h1 {
+  margin: var(--space-3) 0 var(--space-4);
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  line-height: 0.98;
+}
+
+.platform-hero p,
+.platform-panel p,
+.creator-card p,
+.creator-card span,
+.notification-row p,
+.notification-row time {
+  color: var(--color-text-muted);
+}
+
+.platform-section {
+  margin-top: var(--space-12);
+}
+
+.platform-section__heading,
+.platform-actions,
+.billing-current > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.platform-section__heading {
+  margin-bottom: var(--space-6);
+}
+
+.platform-panel,
+.platform-state,
+.platform-empty,
+.platform-notice,
+.plan-card,
+.credit-card,
+.metric-grid article,
+.health-grid article,
+.balance-grid article {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--glass-fill);
+  box-shadow: var(--shadow-card);
+}
+
+.platform-panel,
+.platform-state,
+.platform-empty,
+.platform-notice {
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.platform-state,
+.platform-empty {
+  color: var(--color-text-muted);
+}
+
+.platform-state--error,
+.form-error {
+  color: var(--color-error);
+}
+
+.platform-notice {
+  color: var(--color-success);
+}
+
+.text-button {
+  border: 0;
+  background: transparent;
+  color: var(--color-lavender);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.platform-search {
+  margin-top: var(--space-8);
+}
+
+.platform-search > div,
+.payout-form {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.platform-search input,
+.payout-form input,
+.inline-composer textarea,
+.inline-composer select,
+.creator-manager input,
+.creator-manager textarea,
+.creator-manager select {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+  padding: 0.9rem 1rem;
+  font: inherit;
+}
+
+.creator-grid,
+.library-grid,
+.plan-grid,
+.credit-grid,
+.metric-grid,
+.health-grid,
+.balance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-5);
+}
+
+.creator-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--glass-fill);
+}
+
+.creator-card__avatar,
+.connection-row img {
+  width: 5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.creator-profile-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-raised);
+}
+
+.creator-profile-hero__cover {
+  height: min(34vw, 22rem);
+  opacity: 0.42;
+}
+
+.creator-profile-hero__content {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: end;
+  gap: var(--space-6);
+  padding: 0 clamp(1.25rem, 4vw, 3rem) var(--space-8);
+  margin-top: -4rem;
+  position: relative;
+}
+
+.creator-profile-hero__avatar {
+  width: clamp(7rem, 16vw, 11rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid var(--color-primary);
+  border-radius: 50%;
+}
+
+.creator-stats {
+  display: flex;
+  gap: var(--space-10);
+  padding: 0 clamp(1.25rem, 4vw, 3rem) var(--space-8);
+}
+
+.creator-stats a,
+.creator-stats div {
+  display: grid;
+}
+
+.library-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--glass-fill);
+}
+
+.library-card > img,
+.library-card > .media-artwork {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.library-card__copy {
+  padding: var(--space-5);
+}
+
+.progress-track {
+  overflow: hidden;
+  height: 0.3rem;
+  margin: var(--space-4) 0;
+  border-radius: var(--radius-round);
+  background: var(--color-surface-strong);
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  background: var(--gradient-brand);
+}
+
+.community-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.inline-composer,
+.preference-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+}
+
+.community-list article,
+.notification-row,
+.admin-list article,
+.transaction-list article,
+.connection-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.community-list article,
+.notification-row > div:first-child,
+.admin-list article,
+.transaction-list article > div {
+  flex-direction: column;
+}
+
+.notification-row--unread {
+  border-left: 3px solid var(--color-primary);
+  padding-left: var(--space-4);
+}
+
+.toggle-row {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.plan-card,
+.credit-card,
+.metric-grid article,
+.health-grid article,
+.balance-grid article {
+  padding: var(--space-6);
+}
+
+.plan-card ul {
+  min-height: 7rem;
+  padding-left: var(--space-5);
+  color: var(--color-text-muted);
+}
+
+.transaction-list article span,
+.status-pill {
+  color: var(--color-text-muted);
+}
+
+.status-pill {
+  display: inline-flex;
+  width: fit-content;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-round);
+  font-size: 0.8rem;
+}
+
+.health-ok,
+.status-pill--completed,
+.status-pill--paid {
+  color: var(--color-success);
+}
+
+.episode-browser {
+  position: relative;
+  width: min(100% - 2rem, var(--content-max));
+  margin: clamp(3rem, 8vw, 7rem) auto 0;
+}
+
+.episode-browser > h2 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+}
+
+.season-block {
+  margin-top: var(--space-8);
+}
+
+.episode-list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.episode-list article {
+  display: grid;
+  grid-template-columns: minmax(10rem, 18rem) 1fr;
+  gap: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--glass-fill);
+}
+
+.episode-list .media-artwork {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .community-columns,
+  .creator-profile-hero__content {
+    grid-template-columns: 1fr;
+  }
+
+  .creator-profile-hero__content {
+    align-items: start;
+  }
+
+  .platform-search > div,
+  .payout-form,
+  .platform-section__heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .episode-list article {
+    grid-template-columns: 1fr;
+  }
+}
