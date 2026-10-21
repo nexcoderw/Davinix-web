@@ -1,5 +1,7 @@
 import type {
   CatalogTitle,
+  CatalogEpisode,
+  CatalogSeason,
   ExploreCatalog,
   Genre,
   HomeCatalog,
@@ -218,6 +220,72 @@ export async function getMovieDetail(
   const movie = parseMovie(await requestJson(`movies/${id}/`, fetcher));
   if (!movie) throw new CatalogError("service");
   return movie;
+}
+
+function numberValue(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+function parseEpisode(value: unknown): CatalogEpisode | null {
+  if (!value || typeof value !== "object") return null;
+  const item = value as Record<string, unknown>;
+  const id = stringValue(item.id);
+  const title = stringValue(item.title);
+  if (!id || !title) return null;
+  return {
+    id,
+    number: numberValue(item.number),
+    title,
+    description: stringValue(item.description),
+    durationSeconds: numberValue(item.duration_seconds),
+    thumbnailUrl: stringValue(item.thumbnail_url),
+  };
+}
+
+async function getEpisodes(
+  seasonId: string,
+  fetcher: Fetcher,
+): Promise<CatalogEpisode[]> {
+  const body = (await requestJson(`seasons/${seasonId}/episodes/`, fetcher)) as
+    PaginatedResponse | unknown[];
+  const values = Array.isArray(body) ? body : body.results;
+  if (!Array.isArray(values)) throw new CatalogError("service");
+  return values
+    .map(parseEpisode)
+    .filter((episode): episode is CatalogEpisode => episode !== null);
+}
+
+export async function getSeriesSeasons(
+  movieId: string,
+  fetcher: Fetcher = fetch,
+): Promise<CatalogSeason[]> {
+  if (!isStableId(movieId)) throw new CatalogError("notFound");
+  const body = (await requestJson(`series/${movieId}/seasons/`, fetcher)) as
+    PaginatedResponse | unknown[];
+  const values = Array.isArray(body) ? body : body.results;
+  if (!Array.isArray(values)) throw new CatalogError("service");
+  const seasons = values.flatMap((value) => {
+    if (!value || typeof value !== "object") return [];
+    const item = value as Record<string, unknown>;
+    const id = stringValue(item.id);
+    const title = stringValue(item.title);
+    if (!id || !title) return [];
+    return [
+      {
+        id,
+        number: numberValue(item.number),
+        title,
+        description: stringValue(item.description),
+        episodes: [] as CatalogEpisode[],
+      },
+    ];
+  });
+  return Promise.all(
+    seasons.map(async (season) => ({
+      ...season,
+      episodes: await getEpisodes(season.id, fetcher),
+    })),
+  );
 }
 
 function parseCharacter(value: unknown): StoryCharacter | null {
