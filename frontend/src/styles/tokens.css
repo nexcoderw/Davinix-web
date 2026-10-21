@@ -18,6 +18,12 @@
   --color-success: #3ddc97;
   --color-warning: #ffbe55;
   --color-black: #000000;
+  --color-auth-light: #f7f7fb;
+  --color-auth-ink: #111426;
+  --color-auth-muted: #60657a;
+  --color-auth-field: #121a2a;
+  --color-auth-field-border: #44506a;
+  --color-auth-card: rgb(8 16 32 / 91%);
   --glass-fill: rgb(28 25 48 / 62%);
   --glass-fill-strong: rgb(28 25 48 / 82%);
   --glass-blur: 20px;
@@ -51,6 +57,7 @@
   --shadow-glass: 0 24px 80px rgb(0 0 0 / 38%);
   --shadow-glow: 0 0 48px rgb(139 92 246 / 28%);
   --shadow-card: 0 18px 48px rgb(0 0 0 / 32%);
+  --shadow-auth: 0 28px 90px rgb(0 0 0 / 52%);
   --content-max: 90rem;
   --header-height: 4.75rem;
   --mobile-nav-height: 4.5rem;
