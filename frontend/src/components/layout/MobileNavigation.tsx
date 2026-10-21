@@ -5,7 +5,7 @@ const items = [
   { label: "Home", href: "/", icon: "home" as const },
   { label: "Explore", href: "/explore", icon: "compass" as const },
   { label: "Search", href: "/search", icon: "search" as const },
-  { label: "Create", href: "/#create", icon: "sparkles" as const },
+  { label: "Create", href: "/studio", icon: "sparkles" as const },
   { label: "Library", href: "/account", icon: "library" as const },
 ];
 
