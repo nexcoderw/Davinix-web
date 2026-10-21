@@ -90,3 +90,20 @@ export interface HomeCatalog {
   trending: CatalogTitle[];
   recent: CatalogTitle[];
 }
+
+export interface CatalogEpisode {
+  id: string;
+  number: number;
+  title: string;
+  description: string;
+  durationSeconds: number;
+  thumbnailUrl: string;
+}
+
+export interface CatalogSeason {
+  id: string;
+  number: number;
+  title: string;
+  description: string;
+  episodes: CatalogEpisode[];
+}
