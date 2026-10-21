@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
-import { proxy } from "./proxy";
+import { config, proxy } from "./proxy";
 
 describe("protected route proxy", () => {
   it("redirects an unauthenticated account request with a safe return path", () => {
@@ -31,5 +31,37 @@ describe("protected route proxy", () => {
         `returnTo=${encodeURIComponent(path)}`,
       );
     }
+  });
+
+  it("protects story creation, editing, and draft preview routes", () => {
+    for (const path of [
+      "/stories/new",
+      "/stories/manage/123e4567-e89b-42d3-a456-426614174000",
+      "/stories/manage/123e4567-e89b-42d3-a456-426614174000/preview",
+    ]) {
+      const response = proxy(new NextRequest(`https://danivix.test${path}`));
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toContain(
+        `returnTo=${encodeURIComponent(path)}`,
+      );
+    }
+  });
+
+  it("protects the creator Movie Studio", () => {
+    for (const path of [
+      "/studio",
+      "/studio/new?story=123e4567-e89b-42d3-a456-426614174000",
+      "/studio/projects/123e4567-e89b-42d3-a456-426614174000",
+    ]) {
+      const response = proxy(new NextRequest(`https://danivix.test${path}`));
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toContain(
+        `returnTo=${encodeURIComponent(path)}`,
+      );
+    }
+  });
+
+  it("keeps a published text story reader public", () => {
+    expect(config.matcher).not.toContain("/stories/read/:storyId");
   });
 });
