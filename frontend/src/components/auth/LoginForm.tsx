@@ -99,6 +99,14 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
           {pending ? "Signing in…" : "Sign in"}
         </button>
       </form>
+      <div className="auth-links">
+        <Link className="text-link" href="/forgot-password">
+          Forgot password?
+        </Link>
+        <Link className="text-link" href="/signup">
+          Create an account
+        </Link>
+      </div>
       <Link className="text-link" href="/">
         Back to DANIVIX
       </Link>
