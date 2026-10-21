@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AuthArtwork } from "@/components/auth/AuthLayout";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { safeReturnTo } from "@/lib/auth/return-to";
 
@@ -11,8 +12,23 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
   return (
-    <main className="auth-shell">
-      <div className="ambient-glow ambient-glow--primary" aria-hidden="true" />
+    <main className="auth-split auth-split--login">
+      <AuthArtwork
+        src="/Lone Traveler Beneath the Violet Moon-3.png"
+        title={
+          <>
+            Welcome to your
+            <br /> next adventure.
+          </>
+        }
+        description={
+          <>
+            Movies to watch. Worlds to create.
+            <br /> Stories with no limits.
+          </>
+        }
+        imagePosition="54% center"
+      />
       <LoginForm returnTo={safeReturnTo(params.returnTo)} />
     </main>
   );
