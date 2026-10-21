@@ -6,10 +6,12 @@ export function HlsVideo({
   source,
   title,
   poster,
+  onProgress,
 }: {
   source: string;
   title: string;
   poster?: string;
+  onProgress?: (positionSeconds: number, durationSeconds: number) => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [unsupported, setUnsupported] = useState(false);
@@ -60,6 +62,21 @@ export function HlsVideo({
       playsInline
       poster={poster || undefined}
       aria-label={`${title} video player`}
+      onPause={(event) =>
+        onProgress?.(
+          event.currentTarget.currentTime,
+          event.currentTarget.duration,
+        )
+      }
+      onEnded={(event) =>
+        onProgress?.(event.currentTarget.duration, event.currentTarget.duration)
+      }
+      onTimeUpdate={(event) =>
+        onProgress?.(
+          event.currentTarget.currentTime,
+          event.currentTarget.duration,
+        )
+      }
     />
   );
 }
