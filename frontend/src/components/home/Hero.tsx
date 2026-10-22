@@ -2,6 +2,14 @@ import Link from "next/link";
 import type { CatalogTitle } from "@/lib/catalog/types";
 import { Icon } from "@/components/icons/Icon";
 import { MediaArtwork } from "@/components/catalog/MediaArtwork";
+import { WatchlistButton } from "@/components/platform/WatchlistButton";
+
+function durationLabel(seconds: number | null): string | null {
+  if (!seconds) return null;
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.round((seconds % 3600) / 60);
+  return hours ? `${hours}h ${minutes}m` : `${minutes}m`;
+}
 
 export function Hero({ title }: { title: CatalogTitle | null }) {
   if (!title)
@@ -28,6 +36,7 @@ export function Hero({ title }: { title: CatalogTitle | null }) {
   const meta = [
     title.releaseDate ? new Date(title.releaseDate).getUTCFullYear() : null,
     title.genres[0]?.name,
+    durationLabel(title.durationSeconds),
     title.ageRating,
   ]
     .filter(Boolean)
@@ -40,22 +49,33 @@ export function Hero({ title }: { title: CatalogTitle | null }) {
       <div className="hero__scrim" aria-hidden="true" />
       <div className="hero__content">
         <span className="eyebrow">
-          FEATURED{" "}
           {title.sourceType === "original"
             ? "DANIVIX ORIGINAL"
             : "CREATOR PREMIERE"}
         </span>
         <h1 id="featured-title">{title.title}</h1>
-        <p className="hero__meta">{meta}</p>
         <p className="hero__synopsis">{title.synopsis}</p>
+        <p className="hero__meta">{meta}</p>
         <div className="button-row">
-          <Link className="button button--primary" href={`/movies/${title.id}`}>
+          <Link
+            className="button button--primary"
+            href={
+              title.isPlayable
+                ? `/movies/${title.id}/watch`
+                : `/movies/${title.id}`
+            }
+          >
             <Icon name="play" />
-            View details
+            {title.isPlayable ? "Watch now" : "View details"}
           </Link>
-          {title.isInteractive && (
-            <span className="hero__label">Interactive story</span>
-          )}
+          <Link
+            className="button button--secondary"
+            href={`/movies/${title.id}`}
+          >
+            <Icon name="film" />
+            {title.isInteractive ? "Enter the movie" : "View details"}
+          </Link>
+          <WatchlistButton movieId={title.id} compact />
         </div>
       </div>
     </section>
