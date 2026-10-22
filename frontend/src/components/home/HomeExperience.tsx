@@ -3,6 +3,7 @@ import type { HomeCatalog } from "@/lib/catalog/types";
 import { ContentRow } from "@/components/catalog/ContentRow";
 import { EmptyState } from "@/components/states/EmptyState";
 import { Hero } from "./Hero";
+import { ContinueWatchingRow } from "./ContinueWatchingRow";
 import { Icon } from "@/components/icons/Icon";
 
 export function HomeExperience({ catalog }: { catalog: HomeCatalog }) {
@@ -11,36 +12,69 @@ export function HomeExperience({ catalog }: { catalog: HomeCatalog }) {
   return (
     <main className="home-main">
       <Hero title={catalog.featured} />
-      <div className="catalog-shell" id="catalog">
+      <div className="catalog-shell home-catalog" id="catalog">
         {empty ? (
           <EmptyState />
         ) : (
           <>
+            <ContinueWatchingRow />
             <ContentRow
               id="trending"
-              eyebrow="WHAT PEOPLE ARE WATCHING"
-              title="Trending now"
+              eyebrow=""
+              title="Trending Now"
               items={catalog.trending}
-            />
-            <ContentRow
-              id="recent"
-              eyebrow="FRESH FROM THE SCREEN"
-              title="New releases"
-              items={catalog.recent}
+              viewAllHref="/explore"
+              homeStyle
             />
           </>
         )}
-        <section className="creator-cta" id="create">
-          <div>
-            <span className="eyebrow">FOR STORYTELLERS</span>
-            <h2>Your next world starts with one idea.</h2>
+        <section className="home-studio-banner" id="create">
+          <div className="home-studio-banner__art" aria-hidden="true">
+            <img src="/Lone Traveler Beneath the Violet Moon-3.png" alt="" />
+          </div>
+          <div className="home-studio-banner__copy">
+            <span className="eyebrow">DANIVIX AI STUDIO</span>
+            <h2>Your imagination. Your next movie.</h2>
             <p>
-              Enter the creator space to begin shaping an original story.
-              Creation tools arrive in a later phase.
+              Shape scripts, characters, and scenes in one cinematic workspace.
             </p>
           </div>
-          <Link className="button button--primary" href="/account">
-            Enter creator space <Icon name="arrow" />
+          <ul className="home-studio-features" aria-label="Studio capabilities">
+            <li>
+              <Icon name="sparkles" />
+              <span>
+                Write
+                <br />
+                scripts
+              </span>
+            </li>
+            <li>
+              <Icon name="user" />
+              <span>
+                Build
+                <br />
+                characters
+              </span>
+            </li>
+            <li>
+              <Icon name="film" />
+              <span>
+                Arrange
+                <br />
+                scenes
+              </span>
+            </li>
+            <li>
+              <Icon name="play" />
+              <span>
+                Preview
+                <br />
+                projects
+              </span>
+            </li>
+          </ul>
+          <Link className="button button--primary" href="/studio">
+            Open AI Studio <Icon name="arrow" />
           </Link>
         </section>
       </div>
