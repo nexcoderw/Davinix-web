@@ -38,7 +38,7 @@ export function SignUpForm() {
         email: String(form.get("email") ?? ""),
         password: String(form.get("password") ?? ""),
       });
-      router.replace("/login?registered=1");
+      router.replace("/login?registered=1&returnTo=%2Fonboarding");
     } catch (reason) {
       setMessage(
         reason instanceof Error
