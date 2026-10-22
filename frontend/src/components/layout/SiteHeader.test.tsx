@@ -4,6 +4,11 @@ import { MobileNavigation } from "./MobileNavigation";
 import { SiteHeader } from "./SiteHeader";
 import * as authClient from "@/lib/auth/client";
 
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
 describe("shared site navigation", () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -23,15 +28,22 @@ describe("shared site navigation", () => {
     const mobile = screen.getByRole("navigation", {
       name: "Mobile navigation",
     });
-    for (const label of ["Home", "Explore", "Search", "Create"]) {
+    for (const label of [
+      "Home",
+      "Movies",
+      "Series",
+      "AI Studio",
+      "Community",
+    ]) {
       expect(desktop).toHaveTextContent(label);
+    }
+    for (const label of ["Home", "Explore", "Search", "Create", "Library"]) {
       expect(mobile).toHaveTextContent(label);
     }
-    expect(desktop).toHaveTextContent("My Library");
     expect(mobile).toHaveTextContent("Library");
-    expect(screen.getAllByRole("link", { name: "Explore" })[0]).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Movies" })).toHaveAttribute(
       "href",
-      "/explore",
+      "/explore?type=movie",
     );
     expect(screen.getAllByRole("link", { name: "Search" })[0]).toHaveAttribute(
       "href",
