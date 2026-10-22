@@ -24,6 +24,7 @@ export const config = {
     "/billing/:path*",
     "/library/:path*",
     "/notifications/:path*",
+    "/onboarding/:path*",
     "/movies/:movieId/watch",
     "/movies/:movieId/community",
     "/stories/:storyId/read",
