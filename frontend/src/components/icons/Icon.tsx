@@ -8,7 +8,10 @@ type IconName =
   | "library"
   | "user"
   | "arrow"
-  | "play";
+  | "play"
+  | "bell"
+  | "bookmark"
+  | "film";
 
 const paths: Record<IconName, React.ReactNode> = {
   home: (
@@ -56,6 +59,19 @@ const paths: Record<IconName, React.ReactNode> = {
     </>
   ),
   play: <path d="m8 5 11 7-11 7V5Z" />,
+  bell: (
+    <>
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+      <path d="M10 21h4" />
+    </>
+  ),
+  bookmark: <path d="M6 4h12v17l-6-4-6 4V4Z" />,
+  film: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4" />
+    </>
+  ),
 };
 
 export function Icon({
