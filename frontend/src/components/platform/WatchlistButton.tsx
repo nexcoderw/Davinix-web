@@ -13,7 +13,13 @@ interface WatchlistRow {
   movie?: { id?: string };
 }
 
-export function WatchlistButton({ movieId }: { movieId: string }) {
+export function WatchlistButton({
+  movieId,
+  compact = false,
+}: {
+  movieId: string;
+  compact?: boolean;
+}) {
   const [saved, setSaved] = useState(false);
   const [ready, setReady] = useState(false);
   const [guest, setGuest] = useState(false);
@@ -65,22 +71,27 @@ export function WatchlistButton({ movieId }: { movieId: string }) {
     <div className="watchlist-action">
       {guest ? (
         <Link
-          className="button button--secondary"
+          className={compact ? "hero-save-action" : "button button--secondary"}
           href={`/login?returnTo=/movies/${movieId}`}
         >
-          Sign in to save
+          {compact ? "Save" : "Sign in to save"}
         </Link>
       ) : (
         <button
           className="button button--secondary"
+          data-compact={compact || undefined}
           disabled={!ready}
           onClick={() => void toggle()}
         >
-          {ready
+          {compact
             ? saved
-              ? "Remove from My List"
-              : "Add to My List"
-            : "Checking My List…"}
+              ? "Saved"
+              : "Save"
+            : ready
+              ? saved
+                ? "Remove from My List"
+                : "Add to My List"
+              : "Checking My List…"}
         </button>
       )}
       {error ? (
