@@ -1,9 +1,17 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { HomeExperience } from "./HomeExperience";
 import { HomeErrorState } from "@/components/states/HomeErrorState";
 import HomeLoading from "@/app/(site)/loading";
 import type { CatalogTitle } from "@/lib/catalog/types";
+
+vi.mock("./ContinueWatchingRow", () => ({
+  ContinueWatchingRow: () => null,
+}));
+
+vi.mock("@/components/platform/WatchlistButton", () => ({
+  WatchlistButton: () => null,
+}));
 
 const title: CatalogTitle = {
   id: "1",
@@ -37,8 +45,12 @@ describe("Home experience states", () => {
     expect(
       screen.getByRole("heading", { name: title.title, level: 1 }),
     ).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Trending now" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "New releases" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Trending Now" })).toBeVisible();
+    expect(
+      screen.getByRole("heading", {
+        name: "Your imagination. Your next movie.",
+      }),
+    ).toBeVisible();
   });
 
   it("renders an honest empty state", () => {
