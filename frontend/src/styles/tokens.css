@@ -58,6 +58,8 @@
   --shadow-glow: 0 0 48px rgb(139 92 246 / 28%);
   --shadow-card: 0 18px 48px rgb(0 0 0 / 32%);
   --shadow-auth: 0 28px 90px rgb(0 0 0 / 52%);
+  --shadow-onboarding-selected:
+    0 0 0 2px var(--color-primary), 0 0 24px rgb(139 92 246 / 24%);
   --content-max: 90rem;
   --header-height: 4.75rem;
   --mobile-nav-height: 4.5rem;
