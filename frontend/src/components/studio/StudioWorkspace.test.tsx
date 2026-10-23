@@ -1,10 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { StudioProject, StudioScript } from "@/lib/studio/types";
 import { StudioWorkspace } from "./StudioWorkspace";
 
 const mocks = vi.hoisted(() => ({
-  replace: vi.fn(),
+  push: vi.fn(),
   getProject: vi.fn(),
   getScript: vi.fn(),
   listCharacters: vi.fn(),
@@ -15,9 +15,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/studio/projects/project-1",
-  useRouter: () => ({ replace: mocks.replace }),
-  useSearchParams: () => new URLSearchParams("stage=script"),
+  useRouter: () => ({ push: mocks.push }),
 }));
 
 vi.mock("@/lib/studio/client", async () => {
@@ -63,13 +61,32 @@ describe("StudioWorkspace", () => {
     mocks.getPublication.mockResolvedValue(null);
   });
 
-  it("connects the project workflow stages through the route query", async () => {
-    render(<StudioWorkspace projectId={project.id} />);
-    expect(await screen.findByText("Connected script screen")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: /Character Builder/i }));
-    expect(screen.getByText("Connected character screen")).toBeVisible();
-    expect(mocks.replace).toHaveBeenCalledWith(
-      "/studio/projects/project-1?stage=characters",
+  it("connects every editor through a dedicated project route", async () => {
+    const view = render(
+      <StudioWorkspace projectId={project.id} stage="script" />,
     );
+    expect(await screen.findByText("Connected script screen")).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: /Script Editor/i }),
+    ).toHaveAttribute("href", "/studio/projects/project-1/script-editor");
+    expect(
+      screen.getByRole("link", { name: /Character Builder/i }),
+    ).toHaveAttribute("href", "/studio/projects/project-1/character-builder");
+    expect(screen.getByRole("link", { name: /Scene Editor/i })).toHaveAttribute(
+      "href",
+      "/studio/projects/project-1/scene-editor",
+    );
+    expect(screen.getByRole("link", { name: /Movie Editor/i })).toHaveAttribute(
+      "href",
+      "/studio/projects/project-1/movie-editor",
+    );
+    expect(
+      screen.getByRole("link", { name: /Publish Movie/i }),
+    ).toHaveAttribute("href", "/studio/projects/project-1/publish-movie");
+
+    view.rerender(
+      <StudioWorkspace projectId={project.id} stage="characters" />,
+    );
+    expect(screen.getByText("Connected character screen")).toBeVisible();
   });
 });
