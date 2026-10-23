@@ -1,9 +1,10 @@
-import { StudioWorkspace } from "@/components/studio/StudioWorkspace";
+import { redirect } from "next/navigation";
+import { studioStageHref } from "@/components/studio/studioRoutes";
 
 export default async function StudioProjectPage({
   params,
 }: {
   params: Promise<{ projectId: string }>;
 }) {
-  return <StudioWorkspace projectId={(await params).projectId} />;
+  redirect(studioStageHref((await params).projectId, "script"));
 }
