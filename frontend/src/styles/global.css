@@ -3118,6 +3118,294 @@ p {
   color: var(--color-text);
 }
 
+/* Movies and series discovery */
+.discovery-page {
+  min-height: calc(100vh - var(--header-height));
+  background:
+    radial-gradient(circle at 12% 42%, rgb(37 99 235 / 8%), transparent 30rem),
+    var(--color-bg-deep);
+}
+
+.discovery-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: clamp(28rem, 48vw, 38rem);
+  align-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.discovery-hero__image,
+.discovery-hero__shade {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.discovery-hero__image {
+  object-fit: cover;
+  object-position: center 36%;
+}
+
+.discovery-page--series .discovery-hero__image {
+  object-position: center 53%;
+}
+
+.discovery-hero__shade {
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(5 4 13 / 98%) 0%,
+      rgb(5 4 13 / 78%) 31%,
+      rgb(5 4 13 / 12%) 70%
+    ),
+    linear-gradient(0deg, rgb(5 4 13 / 88%) 0%, transparent 44%);
+}
+
+.discovery-hero__content {
+  width: min(100% - 4rem, var(--content-max));
+  margin-inline: auto;
+  padding-block: var(--space-12);
+}
+
+.discovery-hero__content .eyebrow {
+  color: var(--color-text);
+  font-size: 0.75rem;
+  letter-spacing: 0.24em;
+}
+
+.discovery-hero__content h1 {
+  max-width: 10ch;
+  margin: var(--space-2) 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(4rem, 8vw, 7.5rem);
+  font-weight: 500;
+  line-height: 0.83;
+  text-wrap: balance;
+}
+
+.discovery-page--movie .discovery-hero__content h1 {
+  color: var(--color-cinematic-gold);
+  text-shadow: 0 4px 34px rgb(0 0 0 / 72%);
+}
+
+.discovery-page--series .discovery-hero__content h1 {
+  color: var(--color-text);
+  text-shadow: 0 0 28px rgb(139 92 246 / 55%);
+}
+
+.discovery-hero__meta,
+.discovery-hero__description {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text);
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
+.discovery-hero__description {
+  display: -webkit-box;
+  max-width: 34rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.discovery-hero .button-row {
+  margin-top: var(--space-5);
+}
+
+.discovery-hero .button {
+  min-width: 9.5rem;
+}
+
+.discovery-hero__pager {
+  position: absolute;
+  right: 50%;
+  bottom: var(--space-4);
+  display: flex;
+  gap: var(--space-2);
+  transform: translateX(50%);
+}
+
+.discovery-hero__pager span {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: var(--radius-round);
+  background: var(--color-text-muted);
+  opacity: 0.6;
+}
+
+.discovery-hero__pager .is-active {
+  width: 1.35rem;
+  background: var(--color-primary-bright);
+  opacity: 1;
+}
+
+.discovery-shell {
+  display: grid;
+  width: min(100% - 4rem, var(--content-max));
+  gap: var(--space-8);
+  margin-inline: auto;
+  padding-block: var(--space-5) var(--space-16);
+}
+
+.discovery-toolbar,
+.discovery-row__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.discovery-toolbar h2,
+.discovery-row__heading h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  letter-spacing: -0.025em;
+}
+
+.discovery-filters,
+.discovery-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.discovery-filters select,
+.discovery-genres a {
+  min-height: 2.75rem;
+  border: 1px solid var(--color-auth-field-border);
+  border-radius: var(--radius-sm);
+  background: rgb(5 12 25 / 72%);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.discovery-filters select {
+  min-width: 9.5rem;
+  padding: 0 var(--space-8) 0 var(--space-3);
+}
+
+.discovery-genres a {
+  display: inline-flex;
+  min-width: 4.5rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-4);
+  text-decoration: none;
+}
+
+.discovery-genres a[aria-current="page"] {
+  border-color: var(--color-primary-bright);
+  background: var(--gradient-brand);
+  color: var(--color-text);
+}
+
+.discovery-row {
+  min-width: 0;
+}
+
+.discovery-row__heading {
+  margin-bottom: var(--space-3);
+}
+
+.discovery-row__heading > a {
+  color: var(--color-lavender);
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.discovery-row__cards {
+  display: grid;
+  grid-auto-flow: column;
+  gap: var(--space-4);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: var(--space-1) var(--space-1) var(--space-3);
+  scroll-snap-type: inline proximity;
+  scrollbar-color: var(--color-primary) transparent;
+}
+
+.discovery-row__cards--poster {
+  grid-auto-columns: clamp(10.5rem, 16vw, 14.5rem);
+}
+
+.discovery-row__cards--landscape {
+  grid-auto-columns: clamp(18rem, 29vw, 27rem);
+}
+
+.discovery-row .movie-card__art {
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+.discovery-row .movie-card--landscape .movie-card__art {
+  aspect-ratio: 16 / 8.5;
+}
+
+.discovery-row .movie-card__copy {
+  padding-inline: 0;
+}
+
+.discovery-page .home-continue {
+  min-width: 0;
+}
+
+.discovery-page .continue-row {
+  grid-auto-columns: clamp(19rem, 31vw, 30rem);
+}
+
+@media (max-width: 800px) {
+  .discovery-hero {
+    min-height: 34rem;
+    align-items: flex-end;
+  }
+
+  .discovery-hero__image {
+    object-position: 65% center;
+  }
+
+  .discovery-hero__shade {
+    background:
+      linear-gradient(
+        0deg,
+        rgb(5 4 13 / 98%) 0%,
+        rgb(5 4 13 / 56%) 62%,
+        transparent
+      ),
+      linear-gradient(90deg, rgb(5 4 13 / 74%), transparent 75%);
+  }
+
+  .discovery-hero__content,
+  .discovery-shell {
+    width: min(100% - 2rem, var(--content-max));
+  }
+
+  .discovery-hero__content h1 {
+    font-size: clamp(3.4rem, 16vw, 5.5rem);
+  }
+
+  .discovery-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .discovery-filters {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .discovery-row__cards--poster {
+    grid-auto-columns: 10.5rem;
+  }
+}
+
 .catalog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
