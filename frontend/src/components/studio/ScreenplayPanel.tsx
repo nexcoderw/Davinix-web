@@ -64,19 +64,42 @@ export function ScreenplayPanel({
           {saveState === "idle" ? `Version ${script.version}` : saveState}
         </span>
       </div>
-      <label className="screenplay-editor">
-        Screenplay
-        <textarea
-          aria-describedby="screenplay-help"
-          rows={24}
-          value={content}
-          onChange={(event) => {
-            setContent(event.target.value);
-            setSaveState("idle");
-          }}
-          placeholder="INT. LOCATION — DAY\n\nDescribe action, dialogue, and narration…"
-        />
-      </label>
+      <div className="studio-script-editor-grid">
+        <label className="screenplay-editor">
+          Screenplay
+          <textarea
+            aria-describedby="screenplay-help"
+            rows={24}
+            value={content}
+            onChange={(event) => {
+              setContent(event.target.value);
+              setSaveState("idle");
+            }}
+            placeholder="INT. LOCATION — DAY\n\nDescribe action, dialogue, and narration…"
+          />
+        </label>
+        <aside
+          className="script-assistant"
+          aria-label="Script writing guidance"
+        >
+          <strong>AI Script Assistant</strong>
+          <span>Suggestions</span>
+          <article>
+            <b>Strengthen the opening</b>
+            <p>
+              Establish the character, setting, and dramatic question early.
+            </p>
+          </article>
+          <article>
+            <b>Add sensory details</b>
+            <p>Use specific sound, color, movement, and atmosphere.</p>
+          </article>
+          <article>
+            <b>Deepen motivation</b>
+            <p>Make each decision reveal what the character wants.</p>
+          </article>
+        </aside>
+      </div>
       <p id="screenplay-help" className="field-help">
         Saving creates a revision snapshot. It never deducts credits.
       </p>
