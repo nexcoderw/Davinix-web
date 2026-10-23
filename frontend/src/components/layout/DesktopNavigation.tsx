@@ -7,12 +7,12 @@ const items = [
   { label: "Home", href: "/", active: (path: string) => path === "/" },
   {
     label: "Movies",
-    href: "/explore?type=movie",
-    active: (path: string) => path === "/explore",
+    href: "/movies",
+    active: (path: string) => path === "/movies",
   },
   {
     label: "Series",
-    href: "/explore?type=series",
+    href: "/series",
     active: (path: string) => path.startsWith("/series"),
   },
   {
