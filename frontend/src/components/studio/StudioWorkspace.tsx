@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
   getProject,
@@ -26,30 +26,18 @@ import { AssemblyPanel } from "./AssemblyPanel";
 import { MovieEditorPanel } from "./MovieEditorPanel";
 import { ScreenplayPanel } from "./ScreenplayPanel";
 import { StoryboardPanel } from "./StoryboardPanel";
-import { StudioFlowSidebar, type StudioStage } from "./StudioFlowSidebar";
+import { StudioFlowSidebar } from "./StudioFlowSidebar";
+import { studioStageHref, type WorkspaceStage } from "./studioRoutes";
 import { WorldGuidePanel } from "./WorldGuidePanel";
 
-type WorkspaceStage = Exclude<StudioStage, "new">;
-const stages: WorkspaceStage[] = [
-  "script",
-  "characters",
-  "scenes",
-  "movie",
-  "publish",
-];
-
-function validStage(value: string | null): WorkspaceStage {
-  return stages.includes(value as WorkspaceStage)
-    ? (value as WorkspaceStage)
-    : "script";
-}
-
-export function StudioWorkspace({ projectId }: { projectId: string }) {
+export function StudioWorkspace({
+  projectId,
+  stage,
+}: {
+  projectId: string;
+  stage: WorkspaceStage;
+}) {
   const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const requestedStage = validStage(searchParams.get("stage"));
-  const [active, setActive] = useState<WorkspaceStage>(requestedStage);
   const [project, setProject] = useState<StudioProject | null>(null);
   const [script, setScript] = useState<StudioScript | null>(null);
   const [characters, setCharacters] = useState<StudioCharacter[]>([]);
@@ -66,8 +54,6 @@ export function StudioWorkspace({ projectId }: { projectId: string }) {
     async () => setJobs(await listJobs(projectId)),
     [projectId],
   );
-
-  useEffect(() => setActive(requestedStage), [requestedStage]);
 
   useEffect(() => {
     let current = true;
@@ -128,13 +114,6 @@ export function StudioWorkspace({ projectId }: { projectId: string }) {
     return () => window.clearInterval(timer);
   }, [jobs, reloadJobs]);
 
-  function select(stage: WorkspaceStage) {
-    setActive(stage);
-    const next = new URLSearchParams(searchParams.toString());
-    next.set("stage", stage);
-    router.replace(`${pathname}?${next}`);
-  }
-
   if (loading)
     return (
       <div className="studio-status studio-flow-status">
@@ -153,30 +132,26 @@ export function StudioWorkspace({ projectId }: { projectId: string }) {
 
   return (
     <main className="studio-flow-layout">
-      <StudioFlowSidebar
-        active={active}
-        projectId={project.id}
-        onSelect={select}
-      />
+      <StudioFlowSidebar active={stage} projectId={project.id} />
       <div className="studio-flow-content">
         <header className="studio-flow-header">
           <div>
             <h1>{project.title}</h1>
             <span>
-              {active === "script"
+              {stage === "script"
                 ? "Script Editor"
-                : active === "characters"
+                : stage === "characters"
                   ? "Character Builder"
-                  : active === "scenes"
+                  : stage === "scenes"
                     ? "Scene Editor"
-                    : active === "movie"
+                    : stage === "movie"
                       ? "Movie Editor"
                       : "Publish Movie"}
             </span>
           </div>
           <Link href="/studio">← Back to project</Link>
         </header>
-        {active === "script" ? (
+        {stage === "script" ? (
           <ScreenplayPanel
             project={project}
             script={script}
@@ -185,7 +160,7 @@ export function StudioWorkspace({ projectId }: { projectId: string }) {
             onJobs={reloadJobs}
           />
         ) : null}
-        {active === "characters" ? (
+        {stage === "characters" ? (
           <WorldGuidePanel
             projectId={project.id}
             characters={characters}
@@ -193,7 +168,7 @@ export function StudioWorkspace({ projectId }: { projectId: string }) {
             onCharacters={setCharacters}
           />
         ) : null}
-        {active === "scenes" ? (
+        {stage === "scenes" ? (
           <StoryboardPanel
             project={project}
             characters={characters}
@@ -203,7 +178,7 @@ export function StudioWorkspace({ projectId }: { projectId: string }) {
             onJobs={reloadJobs}
           />
         ) : null}
-        {active === "movie" ? (
+        {stage === "movie" ? (
           <MovieEditorPanel
             project={project}
             scenes={scenes}
@@ -211,11 +186,11 @@ export function StudioWorkspace({ projectId }: { projectId: string }) {
             onJobs={reloadJobs}
             onUseProposal={(proposal) => {
               setScript({ ...script, content: proposal });
-              select("script");
+              router.push(studioStageHref(project.id, "script"));
             }}
           />
         ) : null}
-        {active === "publish" ? (
+        {stage === "publish" ? (
           <AssemblyPanel
             project={project}
             scenes={scenes}
