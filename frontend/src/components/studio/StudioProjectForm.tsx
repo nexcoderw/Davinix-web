@@ -77,7 +77,7 @@ export function StudioProjectForm({
         visualStyle,
         targetFormat,
       });
-      router.push(`/studio/projects/${project.id}?stage=script`);
+      router.push(`/studio/projects/${project.id}/script-editor`);
     } catch (reason) {
       setError(
         reason instanceof StudioError
