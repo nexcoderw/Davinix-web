@@ -182,7 +182,7 @@ export function StudioDashboard() {
                 <div className="studio-project-showcase">
                   {projects.map((project, index) => (
                     <Link
-                      href={`/studio/projects/${project.id}`}
+                      href={`/studio/projects/${project.id}/script-editor`}
                       key={project.id}
                     >
                       <img src={cinematicArtwork(index, 1)} alt="" />
