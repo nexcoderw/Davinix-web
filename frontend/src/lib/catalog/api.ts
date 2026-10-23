@@ -2,6 +2,7 @@ import type {
   CatalogTitle,
   CatalogEpisode,
   CatalogSeason,
+  DiscoveryCatalog,
   ExploreCatalog,
   Genre,
   HomeCatalog,
@@ -197,6 +198,35 @@ export async function getExploreCatalog(
     recommended,
     recent,
     stories: all.filter((title) => title.isInteractive),
+  };
+}
+
+export async function getDiscoveryCatalog(
+  contentType: CatalogTitle["contentType"],
+  filters: { genre?: string; ordering?: string } = {},
+  fetcher: Fetcher = fetch,
+): Promise<DiscoveryCatalog> {
+  const query = new URLSearchParams({
+    page_size: "18",
+    content_type: contentType,
+  });
+  if (filters.genre) query.set("genre", filters.genre);
+  if (
+    ["-view_count", "-release_date", "title"].includes(filters.ordering ?? "")
+  )
+    query.set("ordering", filters.ordering ?? "");
+  const rankedPath = filters.ordering ? "movies/" : "movies/trending/";
+  const [genres, featured, trending, recent] = await Promise.all([
+    getGenres(fetcher),
+    fetchList(`movies/featured/?${query}`, fetcher),
+    fetchList(`${rankedPath}?${query}`, fetcher),
+    fetchList(`movies/recent/?${query}`, fetcher),
+  ]);
+  return {
+    genres,
+    featured: featured[0] ?? trending[0] ?? recent[0] ?? null,
+    trending,
+    recent,
   };
 }
 
