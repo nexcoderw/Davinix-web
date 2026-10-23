@@ -89,4 +89,17 @@ describe("StudioWorkspace", () => {
     );
     expect(screen.getByText("Connected character screen")).toBeVisible();
   });
+
+  it("keeps the editor available when supporting project data fails", async () => {
+    mocks.listJobs.mockRejectedValueOnce(new Error("temporarily unavailable"));
+    render(<StudioWorkspace projectId={project.id} stage="script" />);
+
+    expect(await screen.findByText("Connected script screen")).toBeVisible();
+    expect(
+      screen.getByText(/supporting project data is temporarily unavailable/i),
+    ).toBeVisible();
+    expect(
+      screen.queryByText("The movie project could not be loaded."),
+    ).not.toBeInTheDocument();
+  });
 });
