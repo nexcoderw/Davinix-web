@@ -1,4 +1,5 @@
 function safeMediaUrl(value: string): string | null {
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
   try {
     const url = new URL(value);
     return url.protocol === "https:" || url.protocol === "http:"
