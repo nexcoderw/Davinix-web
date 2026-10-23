@@ -34,6 +34,13 @@ export interface ExploreCatalog {
   stories: CatalogTitle[];
 }
 
+export interface DiscoveryCatalog {
+  genres: Genre[];
+  featured: CatalogTitle | null;
+  trending: CatalogTitle[];
+  recent: CatalogTitle[];
+}
+
 export interface StoryCharacter {
   id: string;
   name: string;
