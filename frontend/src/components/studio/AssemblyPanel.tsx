@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cinematicArtwork } from "@/components/catalog/cinematicArtwork";
 import { StudioError, submitPublication } from "@/lib/studio/client";
 import type {
   MovieExport,
@@ -68,6 +69,28 @@ export function AssemblyPanel({
           <span className="eyebrow">FINALIZATION</span>
           <h2 id="finish-heading">Assembly, preview, and publishing</h2>
           <p>Only verified media can become a playable movie.</p>
+        </div>
+      </div>
+      <div className="publish-movie-preview">
+        <img src={cinematicArtwork(0)} alt="" />
+        <div>
+          <span className="eyebrow">A DANIVIX ORIGINAL</span>
+          <h3>{project.title}</h3>
+          <p>{project.description}</p>
+          <dl>
+            <div>
+              <dt>Genre</dt>
+              <dd>{project.genreName || "Unspecified"}</dd>
+            </div>
+            <div>
+              <dt>Duration</dt>
+              <dd>{project.estimatedDurationMinutes} minutes</dd>
+            </div>
+            <div>
+              <dt>Format</dt>
+              <dd>{project.targetFormat}</dd>
+            </div>
+          </dl>
         </div>
       </div>
       <div className="assembly-grid">
