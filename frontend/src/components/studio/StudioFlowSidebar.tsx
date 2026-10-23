@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons/Icon";
+import { studioStageHref, type WorkspaceStage } from "./studioRoutes";
 
-export type StudioStage =
-  "new" | "script" | "characters" | "scenes" | "movie" | "publish";
+export type StudioStage = "new" | WorkspaceStage;
 
 const stages: Array<{
-  id: Exclude<StudioStage, "new">;
+  id: WorkspaceStage;
   label: string;
   icon: "film" | "user" | "library" | "play" | "bookmark";
 }> = [
@@ -19,11 +19,9 @@ const stages: Array<{
 export function StudioFlowSidebar({
   active,
   projectId,
-  onSelect,
 }: {
   active: StudioStage;
   projectId?: string;
-  onSelect?: (stage: Exclude<StudioStage, "new">) => void;
 }) {
   return (
     <aside className="studio-flow-sidebar" aria-label="AI Studio workflow">
@@ -37,15 +35,14 @@ export function StudioFlowSidebar({
             <Icon name="sparkles" /> New Project
           </Link>
           {stages.map((stage) =>
-            projectId && onSelect ? (
-              <button
+            projectId ? (
+              <Link
                 aria-current={active === stage.id ? "step" : undefined}
+                href={studioStageHref(projectId, stage.id)}
                 key={stage.id}
-                onClick={() => onSelect(stage.id)}
-                type="button"
               >
                 <Icon name={stage.icon} /> {stage.label}
-              </button>
+              </Link>
             ) : (
               <span aria-disabled="true" key={stage.id}>
                 <Icon name={stage.icon} /> {stage.label}
