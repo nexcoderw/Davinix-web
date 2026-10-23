@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { MediaArtwork } from "@/components/catalog/MediaArtwork";
+import { cinematicArtwork } from "@/components/catalog/cinematicArtwork";
 import { parseMovie } from "@/lib/catalog/api";
 import type { CatalogTitle } from "@/lib/catalog/types";
 import {
@@ -31,13 +32,27 @@ interface LibraryMovie {
   progress?: ProgressRow;
 }
 
+type LibraryView = "all" | "watchlist" | "history";
+
+function year(movie: CatalogTitle): string {
+  return movie.releaseDate
+    ? new Date(movie.releaseDate).getUTCFullYear().toString()
+    : "Coming soon";
+}
+
+function timeLabel(seconds: number): string {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  return hours ? `${hours}h ${minutes}m` : `${minutes}m`;
+}
+
 function message(reason: unknown): string {
   return reason instanceof PlatformError
     ? reason.message
     : "Your library could not be loaded.";
 }
 
-export function LibraryHub() {
+export function LibraryHub({ view = "all" }: { view?: LibraryView }) {
   const [watchlist, setWatchlist] = useState<LibraryMovie[]>([]);
   const [progress, setProgress] = useState<LibraryMovie[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -112,109 +127,152 @@ export function LibraryHub() {
       </div>
     );
 
+  const showWatchlist = view === "all" || view === "watchlist";
+  const showHistory = view === "all" || view === "history";
+
   return (
-    <main className="platform-page">
-      <header className="platform-hero">
-        <span className="eyebrow">YOUR SPACE</span>
-        <h1>My Library</h1>
+    <main className={`library-showcase library-showcase--${view}`}>
+      <header className="library-showcase__header">
+        <h1>
+          {view === "history"
+            ? "Watch History"
+            : view === "watchlist"
+              ? "My List"
+              : "My Library"}
+        </h1>
         <p>
-          Saved titles and playback progress come directly from your DANIVIX
-          account.
+          {view === "history"
+            ? "Continue your journey"
+            : view === "watchlist"
+              ? "Your saved movies and series"
+              : "Saved titles and viewing progress from your DANIVIX account."}
         </p>
       </header>
+      <nav className="library-tabs" aria-label="Library views">
+        <Link
+          href="/my-list"
+          aria-current={view === "watchlist" ? "page" : undefined}
+        >
+          My List <span>{watchlist.length}</span>
+        </Link>
+        <Link
+          href="/watch-history"
+          aria-current={view === "history" ? "page" : undefined}
+        >
+          Watch History <span>{progress.length}</span>
+        </Link>
+      </nav>
       {error ? (
         <div className="form-error" role="alert">
           {error}
         </div>
       ) : null}
-      <section className="platform-section" aria-labelledby="continue-heading">
-        <div className="platform-section__heading">
-          <div>
-            <span className="eyebrow">RESUME</span>
-            <h2 id="continue-heading">Continue watching</h2>
+      {showHistory ? (
+        <section className="history-list" aria-labelledby="continue-heading">
+          <div className="history-list__date">
+            <h2 id="continue-heading">Recent</h2>
           </div>
-        </div>
-        {progress.length ? (
-          <div className="library-grid">
-            {progress.map(({ rowId, movie, progress: item }) => {
-              const ratio = item?.duration_seconds
-                ? Math.min(
-                    100,
-                    (item.position_seconds / item.duration_seconds) * 100,
-                  )
-                : 0;
-              return (
-                <article className="library-card" key={rowId}>
-                  <Link href={`/movies/${movie.id}/watch`}>
+          {progress.length ? (
+            <div>
+              {progress.map(({ rowId, movie, progress: item }, index) => {
+                const ratio = item?.duration_seconds
+                  ? Math.min(
+                      100,
+                      (item.position_seconds / item.duration_seconds) * 100,
+                    )
+                  : 0;
+                return (
+                  <article className="history-row" key={rowId}>
+                    <Link
+                      className="history-row__art"
+                      href={`/movies/${movie.id}/watch`}
+                    >
+                      <MediaArtwork
+                        src={
+                          movie.backdropUrl ||
+                          movie.posterUrl ||
+                          cinematicArtwork(index, 1)
+                        }
+                        alt={movie.title}
+                      />
+                    </Link>
+                    <div className="history-row__copy">
+                      <h3>{movie.title}</h3>
+                      <p>
+                        {movie.contentType === "series"
+                          ? "Series"
+                          : timeLabel(item?.position_seconds ?? 0)}
+                      </p>
+                    </div>
+                    <div className="history-row__progress">
+                      <div
+                        className="progress-track"
+                        aria-label={`${Math.round(ratio)} percent watched`}
+                      >
+                        <span style={{ width: `${ratio}%` }} />
+                      </div>
+                      <span>{Math.round(ratio)}%</span>
+                    </div>
+                    <span>{timeLabel(item?.duration_seconds ?? 0)}</span>
+                    <Link
+                      className="button button--primary button--compact"
+                      href={`/movies/${movie.id}/watch`}
+                    >
+                      {ratio >= 95 ? "Watch Again" : "Resume"}
+                    </Link>
+                    <button
+                      className="history-row__remove"
+                      aria-label={`Remove ${movie.title} from watch history`}
+                      onClick={() => void removeProgress(rowId)}
+                    >
+                      ×
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="platform-empty">Nothing is in progress yet.</div>
+          )}
+        </section>
+      ) : null}
+      {showWatchlist ? (
+        <section className="saved-list" aria-labelledby="watchlist-heading">
+          <h2 className="sr-only" id="watchlist-heading">
+            Saved titles
+          </h2>
+          {watchlist.length ? (
+            <div className="saved-grid">
+              {watchlist.map(({ movie }, index) => (
+                <article className="saved-card" key={movie.id}>
+                  <Link href={`/movies/${movie.id}`}>
                     <MediaArtwork
-                      src={movie.backdropUrl || movie.posterUrl}
+                      src={movie.posterUrl || cinematicArtwork(index)}
                       alt={movie.title}
                     />
                   </Link>
-                  <div className="library-card__copy">
+                  <div className="saved-card__copy">
                     <h3>{movie.title}</h3>
-                    <div
-                      className="progress-track"
-                      aria-label={`${Math.round(ratio)} percent watched`}
-                    >
-                      <span style={{ width: `${ratio}%` }} />
-                    </div>
-                    <div className="platform-actions">
-                      <Link
-                        className="text-link"
-                        href={`/movies/${movie.id}/watch`}
-                      >
-                        Resume
-                      </Link>
-                      <button
-                        className="text-button"
-                        onClick={() => void removeProgress(rowId)}
-                      >
-                        Remove
-                      </button>
-                    </div>
+                    <p>
+                      {movie.contentType === "series" ? "Series" : "Movie"} ·{" "}
+                      {year(movie)}
+                    </p>
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="platform-empty">Nothing is in progress yet.</div>
-        )}
-      </section>
-      <section className="platform-section" aria-labelledby="watchlist-heading">
-        <div className="platform-section__heading">
-          <div>
-            <span className="eyebrow">SAVED</span>
-            <h2 id="watchlist-heading">My watchlist</h2>
-          </div>
-          <Link className="text-link" href="/explore">
-            Explore titles
-          </Link>
-        </div>
-        {watchlist.length ? (
-          <div className="library-grid">
-            {watchlist.map(({ movie }) => (
-              <article className="library-card" key={movie.id}>
-                <Link href={`/movies/${movie.id}`}>
-                  <MediaArtwork src={movie.posterUrl} alt={movie.title} />
-                </Link>
-                <div className="library-card__copy">
-                  <h3>{movie.title}</h3>
                   <button
-                    className="text-button"
+                    className="saved-card__bookmark"
+                    aria-label={`Remove ${movie.title} from My List`}
                     onClick={() => void removeWatchlist(movie.id)}
                   >
-                    Remove from list
+                    ◆
                   </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="platform-empty">Your watchlist is empty.</div>
-        )}
-      </section>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="platform-empty">Your watchlist is empty.</div>
+          )}
+        </section>
+      ) : null}
     </main>
   );
 }
