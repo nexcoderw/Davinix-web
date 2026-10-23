@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { cinematicArtwork } from "@/components/catalog/cinematicArtwork";
 import {
   createCharacter,
   StudioError,
@@ -212,6 +213,28 @@ export function WorldGuidePanel({
       {error ? (
         <div className="form-error" role="alert">
           {error}
+        </div>
+      ) : null}
+      {characters.length ? (
+        <div className="character-builder-preview">
+          <div>
+            {characters.slice(0, 5).map((character, index) => (
+              <span key={character.id}>
+                <img src={cinematicArtwork(index)} alt="" />
+                <b>{character.name}</b>
+                <small>{character.role || "Character"}</small>
+              </span>
+            ))}
+          </div>
+          <img src={cinematicArtwork(0)} alt="" />
+          <section>
+            <span className="eyebrow">SELECTED CHARACTER</span>
+            <h3>{characters[0].name}</h3>
+            <p>
+              {characters[0].biography ||
+                "Add biography and continuity details below."}
+            </p>
+          </section>
         </div>
       ) : null}
       <div className="character-grid">
