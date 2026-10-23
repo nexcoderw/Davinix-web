@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cinematicArtwork } from "@/components/catalog/cinematicArtwork";
 import {
   createScene,
   deleteScene,
@@ -350,6 +351,19 @@ export function StoryboardPanel({
       {error ? (
         <div className="form-error" role="alert">
           {error}
+        </div>
+      ) : null}
+      {scenes.length ? (
+        <div className="scene-editor-preview">
+          <img src={cinematicArtwork(1)} alt="" />
+          <div>
+            {scenes.slice(0, 6).map((scene, index) => (
+              <span key={scene.id}>
+                <img src={cinematicArtwork(index, 1)} alt="" />
+                {scene.sceneNumber}. {scene.title || "Untitled"}
+              </span>
+            ))}
+          </div>
         </div>
       ) : null}
       <div className="storyboard-list">
