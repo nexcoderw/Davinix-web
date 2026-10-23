@@ -31,14 +31,15 @@ export function StudioProjectForm({
   const [stories, setStories] = useState<TextStory[]>([]);
   const [sourceStoryId, setSourceStoryId] = useState(initialStoryId);
   const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
   const [storyConcept, setStoryConcept] = useState("");
   const [genreId, setGenreId] = useState("");
-  const [language, setLanguage] = useState("");
-  const [audience, setAudience] = useState("");
-  const [duration, setDuration] = useState("8");
-  const [visualStyle, setVisualStyle] = useState("");
-  const [targetFormat, setTargetFormat] = useState("");
+  const [language, setLanguage] = useState("English");
+  const [audience, setAudience] = useState("General audiences");
+  const [duration, setDuration] = useState("102");
+  const [visualStyle, setVisualStyle] = useState<
+    (typeof visualDirections)[number]
+  >(visualDirections[0]);
+  const [targetFormat, setTargetFormat] = useState("16:9 feature film");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const selectedStory = useMemo(
@@ -55,7 +56,9 @@ export function StudioProjectForm({
   useEffect(() => {
     if (!selectedStory) return;
     setTitle((current) => current || selectedStory.title);
-    setDescription((current) => current || selectedStory.synopsis);
+    setStoryConcept(
+      (current) => current || selectedStory.synopsis || selectedStory.title,
+    );
     setGenreId((current) => current || selectedStory.genreId || "");
   }, [selectedStory]);
 
@@ -68,7 +71,7 @@ export function StudioProjectForm({
         clientRequestId: crypto.randomUUID(),
         sourceStoryId: sourceStoryId || null,
         title,
-        description,
+        description: (selectedStory?.synopsis || storyConcept).slice(0, 2000),
         storyConcept,
         genreId,
         language,
@@ -97,8 +100,8 @@ export function StudioProjectForm({
           <p>Turn your imagination into an unforgettable cinematic story.</p>
         </header>
         <form className="studio-form studio-new-form" onSubmit={submit}>
-          <label>
-            Source story
+          <label className="studio-source-field">
+            Source story <span>(optional)</span>
             <select
               value={sourceStoryId}
               onChange={(event) => setSourceStoryId(event.target.value)}
@@ -121,16 +124,29 @@ export function StudioProjectForm({
               <p>The original story remains unchanged.</p>
             </div>
           ) : null}
-          <div className="studio-form-grid">
-            <label>
-              Movie title
-              <input
-                required
-                maxLength={200}
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-              />
-            </label>
+          <label>
+            Project Name
+            <input
+              required
+              maxLength={200}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Whispers of the Volcano"
+            />
+          </label>
+          <label>
+            Concept Prompt
+            <textarea
+              required
+              rows={4}
+              maxLength={4000}
+              value={storyConcept}
+              onChange={(event) => setStoryConcept(event.target.value)}
+              placeholder="Describe the world, central character, conflict, and cinematic tone…"
+            />
+            <small>{storyConcept.length}/4000</small>
+          </label>
+          <div className="studio-form-grid studio-form-grid--project-meta">
             <label>
               Genre
               <select
@@ -146,30 +162,21 @@ export function StudioProjectForm({
                 ))}
               </select>
             </label>
-          </div>
-          <label>
-            Description
-            <textarea
-              required
-              rows={3}
-              maxLength={2000}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-          </label>
-          {!selectedStory ? (
             <label>
-              Story concept
-              <textarea
-                rows={5}
-                maxLength={4000}
-                value={storyConcept}
-                onChange={(event) => setStoryConcept(event.target.value)}
-                placeholder="Describe the story you want to develop…"
-              />
+              Duration
+              <select
+                required
+                value={duration}
+                onChange={(event) => setDuration(event.target.value)}
+              >
+                <option value="8">Short film (5–10 min)</option>
+                <option value="30">Episode (20–30 min)</option>
+                <option value="60">Featurette (45–60 min)</option>
+                <option value="102">Feature film (90–120 min)</option>
+              </select>
             </label>
-          ) : null}
-          <div className="studio-form-grid">
+          </div>
+          <div className="studio-production-details">
             <label>
               Language
               <input
@@ -191,17 +198,6 @@ export function StudioProjectForm({
               />
             </label>
             <label>
-              Target duration (minutes)
-              <input
-                required
-                min="1"
-                max="120"
-                type="number"
-                value={duration}
-                onChange={(event) => setDuration(event.target.value)}
-              />
-            </label>
-            <label>
               Aspect ratio / format
               <input
                 required
@@ -213,7 +209,7 @@ export function StudioProjectForm({
             </label>
           </div>
           <fieldset className="studio-template-picker">
-            <legend>Choose a visual direction</legend>
+            <legend>Choose a Template</legend>
             <div>
               {visualDirections.map((direction, index) => (
                 <label key={direction}>
