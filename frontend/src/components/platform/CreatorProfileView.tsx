@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { MediaArtwork } from "@/components/catalog/MediaArtwork";
-import { MovieCard } from "@/components/catalog/MovieCard";
+import { cinematicArtwork } from "@/components/catalog/cinematicArtwork";
+import { Icon } from "@/components/icons/Icon";
 import { parseMovie } from "@/lib/catalog/api";
 import type { CatalogTitle } from "@/lib/catalog/types";
 import {
@@ -12,6 +13,16 @@ import {
   resultList,
 } from "@/lib/platform/client";
 import type { CreatorProfile } from "@/lib/platform/types";
+
+function count(value: number): string {
+  return new Intl.NumberFormat("en", { notation: "compact" }).format(value);
+}
+
+function duration(movie: CatalogTitle): string {
+  return movie.durationSeconds
+    ? `${Math.max(1, Math.round(movie.durationSeconds / 60))} min`
+    : "Film";
+}
 
 export function CreatorProfileView({ profileId }: { profileId: string }) {
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
@@ -68,7 +79,7 @@ export function CreatorProfileView({ profileId }: { profileId: string }) {
 
   if (error && !profile)
     return (
-      <main className="platform-page">
+      <main className="profile-page">
         <div className="platform-state platform-state--error" role="alert">
           {error}
         </div>
@@ -76,85 +87,154 @@ export function CreatorProfileView({ profileId }: { profileId: string }) {
     );
   if (!profile)
     return (
-      <main className="platform-page">
+      <main className="profile-page">
         <div className="platform-state">Loading creator…</div>
       </main>
     );
 
+  const avatar = profile.avatar_url || cinematicArtwork(0);
+  const cover = profile.cover_url || cinematicArtwork(1);
+  const featured = movies[0];
+
   return (
-    <main className="platform-page">
-      <header className="creator-profile-hero">
-        <MediaArtwork
-          src={profile.cover_url}
-          alt=""
-          className="creator-profile-hero__cover"
-        />
-        <div className="creator-profile-hero__content">
+    <main className="profile-page">
+      <section className="public-profile">
+        <div className="public-profile__cover">
+          <MediaArtwork src={cover} alt="" />
+        </div>
+        <div className="public-profile__identity">
           <MediaArtwork
-            src={profile.avatar_url}
+            className="public-profile__avatar"
+            src={avatar}
             alt={profile.display_name}
-            className="creator-profile-hero__avatar"
           />
           <div>
-            <span className="eyebrow">
-              {profile.is_verified ? "VERIFIED CREATOR" : "CREATOR"}
-            </span>
             <h1>{profile.display_name || profile.username}</h1>
-            <p>
+            <span>
               @{profile.username}
-              {profile.public_region ? ` · ${profile.public_region}` : ""}
-            </p>
+              {profile.is_verified ? " · Verified" : ""}
+            </span>
             <p>
               {profile.biography || "This creator has not added a biography."}
             </p>
           </div>
-          <button
-            className={
-              profile.is_following
-                ? "button button--secondary"
-                : "button button--primary"
-            }
-            onClick={() => void toggleFollow()}
-          >
-            {profile.is_following ? "Following" : "Follow"}
-          </button>
+          <div className="public-profile__actions">
+            <button
+              className={
+                profile.is_following
+                  ? "button button--secondary button--compact"
+                  : "button button--primary button--compact"
+              }
+              onClick={() => void toggleFollow()}
+            >
+              <Icon name="user" />
+              {profile.is_following ? "Following" : "Follow"}
+            </button>
+            <Link
+              className="button button--secondary button--compact"
+              href="/community"
+            >
+              ◯ Message
+            </Link>
+          </div>
         </div>
-        <div className="creator-stats">
+        <div className="public-profile__stats">
+          <div>
+            <strong>{profile.published_movie_count}</strong>
+            <span>Films</span>
+          </div>
           <Link href={`/creators/${profile.id}/followers`}>
-            <strong>{profile.follower_count}</strong>
+            <strong>{count(profile.follower_count)}</strong>
             <span>Followers</span>
           </Link>
           <Link href={`/creators/${profile.id}/following`}>
-            <strong>{profile.following_count}</strong>
+            <strong>{count(profile.following_count)}</strong>
             <span>Following</span>
           </Link>
-          <div>
-            <strong>{profile.published_movie_count}</strong>
-            <span>Movies</span>
-          </div>
         </div>
-      </header>
-      {error ? (
-        <div className="form-error" role="alert">
-          {error}
-        </div>
-      ) : null}
-      <section className="platform-section">
-        <div className="platform-section__heading">
-          <div>
-            <span className="eyebrow">FILMOGRAPHY</span>
-            <h2>Published movies</h2>
-          </div>
-        </div>
-        {movies.length ? (
-          <div className="catalog-grid">
-            {movies.map((movie) => (
-              <MovieCard key={movie.id} title={movie} />
+        <nav
+          className="public-profile__tabs"
+          aria-label="Creator profile sections"
+        >
+          <a className="is-active" href="#films">
+            Films
+          </a>
+          <a href="#about">About</a>
+          <a href="#playlists">Playlists</a>
+        </nav>
+        {error ? (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <section id="films" className="public-profile__films">
+          {featured ? (
+            <>
+              <Link className="featured-film" href={`/movies/${featured.id}`}>
+                <MediaArtwork
+                  src={
+                    featured.backdropUrl ||
+                    featured.posterUrl ||
+                    cinematicArtwork(2)
+                  }
+                  alt={featured.title}
+                />
+                <span className="featured-film__play">
+                  <Icon name="play" />
+                </span>
+                <span className="featured-film__duration">
+                  {duration(featured)}
+                </span>
+              </Link>
+              <div className="featured-film__copy">
+                <small>FEATURED FILM</small>
+                <h2>{featured.title}</h2>
+                <p>{featured.synopsis}</p>
+                <span>
+                  {featured.releaseDate
+                    ? new Date(featured.releaseDate).toLocaleDateString("en", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })
+                    : "Coming soon"}
+                </span>
+              </div>
+            </>
+          ) : (
+            <div className="profile-dashboard__empty">
+              <div>
+                <Icon name="film" />
+                <p>No published movies yet.</p>
+              </div>
+            </div>
+          )}
+        </section>
+        {movies.length > 1 ? (
+          <div className="public-profile__film-grid">
+            {movies.slice(1, 4).map((movie, index) => (
+              <Link href={`/movies/${movie.id}`} key={movie.id}>
+                <div>
+                  <MediaArtwork
+                    src={
+                      movie.backdropUrl ||
+                      movie.posterUrl ||
+                      cinematicArtwork(index + 1)
+                    }
+                    alt={movie.title}
+                  />
+                  <span>{duration(movie)}</span>
+                </div>
+                <strong>{movie.title}</strong>
+                <small>
+                  {movie.releaseDate
+                    ? new Date(movie.releaseDate).getUTCFullYear()
+                    : "Coming soon"}
+                </small>
+              </Link>
             ))}
           </div>
-        ) : (
-          <div className="platform-empty">No published movies yet.</div>
-        )}
+        ) : null}
       </section>
     </main>
   );
