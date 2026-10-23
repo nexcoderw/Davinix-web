@@ -49,6 +49,10 @@ describe("shared site navigation", () => {
       "href",
       "/series",
     );
+    expect(screen.getByRole("link", { name: "Community" })).toHaveAttribute(
+      "href",
+      "/community",
+    );
     expect(screen.getAllByRole("link", { name: "Search" })[0]).toHaveAttribute(
       "href",
       "/search",
