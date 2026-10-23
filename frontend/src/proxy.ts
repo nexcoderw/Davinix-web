@@ -23,6 +23,7 @@ export const config = {
     "/admin/:path*",
     "/billing/:path*",
     "/library/:path*",
+    "/my-list/:path*",
     "/notifications/:path*",
     "/onboarding/:path*",
     "/movies/:movieId/watch",
@@ -31,5 +32,6 @@ export const config = {
     "/stories/new",
     "/stories/manage/:path*",
     "/studio/:path*",
+    "/watch-history/:path*",
   ],
 };
