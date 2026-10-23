@@ -49,6 +49,7 @@ export function StudioWorkspace({
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [partialLoadWarning, setPartialLoadWarning] = useState(false);
 
   const reloadJobs = useCallback(
     async () => setJobs(await listJobs(projectId)),
@@ -57,35 +58,32 @@ export function StudioWorkspace({
 
   useEffect(() => {
     let current = true;
-    void Promise.all([
-      getProject(projectId),
-      getScript(projectId),
-      listCharacters(projectId),
-      listScenes(projectId),
-      listJobs(projectId),
-      listExports(projectId),
-      getPublication(projectId),
-    ])
-      .then(
-        ([
-          projectValue,
-          scriptValue,
-          characterItems,
-          sceneItems,
-          jobItems,
-          exportItems,
-          publicationValue,
-        ]) => {
-          if (!current) return;
-          setProject(projectValue);
-          setScript(scriptValue);
-          setCharacters(characterItems);
-          setScenes(sceneItems);
-          setJobs(jobItems);
-          setExports(exportItems);
-          setPublication(publicationValue);
-        },
-      )
+    void Promise.all([getProject(projectId), getScript(projectId)])
+      .then(async ([projectValue, scriptValue]) => {
+        if (!current) return;
+        setProject(projectValue);
+        setScript(scriptValue);
+        const supporting = await Promise.allSettled([
+          listCharacters(projectId),
+          listScenes(projectId),
+          listJobs(projectId),
+          listExports(projectId),
+          getPublication(projectId),
+        ]);
+        if (!current) return;
+        if (supporting[0].status === "fulfilled")
+          setCharacters(supporting[0].value);
+        if (supporting[1].status === "fulfilled")
+          setScenes(supporting[1].value);
+        if (supporting[2].status === "fulfilled") setJobs(supporting[2].value);
+        if (supporting[3].status === "fulfilled")
+          setExports(supporting[3].value);
+        if (supporting[4].status === "fulfilled")
+          setPublication(supporting[4].value);
+        setPartialLoadWarning(
+          supporting.some((result) => result.status === "rejected"),
+        );
+      })
       .catch((reason: unknown) => {
         if (!current) return;
         setError(
@@ -94,7 +92,9 @@ export function StudioWorkspace({
             : reason instanceof StudioError &&
                 (reason.status === 403 || reason.status === 404)
               ? "This private movie project is not available to your account."
-              : "The movie project could not be loaded.",
+              : reason instanceof StudioError
+                ? reason.message
+                : "The movie project could not be loaded.",
         );
       })
       .finally(() => current && setLoading(false));
@@ -126,7 +126,19 @@ export function StudioWorkspace({
         className="studio-status studio-status--error studio-flow-status"
         role="alert"
       >
-        {error || "The project is unavailable."}
+        <p>{error || "The project is unavailable."}</p>
+        <div className="button-row">
+          <button
+            className="button button--primary"
+            onClick={() => window.location.reload()}
+            type="button"
+          >
+            Try again
+          </button>
+          <Link className="button button--secondary" href="/studio">
+            Back to projects
+          </Link>
+        </div>
       </div>
     );
 
@@ -151,6 +163,12 @@ export function StudioWorkspace({
           </div>
           <Link href="/studio">← Back to project</Link>
         </header>
+        {partialLoadWarning ? (
+          <div className="studio-partial-warning" role="status">
+            Some supporting project data is temporarily unavailable. You can
+            continue editing and refresh to retry.
+          </div>
+        ) : null}
         {stage === "script" ? (
           <ScreenplayPanel
             project={project}
