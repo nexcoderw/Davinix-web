@@ -22,8 +22,9 @@ const items = [
   },
   {
     label: "Community",
-    href: "/creators",
-    active: (path: string) => path.startsWith("/creators"),
+    href: "/community",
+    active: (path: string) =>
+      path.startsWith("/community") || path.startsWith("/creators"),
   },
 ] as const;
 
