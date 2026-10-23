@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CatalogError,
+  getDiscoveryCatalog,
   getHomeCatalog,
   getMovieDetail,
   getSeriesSeasons,
@@ -67,6 +68,36 @@ describe("catalog API", () => {
       trending: [],
       recent: [],
     });
+  });
+
+  it("loads a content-type discovery catalog with supported filters", async () => {
+    const fetcher = vi
+      .fn()
+      .mockImplementation(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ results: [movie] }), { status: 200 }),
+        ),
+      );
+    const catalog = await getDiscoveryCatalog(
+      "movie",
+      { genre: "drama", ordering: "-view_count" },
+      fetcher,
+    );
+    expect(catalog.featured?.title).toBe(movie.title);
+    expect(catalog.trending).toHaveLength(1);
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(fetcher).toHaveBeenCalledWith(
+      expect.stringContaining("content_type=movie"),
+      expect.any(Object),
+    );
+    expect(fetcher).toHaveBeenCalledWith(
+      expect.stringContaining("genre=drama"),
+      expect.any(Object),
+    );
+    expect(fetcher).toHaveBeenCalledWith(
+      expect.stringContaining("ordering=-view_count"),
+      expect.any(Object),
+    );
   });
 
   it("reports network failures as offline without inventing content", async () => {
