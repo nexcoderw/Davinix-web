@@ -179,7 +179,8 @@ export function AccountProfile() {
               </p>
             ) : null}
             <nav className="account-links" aria-label="Account destinations">
-              <Link href="/library">My library</Link>
+              <Link href="/my-list">My List</Link>
+              <Link href="/watch-history">Watch History</Link>
               <Link href="/notifications">Notifications</Link>
               <Link href="/billing">Plans & credits</Link>
               <Link href="/creators">Creators</Link>
