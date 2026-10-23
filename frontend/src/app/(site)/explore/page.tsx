@@ -1,16 +1,27 @@
 import Link from "next/link";
-import { ContentRow } from "@/components/catalog/ContentRow";
 import { CatalogGrid } from "@/components/catalog/CatalogGrid";
+import { ExploreSidebar } from "@/components/catalog/ExploreSidebar";
+import { CINEMATIC_ARTWORK } from "@/components/catalog/cinematicArtwork";
 import { EmptyState } from "@/components/states/EmptyState";
 import { HomeErrorState } from "@/components/states/HomeErrorState";
 import { CatalogError, getExploreCatalog } from "@/lib/catalog/api";
+import type { CatalogTitle } from "@/lib/catalog/types";
 
 export const dynamic = "force-dynamic";
+
+function uniqueTitles(groups: CatalogTitle[][]): CatalogTitle[] {
+  const seen = new Set<string>();
+  return groups.flat().filter((title) => {
+    if (seen.has(title.id)) return false;
+    seen.add(title.id);
+    return true;
+  });
+}
 
 export default async function ExplorePage({
   searchParams,
 }: {
-  searchParams: Promise<{ genre?: string; type?: string }>;
+  searchParams: Promise<{ genre?: string; type?: string; sort?: string }>;
 }) {
   const params = await searchParams;
   try {
@@ -18,41 +29,38 @@ export default async function ExplorePage({
       genre: params.genre,
       contentType: params.type,
     });
-    const empty =
-      !catalog.featured.length &&
-      !catalog.recommended.length &&
-      !catalog.recent.length;
+    const ordered =
+      params.sort === "new"
+        ? [catalog.recent, catalog.featured, catalog.recommended]
+        : params.sort === "top"
+          ? [catalog.featured, catalog.recommended, catalog.recent]
+          : [catalog.recommended, catalog.featured, catalog.recent];
+    const titles = uniqueTitles(ordered);
+
     return (
-      <main className="page-main">
-        <header className="page-hero page-hero--compact">
-          <span className="eyebrow">DISCOVER DANIVIX</span>
-          <h1>Explore new worlds.</h1>
-          <p>
-            Published films, series, and interactive journeys—directly from the
-            catalog.
-          </p>
-        </header>
-        <div className="catalog-shell">
-          <nav className="filter-bar" aria-label="Catalog filters">
+      <main className="browse-page">
+        <ExploreSidebar genres={catalog.genres} selectedGenre={params.genre} />
+        <div className="browse-main">
+          <section className="browse-hero" aria-labelledby="browse-title">
+            <img src={CINEMATIC_ARTWORK[1]} alt="" />
+            <div className="browse-hero__shade" aria-hidden="true" />
+            <div>
+              <h2 id="browse-title">Discover Extraordinary Stories</h2>
+              <p>African imagination. Global audiences.</p>
+            </div>
+            <Link className="browse-filter-button" href="#browse-titles">
+              Filters
+            </Link>
+          </section>
+
+          <nav className="browse-chips" aria-label="Browse genres">
             <Link
               href="/explore"
-              aria-current={!params.genre && !params.type ? "page" : undefined}
+              aria-current={!params.genre ? "page" : undefined}
             >
               All
             </Link>
-            <Link
-              href="/explore?type=movie"
-              aria-current={params.type === "movie" ? "page" : undefined}
-            >
-              Movies
-            </Link>
-            <Link
-              href="/explore?type=series"
-              aria-current={params.type === "series" ? "page" : undefined}
-            >
-              Series
-            </Link>
-            {catalog.genres.map((genre) => (
+            {catalog.genres.slice(0, 9).map((genre) => (
               <Link
                 key={genre.id}
                 href={`/explore?${new URLSearchParams({ genre: genre.slug })}`}
@@ -62,44 +70,14 @@ export default async function ExplorePage({
               </Link>
             ))}
           </nav>
-          {empty ? (
-            <EmptyState />
-          ) : (
-            <>
-              <ContentRow
-                id="featured"
-                eyebrow="CURATED PREMIERES"
-                title="Featured"
-                items={catalog.featured}
-              />
-              <ContentRow
-                id="recommended"
-                eyebrow="SELECTED FOR THE MOMENT"
-                title="Recommended"
-                items={catalog.recommended}
-              />
-              {catalog.stories.length > 0 && (
-                <section
-                  className="content-section"
-                  aria-labelledby="interactive-heading"
-                >
-                  <div className="section-heading">
-                    <div>
-                      <span className="eyebrow">YOUR CHOICES MATTER</span>
-                      <h2 id="interactive-heading">Interactive stories</h2>
-                    </div>
-                  </div>
-                  <CatalogGrid items={catalog.stories} />
-                </section>
-              )}
-              <ContentRow
-                id="recent-explore"
-                eyebrow="NEWLY PUBLISHED"
-                title="Recent releases"
-                items={catalog.recent}
-              />
-            </>
-          )}
+
+          <section id="browse-titles" aria-label="Explore titles">
+            {titles.length ? (
+              <CatalogGrid items={titles.slice(0, 20)} />
+            ) : (
+              <EmptyState />
+            )}
+          </section>
         </div>
       </main>
     );
