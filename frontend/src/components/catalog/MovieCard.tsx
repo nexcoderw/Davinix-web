@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { CatalogTitle } from "@/lib/catalog/types";
 import { MediaArtwork } from "./MediaArtwork";
 
@@ -14,11 +15,26 @@ function metadata(title: CatalogTitle): string {
     .join(" · ");
 }
 
-export function MovieCard({ title }: { title: CatalogTitle }) {
+export function MovieCard({
+  title,
+  artworkOverride,
+  variant = "poster",
+}: {
+  title: CatalogTitle;
+  artworkOverride?: string;
+  variant?: "poster" | "landscape";
+}) {
   return (
-    <Link className="movie-card" href={`/movies/${title.id}`}>
+    <Link
+      className={`movie-card movie-card--${variant}`}
+      href={`/movies/${title.id}`}
+    >
       <div className="movie-card__art">
-        <MediaArtwork src={title.posterUrl} alt={title.title} />
+        {artworkOverride ? (
+          <img src={artworkOverride} alt={title.title} />
+        ) : (
+          <MediaArtwork src={title.posterUrl} alt={title.title} />
+        )}
         <div className="movie-card__badges">
           {title.sourceType === "original" && <span>Original</span>}
           {title.isInteractive && <span>Interactive</span>}
@@ -31,4 +47,3 @@ export function MovieCard({ title }: { title: CatalogTitle }) {
     </Link>
   );
 }
-import Link from "next/link";
