@@ -1,0 +1,159 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AccountProfile } from "@/components/auth/AccountProfile";
+import { CreatorProfileView } from "./CreatorProfileView";
+import { FollowConnections } from "./FollowConnections";
+
+const mocks = vi.hoisted(() => ({
+  currentUser: vi.fn(),
+  updateUser: vi.fn(),
+  signOut: vi.fn(),
+  platformRequest: vi.fn(),
+  replace: vi.fn(),
+  refresh: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: mocks.replace, refresh: mocks.refresh }),
+}));
+
+vi.mock("@/lib/auth/client", async () => {
+  const actual =
+    await vi.importActual<typeof import("@/lib/auth/client")>(
+      "@/lib/auth/client",
+    );
+  return {
+    ...actual,
+    browserCurrentUser: mocks.currentUser,
+    browserUpdateUser: mocks.updateUser,
+    browserSignOut: mocks.signOut,
+  };
+});
+
+vi.mock("@/lib/platform/client", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/platform/client")>(
+    "@/lib/platform/client",
+  );
+  return { ...actual, platformRequest: mocks.platformRequest };
+});
+
+const user = {
+  id: "user-1",
+  email: "amara@example.com",
+  username: "amara.creates",
+  displayName: "Amara N.",
+  bio: "Filmmaker telling African stories.",
+  avatarUrl: "",
+  role: "creator",
+};
+
+const profile = {
+  id: "123e4567-e89b-42d3-a456-426614174000",
+  slug: "amara-creates",
+  display_name: "Amara N.",
+  username: "amara.creates",
+  biography: "Filmmaker telling African stories.",
+  avatar_url: "",
+  cover_url: "",
+  public_region: "Kigali, Rwanda",
+  is_verified: true,
+  follower_count: 1200,
+  following_count: 248,
+  published_movie_count: 1,
+  is_following: false,
+};
+
+const movie = {
+  id: "movie-1",
+  title: "Echoes of Tomorrow",
+  slug: "echoes-of-tomorrow",
+  synopsis: "A cinematic journey.",
+  content_type: "movie",
+  source_type: "creator",
+  creator_name: "Amara N.",
+  creator_profile_id: profile.id,
+  release_date: "2026-01-02",
+  duration_seconds: 7200,
+  age_rating: "PG-13",
+  poster_url: "",
+  backdrop_url: "",
+  trailer_url: "",
+  is_featured: true,
+  is_interactive: false,
+  access_type: "free",
+  is_playable: true,
+  genres: [{ id: "genre-1", name: "Fantasy", slug: "fantasy" }],
+};
+
+describe("profile surfaces", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.currentUser.mockResolvedValue(user);
+    mocks.updateUser.mockResolvedValue(user);
+    mocks.platformRequest.mockImplementation((path: string) => {
+      if (path === "creators/me") return Promise.resolve(profile);
+      if (path.includes("/movies"))
+        return Promise.resolve({ results: [movie] });
+      if (path.includes("/followers")) {
+        return Promise.resolve({
+          results: [
+            {
+              id: "follower-1",
+              display_name: "Kofi Mensah",
+              username: "kofi.films",
+              avatar_url: "",
+            },
+          ],
+        });
+      }
+      if (path.endsWith("/follow")) return Promise.resolve(undefined);
+      return Promise.resolve(profile);
+    });
+  });
+
+  it("renders the owner dashboard and opens the cinematic edit form", async () => {
+    render(<AccountProfile />);
+    expect(
+      await screen.findByRole("heading", { name: "Amara N." }),
+    ).toBeVisible();
+    expect(screen.getByText("Echoes of Tomorrow")).toBeVisible();
+    expect(screen.getByText("1.2K")).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit Profile" }));
+    expect(screen.getByRole("heading", { name: "Edit Profile" })).toBeVisible();
+    expect(screen.getByLabelText("Full Name")).toHaveValue("Amara N.");
+    expect(screen.getByLabelText("Location")).toHaveValue("Kigali, Rwanda");
+  });
+
+  it("renders public filmography and connects the follow action", async () => {
+    render(<CreatorProfileView profileId={profile.id} />);
+    expect(
+      await screen.findByRole("heading", { name: "Amara N." }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("heading", { name: "Echoes of Tomorrow" }),
+    ).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Follow" }));
+    await waitFor(() =>
+      expect(mocks.platformRequest).toHaveBeenCalledWith(
+        `creators/${profile.id}/follow`,
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
+    expect(screen.getByRole("button", { name: "Following" })).toBeVisible();
+  });
+
+  it("renders searchable follower rows with the creator context", async () => {
+    render(<FollowConnections profileId={profile.id} kind="followers" />);
+    expect(await screen.findByText("Kofi Mensah")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Followers (1200)" })).toHaveClass(
+      "is-active",
+    );
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search people" }), {
+      target: { value: "missing" },
+    });
+    expect(screen.getByText("No connections to show.")).toBeVisible();
+  });
+});
