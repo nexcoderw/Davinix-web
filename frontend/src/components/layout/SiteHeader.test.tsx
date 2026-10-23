@@ -43,7 +43,11 @@ describe("shared site navigation", () => {
     expect(mobile).toHaveTextContent("Library");
     expect(screen.getByRole("link", { name: "Movies" })).toHaveAttribute(
       "href",
-      "/explore?type=movie",
+      "/movies",
+    );
+    expect(screen.getByRole("link", { name: "Series" })).toHaveAttribute(
+      "href",
+      "/series",
     );
     expect(screen.getAllByRole("link", { name: "Search" })[0]).toHaveAttribute(
       "href",
