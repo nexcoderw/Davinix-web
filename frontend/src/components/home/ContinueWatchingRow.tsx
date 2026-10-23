@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
-import { MediaArtwork } from "@/components/catalog/MediaArtwork";
 import { parseMovie } from "@/lib/catalog/api";
 import type { CatalogTitle } from "@/lib/catalog/types";
 import {
@@ -11,6 +10,7 @@ import {
   PlatformError,
   resultList,
 } from "@/lib/platform/client";
+import { homeCardArtwork } from "./homeArtwork";
 
 interface ProgressResponse {
   id: string;
@@ -33,7 +33,11 @@ function timeLeft(item: ProgressItem): string {
   return hours ? `${hours}h ${minutes}m left` : `${minutes}m left`;
 }
 
-export function ContinueWatchingRow() {
+export function ContinueWatchingRow({
+  contentType,
+}: {
+  contentType?: CatalogTitle["contentType"];
+} = {}) {
   const [status, setStatus] = useState<"loading" | "ready" | "guest" | "error">(
     "loading",
   );
@@ -48,7 +52,7 @@ export function ContinueWatchingRow() {
       setItems(
         resultList<ProgressResponse>(value).flatMap((row) => {
           const movie = parseMovie(row.movie_detail);
-          return movie
+          return movie && (!contentType || movie.contentType === contentType)
             ? [
                 {
                   id: row.id,
@@ -68,7 +72,7 @@ export function ContinueWatchingRow() {
           : "error",
       );
     }
-  }, []);
+  }, [contentType]);
 
   useEffect(() => void load(), [load]);
 
@@ -101,7 +105,7 @@ export function ContinueWatchingRow() {
         </div>
       ) : (
         <div className="continue-row">
-          {items.map((item) => {
+          {items.map((item, index) => {
             const ratio = item.duration
               ? Math.min(100, (item.position / item.duration) * 100)
               : 0;
@@ -110,11 +114,9 @@ export function ContinueWatchingRow() {
                 <Link
                   className="continue-card__art"
                   href={`/movies/${item.movie.id}/watch`}
+                  aria-label={`Resume ${item.movie.title}`}
                 >
-                  <MediaArtwork
-                    src={item.movie.backdropUrl || item.movie.posterUrl}
-                    alt={item.movie.title}
-                  />
+                  <img src={homeCardArtwork(index)} alt="" />
                   <span className="continue-card__play">
                     <Icon name="play" />
                   </span>
