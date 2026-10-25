@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { CatalogTitle } from "@/lib/catalog/types";
 import { Icon } from "@/components/icons/Icon";
-import { MediaArtwork } from "@/components/catalog/MediaArtwork";
 import { WatchlistButton } from "@/components/platform/WatchlistButton";
+import { HOME_ARTWORK } from "./homeArtwork";
 
 function durationLabel(seconds: number | null): string | null {
   if (!seconds) return null;
@@ -15,6 +15,10 @@ export function Hero({ title }: { title: CatalogTitle | null }) {
   if (!title)
     return (
       <section className="hero hero--brand">
+        <div className="hero__art" aria-hidden="true">
+          <img src={HOME_ARTWORK.hero} alt="" />
+        </div>
+        <div className="hero__scrim" aria-hidden="true" />
         <div className="hero__content">
           <span className="eyebrow">DANIVIX · BEYOND WATCHING</span>
           <h1>Stories become worlds.</h1>
@@ -44,7 +48,7 @@ export function Hero({ title }: { title: CatalogTitle | null }) {
   return (
     <section className="hero" aria-labelledby="featured-title">
       <div className="hero__art" aria-hidden="true">
-        <MediaArtwork src={title.backdropUrl || title.posterUrl} alt="" />
+        <img src={HOME_ARTWORK.hero} alt="" />
       </div>
       <div className="hero__scrim" aria-hidden="true" />
       <div className="hero__content">

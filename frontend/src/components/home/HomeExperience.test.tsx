@@ -51,6 +51,10 @@ describe("Home experience states", () => {
         name: "Your imagination. Your next movie.",
       }),
     ).toBeVisible();
+    expect(document.querySelector(".hero__art img")).toHaveAttribute(
+      "src",
+      "/Braided warrior over a golden kingdom-1.png",
+    );
   });
 
   it("renders an honest empty state", () => {

@@ -45,10 +45,9 @@ describe("ContinueWatchingRow", () => {
     expect(await screen.findByText(movie.title)).toBeVisible();
     expect(screen.getByText("1h 30m left")).toBeVisible();
     expect(screen.getByLabelText("25 percent watched")).toBeVisible();
-    expect(screen.getByRole("link", { name: movie.title })).toHaveAttribute(
-      "href",
-      `/movies/${movie.id}/watch`,
-    );
+    expect(
+      screen.getByRole("link", { name: `Resume ${movie.title}` }),
+    ).toHaveAttribute("href", `/movies/${movie.id}/watch`);
   });
 
   it("stays hidden for signed-out visitors", async () => {

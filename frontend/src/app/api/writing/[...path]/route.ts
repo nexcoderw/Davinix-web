@@ -1,0 +1,174 @@
+import { cookies } from "next/headers";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+import { hasValidCsrf } from "@/lib/auth/csrf";
+import { authenticatedRequest, AuthenticationError } from "@/lib/auth/session";
+import { isStableId } from "@/lib/catalog/api";
+import { backendErrorResponse, invalidRequest } from "@/lib/server/backend";
+
+type Context = { params: Promise<{ path: string[] }> };
+
+interface Target {
+  backendPath: string;
+  body?: Record<string, unknown>;
+}
+
+function storyBody(
+  value: Record<string, unknown>,
+  create: boolean,
+): Record<string, unknown> | null {
+  const title = typeof value.title === "string" ? value.title : null;
+  const synopsis = typeof value.synopsis === "string" ? value.synopsis : null;
+  const coverUrl = typeof value.coverUrl === "string" ? value.coverUrl : null;
+  if (value.genreId !== null && !isStableId(String(value.genreId))) return null;
+  const genreId = value.genreId;
+  if (title === null || synopsis === null || coverUrl === null) return null;
+  const body: Record<string, unknown> = {
+    title,
+    synopsis,
+    cover_url: coverUrl,
+    genre_id: genreId,
+  };
+  if (create) {
+    if (
+      typeof value.clientRequestId !== "string" ||
+      !isStableId(value.clientRequestId)
+    )
+      return null;
+    body.client_request_id = value.clientRequestId;
+  }
+  return body;
+}
+
+function routeTarget(
+  method: string,
+  path: string[],
+  value: Record<string, unknown>,
+): Target | null {
+  if (path.length === 1 && path[0] === "stories" && method === "GET")
+    return { backendPath: "me/stories/" };
+  if (path.length === 1 && path[0] === "stories" && method === "POST") {
+    const body = storyBody(value, true);
+    return body ? { backendPath: "me/stories/", body } : null;
+  }
+
+  const storyId = path[1];
+  if (path[0] !== "stories" || !storyId || !isStableId(storyId)) return null;
+  if (path.length === 2 && method === "GET")
+    return { backendPath: `me/stories/${storyId}/` };
+  if (path.length === 2 && method === "PATCH") {
+    const body = storyBody(value, false);
+    return body ? { backendPath: `me/stories/${storyId}/`, body } : null;
+  }
+  if (path.length === 3 && path[2] === "chapters" && method === "POST") {
+    if (typeof value.title !== "string" || typeof value.content !== "string")
+      return null;
+    return {
+      backendPath: `me/stories/${storyId}/chapters/`,
+      body: { title: value.title, content: value.content },
+    };
+  }
+  if (
+    path.length === 4 &&
+    path[2] === "chapters" &&
+    path[3] === "reorder" &&
+    method === "POST"
+  ) {
+    if (
+      !Array.isArray(value.orderedIds) ||
+      !value.orderedIds.every((id) => typeof id === "string" && isStableId(id))
+    )
+      return null;
+    return {
+      backendPath: `me/stories/${storyId}/chapters/reorder/`,
+      body: { ordered_ids: value.orderedIds },
+    };
+  }
+  const chapterId = path[3];
+  if (
+    path.length === 4 &&
+    path[2] === "chapters" &&
+    chapterId &&
+    isStableId(chapterId)
+  ) {
+    if (method === "DELETE")
+      return { backendPath: `me/stories/${storyId}/chapters/${chapterId}/` };
+    if (
+      method === "PATCH" &&
+      typeof value.title === "string" &&
+      typeof value.content === "string"
+    )
+      return {
+        backendPath: `me/stories/${storyId}/chapters/${chapterId}/`,
+        body: { title: value.title, content: value.content },
+      };
+  }
+  if (path.length === 3 && path[2] === "publish" && method === "POST")
+    return { backendPath: `me/stories/${storyId}/publish/` };
+  return null;
+}
+
+async function handle(
+  request: NextRequest,
+  context: Context,
+): Promise<NextResponse> {
+  const method = request.method;
+  if (method !== "GET" && !hasValidCsrf(request))
+    return invalidRequest(
+      "The security check failed. Refresh and try again.",
+      403,
+    );
+
+  let body: Record<string, unknown> = {};
+  if (method !== "GET" && method !== "DELETE") {
+    try {
+      const value = (await request.json()) as unknown;
+      if (!value || typeof value !== "object" || Array.isArray(value))
+        return invalidRequest("The story request is invalid.");
+      body = value as Record<string, unknown>;
+    } catch {
+      return invalidRequest("The story request is invalid.");
+    }
+  }
+
+  const { path } = await context.params;
+  const target = routeTarget(method, path, body);
+  if (!target) return invalidRequest("The story request is invalid.");
+  try {
+    const response = await authenticatedRequest(
+      await cookies(),
+      target.backendPath,
+      {
+        method,
+        ...(target.body
+          ? {
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify(target.body),
+            }
+          : {}),
+      },
+    );
+    if (!response.ok)
+      return backendErrorResponse(
+        response,
+        "The story request could not be completed.",
+      );
+    if (response.status === 204) return new NextResponse(null, { status: 204 });
+    return NextResponse.json(await response.json(), {
+      status: response.status,
+    });
+  } catch (error) {
+    const status = error instanceof AuthenticationError ? error.status : 503;
+    return invalidRequest(
+      status === 401
+        ? "Sign in to continue writing."
+        : "The story service is temporarily unavailable.",
+      status,
+    );
+  }
+}
+
+export const GET = handle;
+export const POST = handle;
+export const PATCH = handle;
+export const DELETE = handle;

@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { Hero } from "./Hero";
 import { ContinueWatchingRow } from "./ContinueWatchingRow";
 import { Icon } from "@/components/icons/Icon";
+import { HOME_ARTWORK } from "./homeArtwork";
 
 export function HomeExperience({ catalog }: { catalog: HomeCatalog }) {
   const empty =
@@ -30,7 +31,7 @@ export function HomeExperience({ catalog }: { catalog: HomeCatalog }) {
         )}
         <section className="home-studio-banner" id="create">
           <div className="home-studio-banner__art" aria-hidden="true">
-            <img src="/Lone Traveler Beneath the Violet Moon-3.png" alt="" />
+            <img src={HOME_ARTWORK.studio} alt="" />
           </div>
           <div className="home-studio-banner__copy">
             <span className="eyebrow">DANIVIX AI STUDIO</span>

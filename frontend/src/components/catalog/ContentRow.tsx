@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CatalogTitle } from "@/lib/catalog/types";
+import { homeCardArtwork } from "@/components/home/homeArtwork";
 import { MovieCard } from "./MovieCard";
 
 export function ContentRow({
@@ -39,8 +40,12 @@ export function ContentRow({
         )}
       </div>
       <div className="content-row">
-        {items.map((item) => (
-          <MovieCard key={item.id} title={item} />
+        {items.map((item, index) => (
+          <MovieCard
+            key={item.id}
+            title={item}
+            artworkOverride={homeStyle ? homeCardArtwork(index, 1) : undefined}
+          />
         ))}
       </div>
     </section>
