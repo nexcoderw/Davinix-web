@@ -27,6 +27,18 @@ async function readError(response: Response): Promise<BrowserAuthError> {
   }
 }
 
+async function browserAuthPost<T>(path: string, body: unknown): Promise<T> {
+  const csrf = await browserCsrfToken();
+  const response = await fetch(path, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "content-type": "application/json", "x-csrf-token": csrf },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw await readError(response);
+  return (await response.json()) as T;
+}
+
 export async function browserCsrfToken(): Promise<string> {
   const response = await fetch("/api/auth/csrf", {
     credentials: "same-origin",
@@ -51,6 +63,63 @@ export async function browserSignIn(
   });
   if (!response.ok) throw await readError(response);
   return ((await response.json()) as { user: AuthenticatedUser }).user;
+}
+
+export interface RegistrationResult {
+  user: { email: string };
+  verificationRequired: boolean;
+  verificationEmailSent: boolean;
+}
+
+export async function browserRegister(input: {
+  fullName: string;
+  email: string;
+  password: string;
+}): Promise<RegistrationResult> {
+  const result = await browserAuthPost<{
+    user: { email: string };
+    verification_required: boolean;
+    verification_email_sent: boolean;
+  }>("/api/auth/register", input);
+  return {
+    user: result.user,
+    verificationRequired: result.verification_required,
+    verificationEmailSent: result.verification_email_sent,
+  };
+}
+
+export function browserResendVerification(email: string) {
+  return browserAuthPost<{ detail: string }>(
+    "/api/auth/email-verification/resend",
+    { email },
+  );
+}
+
+export function browserConfirmEmailVerification(token: string) {
+  return browserAuthPost<{ detail: string }>(
+    "/api/auth/email-verification/confirm",
+    { token },
+  );
+}
+
+export function browserRequestPasswordReset(email: string) {
+  return browserAuthPost<{ detail: string }>("/api/auth/password-reset", {
+    email,
+  });
+}
+
+export function browserConfirmPasswordReset(input: {
+  email?: string;
+  code?: string;
+  uid?: string;
+  token?: string;
+  password: string;
+  confirmPassword: string;
+}) {
+  return browserAuthPost<{ detail: string }>(
+    "/api/auth/password-reset/confirm",
+    input,
+  );
 }
 
 export async function browserCurrentUser(): Promise<AuthenticatedUser> {
