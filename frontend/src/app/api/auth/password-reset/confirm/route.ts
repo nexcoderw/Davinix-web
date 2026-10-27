@@ -14,10 +14,26 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   } catch {
     return authError("The reset request is invalid.", 400, "invalid_request");
   }
-  const required = ["uid", "token", "password", "confirmPassword"];
-  if (required.some((key) => typeof body[key] !== "string" || !body[key]))
+  const passwordFields = ["password", "confirmPassword"];
+  if (passwordFields.some((key) => typeof body[key] !== "string" || !body[key]))
     return authError(
       "Complete every password reset field.",
+      400,
+      "validation_error",
+    );
+  const usesCode =
+    typeof body.email === "string" && typeof body.code === "string";
+  const usesLink =
+    typeof body.uid === "string" && typeof body.token === "string";
+  if (!usesCode && !usesLink)
+    return authError(
+      "Enter the verification code sent to your email.",
+      400,
+      "validation_error",
+    );
+  if (usesCode && !/^\d{6}$/u.test(String(body.code)))
+    return authError(
+      "Enter the six-digit verification code.",
       400,
       "validation_error",
     );
@@ -29,8 +45,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         accept: "application/json",
       },
       body: JSON.stringify({
-        uid: body.uid,
-        token: body.token,
+        ...(usesCode
+          ? { email: body.email, code: body.code }
+          : { uid: body.uid, token: body.token }),
         password: body.password,
         confirm_password: body.confirmPassword,
       }),
@@ -39,7 +56,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (!response.ok)
       return backendErrorResponse(
         response,
-        "The reset link is invalid or expired.",
+        usesCode
+          ? "The verification code is invalid or expired."
+          : "The reset link is invalid or expired.",
       );
     return NextResponse.json(await response.json());
   } catch {
