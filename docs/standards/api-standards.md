@@ -1,0 +1,7 @@
+# API standard
+
+All application endpoints begin `/api/v1/`. Success bodies return the resource (or paginated `count/next/previous/results`); errors use `{"code":"stable_code","detail":"human message","fields":{...},"request_id":"..."}`. Use 200/201/204 for success, 400 validation, 401 authentication, 403 authorization, 404 absence, 409 conflict, 422 semantic rejection, and 429 throttling.
+
+Authentication requests use scoped throttles. Password-reset request returns `202` with a generic message for both known and unknown addresses. Password-reset confirmation accepts either `email` and a six-digit `code`, or the backward-compatible `uid` and `token`, together with `password` and `confirm_password`; it returns `200` once and rejects invalid, expired, over-attempted, or reused credentials with `400`. Never return passwords, reset codes, reset tokens, or password hashes.
+
+Validate with serializers and enforce both endpoint and object permissions. Use `page`, `page_size` (capped), `search`, `ordering`, and documented filter names. Expose opaque stable IDs and ISO-8601 UTC timestamps. Sensitive endpoints are throttled. Payment, webhook, publishing, and credit-consuming writes require scoped idempotency keys and transactional replay records. Maintain drf-spectacular schemas, additive changes within a version, deprecation headers and documentation, and a communicated retirement window before removal.
