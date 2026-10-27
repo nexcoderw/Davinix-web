@@ -2948,6 +2948,49 @@ p {
   color: var(--color-text-muted);
 }
 
+.auth-recovery-card .auth-code-input {
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: 0.55em;
+  text-align: center;
+  text-indent: 0.55em;
+}
+
+.auth-reset-message {
+  min-height: auto;
+  color: var(--color-lavender);
+  line-height: 1.45;
+}
+
+.auth-reset-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.auth-reset-options button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-lavender);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+
+.auth-reset-options button:disabled {
+  cursor: wait;
+  opacity: 0.58;
+}
+
+.auth-reset-options + .auth-card-back {
+  margin-top: var(--space-4);
+}
+
 @media (max-width: 800px) {
   body:has(.auth-split),
   body:has(.auth-scenic-shell) {
