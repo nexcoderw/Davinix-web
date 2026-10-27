@@ -29,6 +29,7 @@ interface DjangoUser {
   bio?: string;
   avatar_url?: string;
   role: string;
+  email_verified?: boolean;
 }
 
 interface TokenPair {
@@ -138,6 +139,7 @@ function toUser(value: DjangoUser): AuthenticatedUser {
     bio: value.bio ?? "",
     avatarUrl: value.avatar_url ?? "",
     role: value.role,
+    emailVerified: value.email_verified ?? false,
   };
 }
 
@@ -165,6 +167,21 @@ export async function signIn(
   });
 
   if (!response.ok) {
+    if (response.status === 400) {
+      try {
+        const body = (await response.clone().json()) as {
+          fields?: { email?: unknown };
+        };
+        if (String(body.fields?.email ?? "").includes("Verify your email")) {
+          throw new AuthenticationError(
+            "Verify your email address before signing in.",
+            403,
+          );
+        }
+      } catch (error) {
+        if (error instanceof AuthenticationError) throw error;
+      }
+    }
     throw new AuthenticationError(
       response.status >= 500
         ? "Authentication is temporarily unavailable. Please try again."
