@@ -14,12 +14,12 @@ This inventory is the planned product scope. A checked item has an implemented U
 2. [x] Onboarding
 3. [x] Sign Up
 4. [x] Login
-5. [x] Forgot Password — API and development email delivery implemented; production provider and verified app links remain planned
+5. [x] Forgot Password — API, one-use web verification code, reset-link fallback, and development email delivery implemented; production provider and verified app links remain planned
 
 ### Streaming and discovery
 
 6. [x] Home — API-backed featured, trending, and Continue Watching sections
-7. [x] Explore — initial catalog grid; advanced filters and paging controls remain planned
+7. [x] Explore — catalog grid, title search, and genre filtering; advanced paging controls remain planned
 8. [x] Search — debounced server search; suggestions and recent searches remain planned
 9. [x] Search Results — initial responsive results and empty/error states; advanced filters remain planned
 10. [x] Movie Details
