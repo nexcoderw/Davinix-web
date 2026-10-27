@@ -74,6 +74,7 @@ describe("shared site navigation", () => {
       bio: "",
       avatarUrl: "",
       role: "viewer",
+      emailVerified: true,
     });
     render(<SiteHeader />);
     await waitFor(() =>
