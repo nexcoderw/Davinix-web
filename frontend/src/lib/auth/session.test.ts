@@ -102,6 +102,29 @@ describe("server session adapter", () => {
     );
   });
 
+  it("tells a correctly authenticated unverified viewer to verify email", async () => {
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          fields: { email: ["Verify your email address before signing in."] },
+        }),
+        { status: 400 },
+      ),
+    );
+    await expect(
+      signIn(
+        new MemoryCookies(),
+        { email: user.email, password: "correct-password" },
+        fetcher,
+      ),
+    ).rejects.toEqual(
+      expect.objectContaining({
+        status: 403,
+        message: "Verify your email address before signing in.",
+      }),
+    );
+  });
+
   it("restores the current user from an access cookie", async () => {
     const jar = new MemoryCookies();
     jar.set(ACCESS_COOKIE, "access", {});
