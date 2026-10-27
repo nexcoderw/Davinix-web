@@ -140,19 +140,28 @@ export function SignUpForm() {
 }
 
 export function PasswordResetRequestForm() {
+  const router = useRouter();
+  const [stage, setStage] = useState<"email" | "verify">("email");
+  const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
   async function requestReset(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
+    setMessage("");
     try {
       const form = new FormData(event.currentTarget);
+      const requestedEmail = String(form.get("email") ?? "").trim();
       const result = await submit("/api/auth/password-reset", {
-        email: String(form.get("email") ?? ""),
+        email: requestedEmail,
       });
+      setEmail(requestedEmail);
+      setStage("verify");
       setMessage(
         result.detail ||
-          "If the account is eligible, reset instructions will be sent.",
+          "If an eligible account exists, a verification code has been sent.",
       );
     } catch (reason) {
       setMessage(
@@ -164,6 +173,158 @@ export function PasswordResetRequestForm() {
       setPending(false);
     }
   }
+
+  async function confirmReset(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setPending(true);
+    setMessage("");
+    try {
+      await submit("/api/auth/password-reset/confirm", {
+        email,
+        code: String(form.get("code") ?? "").trim(),
+        password: String(form.get("password") ?? ""),
+        confirmPassword: String(form.get("confirmPassword") ?? ""),
+      });
+      router.replace("/login?reset=1");
+    } catch (reason) {
+      setMessage(
+        reason instanceof Error
+          ? reason.message
+          : "The password could not be reset.",
+      );
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function resendCode() {
+    setPending(true);
+    setMessage("");
+    try {
+      const result = await submit("/api/auth/password-reset", { email });
+      setMessage(
+        result.detail ||
+          "If an eligible account exists, a new verification code has been sent.",
+      );
+    } catch (reason) {
+      setMessage(
+        reason instanceof Error
+          ? reason.message
+          : "A new verification code could not be sent.",
+      );
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (stage === "verify") {
+    return (
+      <section className="auth-recovery-card" aria-labelledby="verify-title">
+        <div className="auth-icon-orb" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
+            <path d="m5 8 7 5 7-5" />
+          </svg>
+        </div>
+        <div className="auth-heading auth-heading--centered">
+          <h1 id="verify-title">Check your email</h1>
+          <p>Enter the six-digit code sent to {email}.</p>
+        </div>
+        <form className="login-form" onSubmit={confirmReset}>
+          <div className="field-group">
+            <label htmlFor="reset-code">Verification code</label>
+            <input
+              className="auth-code-input"
+              id="reset-code"
+              name="code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              minLength={6}
+              maxLength={6}
+              placeholder="000000"
+              autoFocus
+              required
+            />
+          </div>
+          <div className="field-group">
+            <label htmlFor="reset-new-password">New password</label>
+            <div className="password-control">
+              <input
+                id="reset-new-password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                minLength={8}
+                placeholder="Create a strong password"
+                required
+              />
+              <button
+                className="password-toggle"
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2.8 12s3.35-5 9.2-5 9.2 5 9.2 5-3.35 5-9.2 5-9.2-5-9.2-5Z" />
+                  <circle cx="12" cy="12" r="2.6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div className="field-group">
+            <label htmlFor="reset-confirm-password">Confirm password</label>
+            <input
+              id="reset-confirm-password"
+              name="confirmPassword"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              minLength={8}
+              placeholder="Repeat your new password"
+              required
+            />
+          </div>
+          {message ? (
+            <div className="form-message auth-reset-message" role="status">
+              {message}
+            </div>
+          ) : null}
+          <button
+            className="button button--primary button--full"
+            disabled={pending}
+          >
+            {pending ? "Verifying…" : "Verify code and reset password"}
+          </button>
+        </form>
+        <div className="auth-reset-options">
+          <button
+            type="button"
+            onClick={() => void resendCode()}
+            disabled={pending}
+          >
+            Resend code
+          </button>
+          <span aria-hidden="true">|</span>
+          <button
+            type="button"
+            onClick={() => {
+              setStage("email");
+              setMessage("");
+            }}
+          >
+            Change email
+          </button>
+        </div>
+        <Link className="auth-card-back" href="/login">
+          <span aria-hidden="true">←</span> Back to log in
+        </Link>
+      </section>
+    );
+  }
+
   return (
     <section className="auth-recovery-card" aria-labelledby="reset-title">
       <div className="auth-icon-orb" aria-hidden="true">
@@ -174,7 +335,7 @@ export function PasswordResetRequestForm() {
       </div>
       <div className="auth-heading auth-heading--centered">
         <h1 id="reset-title">Reset your password</h1>
-        <p>Enter your email to receive a secure reset link.</p>
+        <p>Enter your email to receive a secure verification code.</p>
       </div>
       <form className="login-form" onSubmit={requestReset}>
         <div className="field-group">
@@ -199,7 +360,7 @@ export function PasswordResetRequestForm() {
           className="button button--primary button--full"
           disabled={pending}
         >
-          {pending ? "Sending…" : "Send reset link"}
+          {pending ? "Sending…" : "Send verification code"}
         </button>
       </form>
       <div className="auth-card-divider" aria-hidden="true" />
