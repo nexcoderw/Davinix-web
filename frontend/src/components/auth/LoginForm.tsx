@@ -137,6 +137,12 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
             Sign up
           </Link>
         </p>
+        <p className="auth-switch-copy">
+          Still waiting for verification?{" "}
+          <Link className="auth-inline-link" href="/verify-email">
+            Resend email
+          </Link>
+        </p>
       </div>
     </section>
   );
