@@ -8,13 +8,13 @@ These documents are mandatory engineering policy. Read the relevant standards be
 
 ## Local setup
 
-Copy `.env.example` to `.env`, set a strong secret, then run `docker compose up --build`. API: `http://localhost:8000/api/v1/`; client health: `http://localhost:8000/api/v1/health/`; infrastructure health: `http://localhost:8000/health/`; OpenAPI UI: `http://localhost:8000/api/docs/`; schema: `http://localhost:8000/api/schema/`.
+Copy `.env.example` to `.env`, set a strong secret, add a sending-only Resend API key, set `DEFAULT_FROM_EMAIL` to a sender on a verified Resend domain, then run `docker compose up --build`. API: `http://localhost:8000/api/v1/`; client health: `http://localhost:8000/api/v1/health/`; infrastructure health: `http://localhost:8000/health/`; OpenAPI UI: `http://localhost:8000/api/docs/`; schema: `http://localhost:8000/api/schema/`.
 
 Run Flutter with `cd mobile && flutter pub get && flutter run --dart-define=API_BASE_URL=<url>/api/v1`. Use `http://10.0.2.2:8000` on Android Emulator, `http://127.0.0.1:8000` on iOS Simulator, and `http://<development-machine-LAN-IP>:8000` on a physical device. Keep both devices on the same trusted network and permit port 8000 only on that network.
 
-Password reset uses console email locally and includes a six-digit web code plus a one-time link. Set a real email backend, SMTP credentials, sender, and HTTPS `PASSWORD_RESET_URL` outside development; verified mobile links are a production release requirement.
+Email verification and password reset use Resend. Password reset includes a six-digit web code plus a one-time link. Set `RESEND_API_KEY`, `DEFAULT_FROM_EMAIL`, and `FRONTEND_URL`; use HTTPS outside local development. A separate `PASSWORD_RESET_URL` is optional when a verified mobile deep link is required.
 
-For the local reset-link fallback, run `cd mobile && flutter run -d chrome --web-port 3000 --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1`, then open the reset URL printed by Django's console email backend.
+For a local web reset-link fallback, run the frontend on port 3000 and set `FRONTEND_URL=http://localhost:3000`. Delivery still requires a Resend sender allowed by the account; use Resend's activity log to inspect development sends without logging tokens in DANIVIX.
 
 Quality commands are in the root `Makefile`. Never claim a command passed unless its output was observed.
 
