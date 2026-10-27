@@ -6,6 +6,7 @@ export interface AuthenticatedUser {
   bio: string;
   avatarUrl: string;
   role: string;
+  emailVerified: boolean;
 }
 
 export interface Credentials {
