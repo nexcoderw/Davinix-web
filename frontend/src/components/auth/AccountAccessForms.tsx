@@ -2,25 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { browserCsrfToken } from "@/lib/auth/client";
-
-async function submit(
-  path: string,
-  body: unknown,
-): Promise<{ detail?: string }> {
-  const csrf = await browserCsrfToken();
-  const response = await fetch(path, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-csrf-token": csrf },
-    credentials: "same-origin",
-    body: JSON.stringify(body),
-  });
-  const value = (await response.json()) as { detail?: string };
-  if (!response.ok)
-    throw new Error(value.detail || "The request could not be completed.");
-  return value;
-}
+import { useEffect, useRef, useState } from "react";
+import {
+  browserConfirmEmailVerification,
+  browserConfirmPasswordReset,
+  browserRegister,
+  browserRequestPasswordReset,
+  browserResendVerification,
+} from "@/lib/auth/client";
 
 export function SignUpForm() {
   const router = useRouter();
@@ -33,12 +22,16 @@ export function SignUpForm() {
     setPending(true);
     setMessage("");
     try {
-      await submit("/api/auth/register", {
+      const result = await browserRegister({
         fullName: String(form.get("fullName") ?? ""),
         email: String(form.get("email") ?? ""),
         password: String(form.get("password") ?? ""),
       });
-      router.replace("/login?registered=1&returnTo=%2Fonboarding");
+      const params = new URLSearchParams({
+        email: result.user.email,
+        sent: result.verificationEmailSent ? "1" : "0",
+      });
+      router.replace(`/verify-email?${params.toString()}`);
     } catch (reason) {
       setMessage(
         reason instanceof Error
@@ -154,9 +147,7 @@ export function PasswordResetRequestForm() {
     try {
       const form = new FormData(event.currentTarget);
       const requestedEmail = String(form.get("email") ?? "").trim();
-      const result = await submit("/api/auth/password-reset", {
-        email: requestedEmail,
-      });
+      const result = await browserRequestPasswordReset(requestedEmail);
       setEmail(requestedEmail);
       setStage("verify");
       setMessage(
@@ -180,7 +171,7 @@ export function PasswordResetRequestForm() {
     setPending(true);
     setMessage("");
     try {
-      await submit("/api/auth/password-reset/confirm", {
+      await browserConfirmPasswordReset({
         email,
         code: String(form.get("code") ?? "").trim(),
         password: String(form.get("password") ?? ""),
@@ -202,7 +193,7 @@ export function PasswordResetRequestForm() {
     setPending(true);
     setMessage("");
     try {
-      const result = await submit("/api/auth/password-reset", { email });
+      const result = await browserRequestPasswordReset(email);
       setMessage(
         result.detail ||
           "If an eligible account exists, a new verification code has been sent.",
@@ -387,7 +378,7 @@ export function PasswordResetConfirmForm({
     setPending(true);
     setMessage("");
     try {
-      await submit("/api/auth/password-reset/confirm", {
+      await browserConfirmPasswordReset({
         uid,
         token,
         password: String(form.get("password") ?? ""),
@@ -462,6 +453,131 @@ export function PasswordResetConfirmForm({
       <div className="auth-card-divider" aria-hidden="true" />
       <Link className="auth-card-back" href="/forgot-password">
         <span aria-hidden="true">←</span> Request another link
+      </Link>
+    </section>
+  );
+}
+
+export function EmailVerificationForm({
+  token,
+  initialEmail,
+  initialDeliverySucceeded,
+}: {
+  token: string;
+  initialEmail: string;
+  initialDeliverySucceeded: boolean;
+}) {
+  const started = useRef(false);
+  const [email, setEmail] = useState(initialEmail);
+  const [state, setState] = useState<
+    "checking" | "waiting" | "verified" | "error"
+  >(token ? "checking" : "waiting");
+  const [message, setMessage] = useState(
+    token
+      ? "Verifying your email address…"
+      : initialDeliverySucceeded
+        ? "We sent a secure verification link to your email."
+        : "We could not send the first email. Request a new verification link below.",
+  );
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (!token || started.current) return;
+    started.current = true;
+    void browserConfirmEmailVerification(token)
+      .then(() => {
+        setState("verified");
+        setMessage("Your email is verified. You can now sign in.");
+      })
+      .catch((reason: unknown) => {
+        setState("error");
+        setMessage(
+          reason instanceof Error
+            ? reason.message
+            : "This verification link is invalid or expired.",
+        );
+      });
+  }, [token]);
+
+  async function resend(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    try {
+      const result = await browserResendVerification(email.trim());
+      setState("waiting");
+      setMessage(result.detail);
+    } catch (reason) {
+      setState("error");
+      setMessage(
+        reason instanceof Error
+          ? reason.message
+          : "A new verification link could not be requested.",
+      );
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <section
+      className="auth-recovery-card"
+      aria-labelledby="email-verification-title"
+    >
+      <div className="auth-icon-orb" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
+          <path d="m5 8 7 5 7-5" />
+        </svg>
+      </div>
+      <div className="auth-heading auth-heading--centered">
+        <h1 id="email-verification-title">
+          {state === "verified" ? "Email verified" : "Check your inbox"}
+        </h1>
+        <p>{message}</p>
+      </div>
+      {state === "checking" ? (
+        <div className="form-message" role="status" aria-live="polite">
+          Please wait while we securely validate your link.
+        </div>
+      ) : null}
+      {state === "verified" ? (
+        <Link
+          className="button button--primary button--full"
+          href="/login?verified=1"
+        >
+          Continue to log in
+        </Link>
+      ) : (
+        <form className="login-form" onSubmit={resend}>
+          <div className="field-group">
+            <label htmlFor="verification-email">Email address</label>
+            <input
+              id="verification-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+          {state === "error" ? (
+            <div className="form-message" role="alert">
+              {message}
+            </div>
+          ) : null}
+          <button
+            className="button button--primary button--full"
+            disabled={pending}
+          >
+            {pending ? "Sending…" : "Resend verification email"}
+          </button>
+        </form>
+      )}
+      <div className="auth-card-divider" aria-hidden="true" />
+      <Link className="auth-card-back" href="/login">
+        <span aria-hidden="true">←</span> Back to log in
       </Link>
     </section>
   );
