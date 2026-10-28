@@ -36,6 +36,20 @@ describe("PasswordResetRequestForm", () => {
         }),
       )
       .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            detail: "Verification code accepted.",
+            reset_token: "signed-reset-ticket",
+          }),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ csrfToken: "csrf-three" }), {
+          status: 200,
+        }),
+      )
+      .mockResolvedValueOnce(
         new Response(JSON.stringify({ detail: "Password reset complete." }), {
           status: 200,
         }),
@@ -57,22 +71,30 @@ describe("PasswordResetRequestForm", () => {
     fireEvent.change(screen.getByLabelText("Verification code"), {
       target: { value: "482193" },
     });
+    fireEvent.click(screen.getByRole("button", { name: "Verify code" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Choose a new password" }),
+    ).toBeVisible();
     fireEvent.change(screen.getByLabelText("New password"), {
       target: { value: "New-password-729!" },
     });
     fireEvent.change(screen.getByLabelText("Confirm password"), {
       target: { value: "New-password-729!" },
     });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Verify code and reset password" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Reset password" }));
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/login?reset=1"));
-    const confirmation = fetchSpy.mock.calls[3];
-    expect(confirmation[0]).toBe("/api/auth/password-reset/confirm");
-    expect(JSON.parse(String((confirmation[1] as RequestInit).body))).toEqual({
+    const verification = fetchSpy.mock.calls[3];
+    expect(verification[0]).toBe("/api/auth/password-reset/verify-code");
+    expect(JSON.parse(String((verification[1] as RequestInit).body))).toEqual({
       email: "viewer@example.com",
       code: "482193",
+    });
+    const confirmation = fetchSpy.mock.calls[5];
+    expect(confirmation[0]).toBe("/api/auth/password-reset/confirm");
+    expect(JSON.parse(String((confirmation[1] as RequestInit).body))).toEqual({
+      resetToken: "signed-reset-ticket",
       password: "New-password-729!",
       confirmPassword: "New-password-729!",
     });
