@@ -108,9 +108,19 @@ export function browserRequestPasswordReset(email: string) {
   });
 }
 
+export async function browserVerifyPasswordResetCode(
+  email: string,
+  code: string,
+): Promise<{ detail: string; resetToken: string }> {
+  const result = await browserAuthPost<{
+    detail: string;
+    reset_token: string;
+  }>("/api/auth/password-reset/verify-code", { email, code });
+  return { detail: result.detail, resetToken: result.reset_token };
+}
+
 export function browserConfirmPasswordReset(input: {
-  email?: string;
-  code?: string;
+  resetToken?: string;
   uid?: string;
   token?: string;
   password: string;
