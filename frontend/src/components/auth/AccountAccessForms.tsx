@@ -9,6 +9,7 @@ import {
   browserRegister,
   browserRequestPasswordReset,
   browserResendVerification,
+  browserVerifyPasswordResetCode,
 } from "@/lib/auth/client";
 
 export function SignUpForm() {
@@ -134,8 +135,10 @@ export function SignUpForm() {
 
 export function PasswordResetRequestForm() {
   const router = useRouter();
-  const [stage, setStage] = useState<"email" | "verify">("email");
+  const [stage, setStage] = useState<"email" | "verify" | "reset">("email");
   const [email, setEmail] = useState("");
+  const [resetToken, setResetToken] = useState("");
+  const [secondsRemaining, setSecondsRemaining] = useState(60);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -150,6 +153,7 @@ export function PasswordResetRequestForm() {
       const result = await browserRequestPasswordReset(requestedEmail);
       setEmail(requestedEmail);
       setStage("verify");
+      setSecondsRemaining(60);
       setMessage(
         result.detail ||
           "If an eligible account exists, a verification code has been sent.",
@@ -165,6 +169,39 @@ export function PasswordResetRequestForm() {
     }
   }
 
+  useEffect(() => {
+    if (stage !== "verify" || secondsRemaining <= 0) return;
+    const timer = window.setTimeout(
+      () => setSecondsRemaining((seconds) => seconds - 1),
+      1000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [stage, secondsRemaining]);
+
+  async function verifyCode(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setPending(true);
+    setMessage("");
+    try {
+      const result = await browserVerifyPasswordResetCode(
+        email,
+        String(form.get("code") ?? "").trim(),
+      );
+      setResetToken(result.resetToken);
+      setStage("reset");
+      setMessage("");
+    } catch (reason) {
+      setMessage(
+        reason instanceof Error
+          ? reason.message
+          : "The verification code is invalid or expired.",
+      );
+    } finally {
+      setPending(false);
+    }
+  }
+
   async function confirmReset(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -172,8 +209,7 @@ export function PasswordResetRequestForm() {
     setMessage("");
     try {
       await browserConfirmPasswordReset({
-        email,
-        code: String(form.get("code") ?? "").trim(),
+        resetToken,
         password: String(form.get("password") ?? ""),
         confirmPassword: String(form.get("confirmPassword") ?? ""),
       });
@@ -194,6 +230,7 @@ export function PasswordResetRequestForm() {
     setMessage("");
     try {
       const result = await browserRequestPasswordReset(email);
+      setSecondsRemaining(60);
       setMessage(
         result.detail ||
           "If an eligible account exists, a new verification code has been sent.",
@@ -222,7 +259,7 @@ export function PasswordResetRequestForm() {
           <h1 id="verify-title">Check your email</h1>
           <p>Enter the six-digit code sent to {email}.</p>
         </div>
-        <form className="login-form" onSubmit={confirmReset}>
+        <form className="login-form" onSubmit={verifyCode}>
           <div className="field-group">
             <label htmlFor="reset-code">Verification code</label>
             <input
@@ -240,6 +277,66 @@ export function PasswordResetRequestForm() {
               required
             />
           </div>
+          <p className="auth-legal-copy" aria-live="polite">
+            {secondsRemaining > 0
+              ? `Code expires in ${secondsRemaining} seconds.`
+              : "This code has expired. Request a new code."}
+          </p>
+          {message ? (
+            <div className="form-message auth-reset-message" role="status">
+              {message}
+            </div>
+          ) : null}
+          <button
+            className="button button--primary button--full"
+            disabled={pending || secondsRemaining <= 0}
+          >
+            {pending ? "Verifying…" : "Verify code"}
+          </button>
+        </form>
+        <div className="auth-reset-options">
+          <button
+            type="button"
+            onClick={() => void resendCode()}
+            disabled={pending}
+          >
+            Resend code
+          </button>
+          <span aria-hidden="true">|</span>
+          <button
+            type="button"
+            onClick={() => {
+              setStage("email");
+              setMessage("");
+            }}
+          >
+            Change email
+          </button>
+        </div>
+        <Link className="auth-card-back" href="/login">
+          <span aria-hidden="true">←</span> Back to log in
+        </Link>
+      </section>
+    );
+  }
+
+  if (stage === "reset") {
+    return (
+      <section
+        className="auth-recovery-card"
+        aria-labelledby="new-password-title"
+      >
+        <div className="auth-icon-orb" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="4" y="10" width="16" height="11" rx="2.5" />
+            <path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10M12 14v3" />
+          </svg>
+        </div>
+        <div className="auth-heading auth-heading--centered">
+          <h1 id="new-password-title">Choose a new password</h1>
+          <p>Your code is verified. Create a strong new password.</p>
+        </div>
+        <form className="login-form" onSubmit={confirmReset}>
           <div className="field-group">
             <label htmlFor="reset-new-password">New password</label>
             <div className="password-control">
@@ -279,7 +376,7 @@ export function PasswordResetRequestForm() {
             />
           </div>
           {message ? (
-            <div className="form-message auth-reset-message" role="status">
+            <div className="form-message" role="alert">
               {message}
             </div>
           ) : null}
@@ -287,31 +384,9 @@ export function PasswordResetRequestForm() {
             className="button button--primary button--full"
             disabled={pending}
           >
-            {pending ? "Verifying…" : "Verify code and reset password"}
+            {pending ? "Resetting…" : "Reset password"}
           </button>
         </form>
-        <div className="auth-reset-options">
-          <button
-            type="button"
-            onClick={() => void resendCode()}
-            disabled={pending}
-          >
-            Resend code
-          </button>
-          <span aria-hidden="true">|</span>
-          <button
-            type="button"
-            onClick={() => {
-              setStage("email");
-              setMessage("");
-            }}
-          >
-            Change email
-          </button>
-        </div>
-        <Link className="auth-card-back" href="/login">
-          <span aria-hidden="true">←</span> Back to log in
-        </Link>
       </section>
     );
   }
