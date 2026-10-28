@@ -21,19 +21,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       400,
       "validation_error",
     );
-  const usesCode =
-    typeof body.email === "string" && typeof body.code === "string";
+  const usesTicket =
+    typeof body.resetToken === "string" && Boolean(body.resetToken);
   const usesLink =
     typeof body.uid === "string" && typeof body.token === "string";
-  if (!usesCode && !usesLink)
+  if (!usesTicket && !usesLink)
     return authError(
-      "Enter the verification code sent to your email.",
-      400,
-      "validation_error",
-    );
-  if (usesCode && !/^\d{6}$/u.test(String(body.code)))
-    return authError(
-      "Enter the six-digit verification code.",
+      "Verify the code sent to your email first.",
       400,
       "validation_error",
     );
@@ -45,8 +39,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         accept: "application/json",
       },
       body: JSON.stringify({
-        ...(usesCode
-          ? { email: body.email, code: body.code }
+        ...(usesTicket
+          ? { reset_token: body.resetToken }
           : { uid: body.uid, token: body.token }),
         password: body.password,
         confirm_password: body.confirmPassword,
@@ -56,8 +50,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (!response.ok)
       return backendErrorResponse(
         response,
-        usesCode
-          ? "The verification code is invalid or expired."
+        usesTicket
+          ? "The password reset session is invalid or expired."
           : "The reset link is invalid or expired.",
       );
     return NextResponse.json(await response.json());
