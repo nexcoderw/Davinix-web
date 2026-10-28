@@ -8,7 +8,7 @@ Phase 7 adds plan/subscription, checkout/history, wallet/package/ledger, entitle
 
 All application routes are below `/api/v1/`:
 
-- `POST auth/register/` creates an unverified Viewer from `full_name`, `email`, and `password`, then requests a signed email-verification link through Resend.
+- `POST auth/register/` creates an unverified Viewer from `full_name`, `email`, and `password`, then requests a signed email-verification link through Django's configured email backend.
 - `POST auth/email-verification/confirm/` consumes a signed, email-bound, expiring verification token once.
 - `POST auth/email-verification/resend/` accepts `email`, is throttled, and always returns a generic `202` for valid input.
 - `POST auth/login/` returns the user plus access and refresh JWTs only after email verification.
@@ -56,7 +56,7 @@ provider or renderer is returned honestly rather than simulated as success.
 
 Clients send `Authorization: Bearer <access>`. Access tokens live for 15 minutes and refresh tokens for seven days. On `401`, Flutter coordinates one refresh operation across concurrent requests, retries each request at most once, saves rotated credentials in OS secure storage, and clears authentication when refresh fails. Splash restoration validates the stored session through `auth/me/`; onboarding state is nonsensitive and stored separately in ordinary preferences.
 
-Transactional verification and password-reset messages use Resend's official Python SDK. Configure `RESEND_API_KEY`, a verified `DEFAULT_FROM_EMAIL`, and an HTTPS `FRONTEND_URL`; reset links use `FRONTEND_URL/reset-password` unless `PASSWORD_RESET_URL` is explicitly overridden for a mobile deep-link deployment. The Next.js forgot-password screen also accepts the emailed six-digit code. Verified Android App Links and iOS Universal Links remain required before production.
+Transactional verification and password-reset messages use Django's native SMTP backend with authenticated Gmail STARTTLS on port 587. Configure `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`, and an HTTPS `FRONTEND_URL`; reset links use `FRONTEND_URL/reset-password` unless `PASSWORD_RESET_URL` is explicitly overridden for a mobile deep-link deployment. SMTP failures remain provider-neutral at the API boundary and never expose credentials. The Next.js forgot-password screen also accepts the emailed six-digit code. Verified Android App Links and iOS Universal Links remain required before production.
 
 Errors use `{"code":"stable_code","detail":"human message","fields":{},"request_id":"..."}`. Future resources follow plural nouns, standard pagination/filtering, UUIDs, UTC timestamps, object permissions, and idempotency requirements for costly writes.
 
