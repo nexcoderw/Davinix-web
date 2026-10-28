@@ -16,7 +16,8 @@ All application routes are below `/api/v1/`:
 - `POST auth/logout/` revokes the supplied refresh token.
 - `GET/PATCH auth/me/` retrieves or updates the authenticated profile. Role, identity, and account-status fields are read-only.
 - `POST auth/password-reset/` accepts `email`, always returns a generic `202` response, and emails both a six-digit verification code and the backward-compatible one-time reset link when the account is eligible.
-- `POST auth/password-reset/confirm/` accepts either `email` plus `code`, or `uid` plus `token`, together with `password` and `confirm_password`. Codes are hashed at rest, expire after ten minutes by default, allow no more than five failed attempts, and are consumed after a successful reset.
+- `POST auth/password-reset/verify-code/` accepts `email` plus the six-digit `code` and returns a signed, short-lived reset ticket after successful verification. Codes are hashed at rest, expire after one minute by default, and allow no more than five failed attempts.
+- `POST auth/password-reset/confirm/` accepts either the verified `reset_token`, or the backward-compatible `uid` plus `token`, together with `password` and `confirm_password`. Reset tickets expire after one minute, and the underlying challenge is consumed after a successful reset so neither the ticket nor code can be reused.
 - `GET health/` is the versioned client health check.
 
 Catalog routes are public and paginated: `GET genres/`, `movies/`, `movies/{id}/`, `movies/featured/`, `movies/trending/`, `movies/recent/`, `movies/recommended/`, `movies/search/`, `series/{id}/seasons/`, and `seasons/{id}/episodes/`. They exclude draft, rejected, private, and unpublished content. Featured uses the editorial flag; trending sorts by view count then release date; recent sorts by creation time; recommended currently sorts newest first. Movie responses expose an `is_playable` boolean derived from a ready HLS asset without exposing private storage keys.
