@@ -18,6 +18,7 @@ export function CommunityHub({ titles }: { titles: CatalogTitle[] }) {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [pendingCreatorId, setPendingCreatorId] = useState("");
 
   const load = useCallback(async (search = "") => {
     setLoading(true);
@@ -43,6 +44,41 @@ export function CommunityHub({ titles }: { titles: CatalogTitle[] }) {
 
   useEffect(() => void load(), [load]);
   const featured = titles[0] ?? null;
+
+  async function toggleFollow(creator: CreatorProfile) {
+    setPendingCreatorId(creator.id);
+    setError("");
+    try {
+      await platformRequest<void>(`creators/${creator.id}/follow`, {
+        method: creator.is_following ? "DELETE" : "POST",
+        ...(creator.is_following
+          ? {}
+          : { body: "{}", headers: { "content-type": "application/json" } }),
+      });
+      setCreators((current) =>
+        current.map((item) =>
+          item.id === creator.id
+            ? {
+                ...item,
+                is_following: !creator.is_following,
+                follower_count: Math.max(
+                  0,
+                  item.follower_count + (creator.is_following ? -1 : 1),
+                ),
+              }
+            : item,
+        ),
+      );
+    } catch (reason) {
+      setError(
+        reason instanceof PlatformError
+          ? reason.message
+          : "Follow status could not be changed.",
+      );
+    } finally {
+      setPendingCreatorId("");
+    }
+  }
 
   return (
     <main className="community-page">
@@ -164,17 +200,30 @@ export function CommunityHub({ titles }: { titles: CatalogTitle[] }) {
           ) : null}
           <div className="community-creator-list">
             {creators.slice(0, 4).map((creator) => (
-              <Link href={`/creators/${creator.id}`} key={creator.id}>
-                <MediaArtwork
-                  src={creator.avatar_url}
-                  alt={creator.display_name || creator.username}
-                />
-                <span>
-                  <strong>{creator.display_name || creator.username}</strong>
-                  <small>@{creator.username}</small>
-                </span>
-                <b>View</b>
-              </Link>
+              <div key={creator.id}>
+                <Link href={`/creators/${creator.id}`}>
+                  <MediaArtwork
+                    src={creator.avatar_url}
+                    alt={creator.display_name || creator.username}
+                  />
+                  <span>
+                    <strong>{creator.display_name || creator.username}</strong>
+                    <small>@{creator.username}</small>
+                  </span>
+                </Link>
+                <button
+                  className="button button--primary button--compact"
+                  type="button"
+                  disabled={pendingCreatorId === creator.id}
+                  onClick={() => void toggleFollow(creator)}
+                >
+                  {pendingCreatorId === creator.id
+                    ? "Saving…"
+                    : creator.is_following
+                      ? "Following"
+                      : "Follow"}
+                </button>
+              </div>
             ))}
           </div>
         </section>
