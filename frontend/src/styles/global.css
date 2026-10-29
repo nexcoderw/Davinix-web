@@ -5985,9 +5985,17 @@ p {
   margin-top: var(--space-4);
 }
 
-.community-creator-list > a {
+.community-creator-list > div {
   display: grid;
   grid-template-columns: 2.5rem 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.community-creator-list > div > a {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  grid-column: 1 / 3;
   align-items: center;
   gap: var(--space-2);
   color: var(--color-text);
@@ -6011,10 +6019,9 @@ p {
   color: var(--color-text-muted);
 }
 
-.community-creator-list b {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--gradient-brand);
+.community-creator-list .button {
+  min-width: 5.4rem;
+  padding-inline: var(--space-3);
   font-size: 0.72rem;
 }
 
