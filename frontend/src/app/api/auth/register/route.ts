@@ -8,7 +8,12 @@ import { backendErrorResponse } from "@/lib/server/backend";
 export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!hasValidCsrf(request))
     return authError("The security check failed.", 403, "csrf_failed");
-  let body: { email?: unknown; fullName?: unknown; password?: unknown };
+  let body: {
+    email?: unknown;
+    fullName?: unknown;
+    password?: unknown;
+    confirmPassword?: unknown;
+  };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -17,9 +22,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (
     typeof body.email !== "string" ||
     typeof body.fullName !== "string" ||
-    typeof body.password !== "string"
+    typeof body.password !== "string" ||
+    typeof body.confirmPassword !== "string"
   )
     return authError("Enter valid account details.", 400, "validation_error");
+  if (body.password !== body.confirmPassword)
+    return authError("Passwords do not match.", 400, "validation_error", {
+      confirmPassword: ["Passwords do not match."],
+    });
   try {
     const response = await fetch(apiUrl("auth/register/"), {
       method: "POST",
@@ -31,6 +41,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         email: body.email.trim(),
         full_name: body.fullName.trim(),
         password: body.password,
+        confirm_password: body.confirmPassword,
       }),
       cache: "no-store",
     });
