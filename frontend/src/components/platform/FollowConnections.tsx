@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { MediaArtwork } from "@/components/catalog/MediaArtwork";
 import { cinematicArtwork } from "@/components/catalog/cinematicArtwork";
 import { Icon } from "@/components/icons/Icon";
@@ -26,24 +26,53 @@ export function FollowConnections({
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
+  const [pendingProfileId, setPendingProfileId] = useState("");
 
-  useEffect(() => {
-    Promise.all([
-      platformRequest<CreatorProfile>(`creators/${profileId}`),
-      platformRequest<unknown>(`creators/${profileId}/${kind}?page_size=50`),
-    ])
-      .then(([profileValue, value]) => {
-        setProfile(profileValue);
-        setItems(resultList(value));
-      })
-      .catch((reason: unknown) =>
-        setError(
-          reason instanceof PlatformError
-            ? reason.message
-            : "Connections could not be loaded.",
-        ),
+  const load = useCallback(async () => {
+    setError("");
+    try {
+      const [profileValue, value] = await Promise.all([
+        platformRequest<CreatorProfile>(`creators/${profileId}`),
+        platformRequest<unknown>(`creators/${profileId}/${kind}?page_size=50`),
+      ]);
+      setProfile(profileValue);
+      setItems(resultList(value));
+    } catch (reason) {
+      setError(
+        reason instanceof PlatformError
+          ? reason.message
+          : "Connections could not be loaded.",
       );
+    }
   }, [kind, profileId]);
+
+  useEffect(() => void load(), [load]);
+
+  async function toggleFollow(
+    item: CreatorProfile | PublicAuthor,
+    creatorProfileId: string,
+  ) {
+    const following = Boolean(item.is_following);
+    setPendingProfileId(creatorProfileId);
+    setError("");
+    try {
+      await platformRequest<void>(`creators/${creatorProfileId}/follow`, {
+        method: following ? "DELETE" : "POST",
+        ...(following
+          ? {}
+          : { body: "{}", headers: { "content-type": "application/json" } }),
+      });
+      await load();
+    } catch (reason) {
+      setError(
+        reason instanceof PlatformError
+          ? reason.message
+          : "Follow status could not be changed.",
+      );
+    } finally {
+      setPendingProfileId("");
+    }
+  }
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -122,7 +151,12 @@ export function FollowConnections({
         <div className="connections-list">
           {visible.map((item, index) => {
             const creator = "slug" in item;
-            const href = creator ? `/creators/${item.id}` : "/creators";
+            const creatorProfileId = creator
+              ? item.id
+              : item.creator_profile_id;
+            const href = creatorProfileId
+              ? `/creators/${creatorProfileId}`
+              : "/creators";
             return (
               <article key={item.id}>
                 <Link className="connections-list__person" href={href}>
@@ -140,12 +174,26 @@ export function FollowConnections({
                     ? item.biography || item.public_region
                     : "DANIVIX member"}
                 </p>
-                <Link
-                  className="button button--secondary button--compact"
-                  href={href}
-                >
-                  View Profile
-                </Link>
+                {creatorProfileId ? (
+                  <button
+                    className={
+                      item.is_following
+                        ? "button button--secondary button--compact"
+                        : "button button--primary button--compact"
+                    }
+                    type="button"
+                    disabled={pendingProfileId === creatorProfileId}
+                    onClick={() => void toggleFollow(item, creatorProfileId)}
+                  >
+                    {pendingProfileId === creatorProfileId
+                      ? "Saving…"
+                      : item.is_following
+                        ? "Following"
+                        : "Follow"}
+                  </button>
+                ) : (
+                  <span className="connections-list__member">Member</span>
+                )}
                 <span aria-hidden="true">⋮</span>
               </article>
             );
