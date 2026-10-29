@@ -60,7 +60,7 @@ Transactional verification and password-reset messages use Django's native SMTP 
 
 Errors use `{"code":"stable_code","detail":"human message","fields":{},"request_id":"..."}`. Future resources follow plural nouns, standard pagination/filtering, UUIDs, UTC timestamps, object permissions, and idempotency requirements for costly writes.
 
-Community APIs expose paginated public creator profiles and their published movies, followers/following, published-movie comments and one-level replies, and visible ratings/reviews with authoritative aggregates. Authenticated users can retry follow/unfollow safely, submit or update their own review, manage their own comments, report content, and access only their own notifications and preferences. `community/moderation/{type}/{id}/` is restricted to moderators and administrators and requires a reason for every visible/hidden/removed decision.
+Community APIs expose paginated public creator profiles and their published movies, followers/following, published-movie comments and one-level replies, and visible ratings/reviews with authoritative aggregates. Follower rows identify a visible creator profile when that member is followable and report the requesting user's current follow state; members without a public creator profile remain visible but are not presented as followable creators. Authenticated users can retry follow/unfollow safely, submit or update their own review, manage their own comments, report content, and access only their own notifications and preferences. `community/moderation/{type}/{id}/` is restricted to moderators and administrators and requires a reason for every visible/hidden/removed decision.
 
 ## Web API parity
 
