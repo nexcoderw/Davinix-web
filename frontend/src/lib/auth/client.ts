@@ -14,8 +14,11 @@ export class BrowserAuthError extends Error {
 async function readError(response: Response): Promise<BrowserAuthError> {
   try {
     const body = (await response.json()) as ApiErrorBody;
+    const fieldMessage = Object.values(body.fields ?? {})
+      .flat()
+      .find((message) => typeof message === "string" && message.length > 0);
     return new BrowserAuthError(
-      body.detail || "Something went wrong.",
+      fieldMessage || body.detail || "Something went wrong.",
       response.status,
       body.fields,
     );
@@ -75,6 +78,7 @@ export async function browserRegister(input: {
   fullName: string;
   email: string;
   password: string;
+  confirmPassword: string;
 }): Promise<RegistrationResult> {
   const result = await browserAuthPost<{
     user: { email: string };
