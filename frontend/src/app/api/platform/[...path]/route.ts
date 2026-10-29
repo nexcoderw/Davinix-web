@@ -113,6 +113,7 @@ export function resolvePlatformTarget(
     "creators/me/payouts",
     "me/entitlements",
     "admin/overview",
+    "admin/access",
     "admin/moderation",
     "admin/audit-logs",
     "admin/system/health",

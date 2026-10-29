@@ -6,6 +6,9 @@ const stableId = "123e4567-e89b-42d3-a456-426614174000";
 describe("platform BFF allowlist", () => {
   it("maps documented community and billing reads", () => {
     expect(
+      resolvePlatformTarget("GET", ["admin", "access"], new URLSearchParams()),
+    ).toEqual({ path: "admin/access/" });
+    expect(
       resolvePlatformTarget(
         "GET",
         ["creators", stableId, "movies"],
