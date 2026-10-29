@@ -10,6 +10,8 @@ export interface PublicAuthor {
   username: string;
   display_name: string;
   avatar_url: string;
+  creator_profile_id?: string | null;
+  is_following?: boolean;
 }
 
 export interface CreatorProfile {
