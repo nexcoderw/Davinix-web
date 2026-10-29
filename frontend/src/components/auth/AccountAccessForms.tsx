@@ -20,13 +20,20 @@ export function SignUpForm() {
   async function create(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setPending(true);
+    const password = String(form.get("password") ?? "");
+    const confirmPassword = String(form.get("confirmPassword") ?? "");
     setMessage("");
+    if (password !== confirmPassword) {
+      setMessage("Passwords do not match.");
+      return;
+    }
+    setPending(true);
     try {
       const result = await browserRegister({
         fullName: String(form.get("fullName") ?? ""),
         email: String(form.get("email") ?? ""),
-        password: String(form.get("password") ?? ""),
+        password,
+        confirmPassword,
       });
       const params = new URLSearchParams({
         email: result.user.email,
@@ -106,6 +113,32 @@ export function SignUpForm() {
               </button>
             </div>
           </div>
+          <div className="field-group">
+            <label htmlFor="signup-confirm-password">Confirm password</label>
+            <div className="password-control">
+              <input
+                id="signup-confirm-password"
+                name="confirmPassword"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                minLength={8}
+                placeholder="Repeat your password"
+                required
+              />
+              <button
+                className="password-toggle"
+                type="button"
+                aria-label={showPassword ? "Hide passwords" : "Show passwords"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2.8 12s3.35-5 9.2-5 9.2 5 9.2 5-3.35 5-9.2 5-9.2-5-9.2-5Z" />
+                  <circle cx="12" cy="12" r="2.6" />
+                </svg>
+              </button>
+            </div>
+          </div>
           <p className="auth-legal-copy">
             Registration creates a Viewer account. Staff access is never granted
             here.
@@ -126,6 +159,10 @@ export function SignUpForm() {
           Already a member?{" "}
           <Link className="auth-inline-link" href="/login">
             Log in
+          </Link>
+          <span aria-hidden="true"> · </span>
+          <Link className="auth-inline-link" href="/verify-email">
+            Resend verification
           </Link>
         </p>
       </div>
