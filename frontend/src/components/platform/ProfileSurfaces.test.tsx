@@ -102,6 +102,21 @@ describe("profile surfaces", () => {
               display_name: "Kofi Mensah",
               username: "kofi.films",
               avatar_url: "",
+              creator_profile_id: "123e4567-e89b-42d3-a456-426614174009",
+              is_following: false,
+            },
+          ],
+        });
+      }
+      if (path.includes("/following")) {
+        return Promise.resolve({
+          results: [
+            {
+              ...profile,
+              id: "123e4567-e89b-42d3-a456-426614174008",
+              display_name: "Lina Okafor",
+              username: "lina.stories",
+              is_following: true,
             },
           ],
         });
@@ -151,9 +166,30 @@ describe("profile surfaces", () => {
       "is-active",
     );
 
+    fireEvent.click(screen.getByRole("button", { name: "Follow" }));
+    await waitFor(() =>
+      expect(mocks.platformRequest).toHaveBeenCalledWith(
+        "creators/123e4567-e89b-42d3-a456-426614174009/follow",
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
+
     fireEvent.change(screen.getByRole("searchbox", { name: "Search people" }), {
       target: { value: "missing" },
     });
     expect(screen.getByText("No connections to show.")).toBeVisible();
+  });
+
+  it("allows an existing following connection to be removed", async () => {
+    render(<FollowConnections profileId={profile.id} kind="following" />);
+    expect(await screen.findByText("Lina Okafor")).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Following" }));
+    await waitFor(() =>
+      expect(mocks.platformRequest).toHaveBeenCalledWith(
+        "creators/123e4567-e89b-42d3-a456-426614174008/follow",
+        expect.objectContaining({ method: "DELETE" }),
+      ),
+    );
   });
 });
