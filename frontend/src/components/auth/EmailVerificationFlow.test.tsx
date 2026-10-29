@@ -39,12 +39,75 @@ describe("email verification flow", () => {
     fireEvent.change(screen.getByLabelText("Password"), {
       target: { value: "A-strong-password-938!" },
     });
+    fireEvent.change(screen.getByLabelText("Confirm password"), {
+      target: { value: "A-strong-password-938!" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 
     await waitFor(() =>
       expect(replace).toHaveBeenCalledWith(
         "/verify-email?email=viewer%40example.com&sent=1",
       ),
+    );
+  });
+
+  it("shows mismatched passwords without sending registration", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    render(<SignUpForm />);
+    fireEvent.change(screen.getByLabelText("Full name"), {
+      target: { value: "DANIVIX Viewer" },
+    });
+    fireEvent.change(screen.getByLabelText("Email address"), {
+      target: { value: "viewer@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "A-strong-password-938!" },
+    });
+    fireEvent.change(screen.getByLabelText("Confirm password"), {
+      target: { value: "Different-password-729!" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Passwords do not match.",
+    );
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("shows backend field errors instead of the generic detail", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ csrfToken: "csrf" }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            code: "validation_error",
+            detail: "The request could not be completed.",
+            fields: {
+              email: ["An account already uses this email address."],
+            },
+          }),
+          { status: 400 },
+        ),
+      );
+    render(<SignUpForm />);
+    fireEvent.change(screen.getByLabelText("Full name"), {
+      target: { value: "DANIVIX Viewer" },
+    });
+    fireEvent.change(screen.getByLabelText("Email address"), {
+      target: { value: "viewer@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "A-strong-password-938!" },
+    });
+    fireEvent.change(screen.getByLabelText("Confirm password"), {
+      target: { value: "A-strong-password-938!" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "An account already uses this email address.",
     );
   });
 
