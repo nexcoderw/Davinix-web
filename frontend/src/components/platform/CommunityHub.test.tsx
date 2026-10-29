@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CatalogTitle } from "@/lib/catalog/types";
 import { CommunityHub } from "./CommunityHub";
@@ -37,15 +37,20 @@ const title: CatalogTitle = {
 describe("CommunityHub", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.platformRequest.mockResolvedValue({
-      results: [
-        {
-          id: "creator-1",
-          display_name: "Amara",
-          username: "amara",
-          avatar_url: "",
-        },
-      ],
+    mocks.platformRequest.mockImplementation((path: string) => {
+      if (path.endsWith("/follow")) return Promise.resolve(undefined);
+      return Promise.resolve({
+        results: [
+          {
+            id: "123e4567-e89b-42d3-a456-426614174001",
+            display_name: "Amara",
+            username: "amara",
+            avatar_url: "",
+            follower_count: 20,
+            is_following: false,
+          },
+        ],
+      });
     });
   });
 
@@ -61,5 +66,14 @@ describe("CommunityHub", () => {
     expect(
       screen.getByRole("navigation", { name: "Community views" }),
     ).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Follow" }));
+    await waitFor(() =>
+      expect(mocks.platformRequest).toHaveBeenCalledWith(
+        "creators/123e4567-e89b-42d3-a456-426614174001/follow",
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
+    expect(screen.getByRole("button", { name: "Following" })).toBeVisible();
   });
 });
