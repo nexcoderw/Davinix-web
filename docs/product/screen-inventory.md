@@ -1,6 +1,6 @@
 # Screen inventory
 
-The 12 planned admin pages remain documented. Overview, moderation, audit logs, and system health now have Flutter Web screens; user, creator, movie, AI monitoring, finance, payout, analytics, and settings are API/Django Admin foundations pending dedicated Flutter screens.
+The 12 planned admin pages remain documented. Phase 1 now includes a protected Next.js administration shell and operations overview backed by Django-authoritative metrics. Overview, moderation, audit logs, and system health also have Flutter Web screens; user, creator, movie, AI monitoring, finance, payout, analytics, and settings remain API/Django Admin foundations pending complete dedicated screens.
 
 Phase 7 adds subscription plans and management, sandbox checkout status, AI credit wallet and packages, creator earnings and payouts, billing history, and premium access handling. Planned admin billing review pages remain documented roadmap scope, not a claimed implementation.
 
@@ -73,9 +73,9 @@ Reusable loading, offline, recoverable error, empty, and success states are requ
 
 ## Admin dashboard — 12 pages
 
-The protected web dashboard is planned work. Staff authorization is always enforced by Django and never inferred from mobile or web UI state.
+The protected Next.js dashboard foundation is implemented. Staff authorization is always enforced by Django and never inferred from mobile or web UI state. Sidebar destinations that display Phase 1 empty states remain roadmap surfaces rather than implemented management tools.
 
-1. [ ] Operations Overview
+1. [x] Operations Overview — protected Next.js shell, user/story/episode totals, audited recent activity, and responsive loading/error/empty states
 2. [ ] User and Role Management
 3. [ ] Creator Management
 4. [ ] Catalog Management
