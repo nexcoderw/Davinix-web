@@ -2,6 +2,8 @@
 
 Phase 8 adds role-gated `/api/v1/admin/` resources for overview metrics, users, creators, movies, moderation, AI jobs, finance, payouts, analytics, validated settings, audit logs, and measured system health.
 
+`GET admin/access/` is the full-dashboard authorization handshake for the Next.js admin shell. `GET admin/overview/` includes authoritative user, text-story, published/draft story, and episode totals plus recent immutable audit events. Both remain protected by Django administrative permissions; the client-side shell is not an authorization boundary.
+
 ## Billing and monetization
 
 Phase 7 adds plan/subscription, checkout/history, wallet/package/ledger, entitlement, creator earnings, and payout APIs under `/api/v1/`. Payment webhooks require signatures and replay protection. The sandbox completion API is development-only. Checkout creation never grants value; verified reconciliation does.
