@@ -1248,40 +1248,105 @@
   background: rgb(8 20 35 / 64%);
 }
 
-.profile-editor__cover {
-  position: relative;
-  display: block;
-}
-
-.profile-editor__cover > span,
-.profile-editor__photo > span {
+.profile-dropzone > span {
   display: block;
   margin-bottom: var(--space-2);
   font-size: 0.78rem;
   font-weight: 650;
 }
 
-.profile-editor__cover > img,
-.profile-editor__cover > div {
+.profile-dropzone > label {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  border: 1px dashed var(--color-primary-bright);
+  background: rgb(8 19 33 / 82%);
+  cursor: pointer;
+  isolation: isolate;
+}
+
+.profile-dropzone--cover > label {
   width: 100%;
   height: clamp(8rem, 14vw, 11rem);
   border-radius: var(--radius-sm);
+}
+
+.profile-dropzone--avatar > label {
+  width: 9rem;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+}
+
+.profile-dropzone > label > img,
+.profile-dropzone > label > div:first-child {
+  position: absolute;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  inset: 0;
   object-fit: cover;
 }
 
-.profile-editor__cover > b {
-  position: absolute;
-  right: var(--space-3);
-  bottom: 3.3rem;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
+.profile-dropzone__prompt {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-width: min(18rem, calc(100% - var(--space-6)));
+  place-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid rgb(255 255 255 / 16%);
   border-radius: var(--radius-sm);
-  background: rgb(4 11 22 / 82%);
-  font-size: 0.75rem;
+  background: rgb(4 11 22 / 78%);
+  color: white;
+  text-align: center;
 }
 
-.profile-editor__cover > input {
+.profile-dropzone--avatar .profile-dropzone__prompt {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(4 11 22 / 62%);
+}
+
+.profile-dropzone__prompt svg {
+  width: 1.4rem;
+}
+
+.profile-dropzone__prompt b {
+  font-size: 0.76rem;
+}
+
+.profile-dropzone__prompt small,
+.profile-dropzone > small {
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+}
+
+.profile-dropzone > small {
+  display: block;
   margin-top: var(--space-2);
+  text-align: center;
+}
+
+.profile-dropzone input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.profile-dropzone > label:focus-within {
+  border-style: solid;
+  box-shadow: 0 0 0 3px rgb(168 85 247 / 22%);
 }
 
 .profile-editor input,
@@ -1312,24 +1377,6 @@
   grid-template-columns: 10rem minmax(0, 1fr);
   gap: var(--space-6);
   margin-top: var(--space-4);
-}
-
-.profile-editor__photo > img,
-.profile-editor__photo > div {
-  width: 7.5rem;
-  aspect-ratio: 1;
-  margin: 0 auto var(--space-3);
-  border: 2px solid white;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.profile-editor__photo label {
-  display: grid;
-  gap: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: 0.72rem;
-  text-align: center;
 }
 
 .profile-editor__fields,
@@ -3816,7 +3863,7 @@ p {
 }
 
 .account-action--avatar > img,
-.account-action--avatar > svg {
+.account-action__initials {
   width: 2.55rem;
   height: 2.55rem;
   border: 2px solid var(--color-primary-bright);
@@ -3824,8 +3871,17 @@ p {
   object-fit: cover;
 }
 
-.account-action--avatar > svg {
-  padding: var(--space-2);
+.account-action__initials {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(
+    145deg,
+    var(--color-primary),
+    var(--color-bg-raised)
+  );
+  color: white;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
 }
 
 .account-chevron {
