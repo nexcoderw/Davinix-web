@@ -11,7 +11,8 @@ type IconName =
   | "play"
   | "bell"
   | "bookmark"
-  | "film";
+  | "film"
+  | "upload";
 
 const paths: Record<IconName, React.ReactNode> = {
   home: (
@@ -70,6 +71,13 @@ const paths: Record<IconName, React.ReactNode> = {
     <>
       <rect x="3" y="4" width="18" height="16" rx="2" />
       <path d="M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4" />
+    </>
+  ),
+  upload: (
+    <>
+      <path d="M12 16V4" />
+      <path d="m7 9 5-5 5 5" />
+      <path d="M4 15v5h16v-5" />
     </>
   ),
 };
