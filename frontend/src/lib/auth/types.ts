@@ -5,6 +5,7 @@ export interface AuthenticatedUser {
   displayName: string;
   bio: string;
   avatarUrl: string;
+  coverUrl: string;
   role: string;
   emailVerified: boolean;
 }
