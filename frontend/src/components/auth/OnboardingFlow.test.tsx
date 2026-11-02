@@ -31,6 +31,7 @@ const user = {
   displayName: "Javier",
   bio: "",
   avatarUrl: "",
+  coverUrl: "",
   role: "viewer",
 };
 
