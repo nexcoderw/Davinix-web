@@ -1,4 +1,5 @@
 function safeMediaUrl(value: string): string | null {
+  if (value.startsWith("blob:")) return value;
   if (value.startsWith("/") && !value.startsWith("//")) return value;
   try {
     const url = new URL(value);
