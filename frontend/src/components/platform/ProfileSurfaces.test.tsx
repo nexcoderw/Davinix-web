@@ -7,6 +7,7 @@ import { FollowConnections } from "./FollowConnections";
 const mocks = vi.hoisted(() => ({
   currentUser: vi.fn(),
   updateUser: vi.fn(),
+  uploadProfileImage: vi.fn(),
   signOut: vi.fn(),
   platformRequest: vi.fn(),
   replace: vi.fn(),
@@ -26,6 +27,7 @@ vi.mock("@/lib/auth/client", async () => {
     ...actual,
     browserCurrentUser: mocks.currentUser,
     browserUpdateUser: mocks.updateUser,
+    browserUploadProfileImage: mocks.uploadProfileImage,
     browserSignOut: mocks.signOut,
   };
 });
@@ -44,6 +46,7 @@ const user = {
   displayName: "Amara N.",
   bio: "Filmmaker telling African stories.",
   avatarUrl: "",
+  coverUrl: "",
   role: "creator",
 };
 
@@ -90,6 +93,14 @@ describe("profile surfaces", () => {
     vi.clearAllMocks();
     mocks.currentUser.mockResolvedValue(user);
     mocks.updateUser.mockResolvedValue(user);
+    mocks.uploadProfileImage.mockImplementation(
+      (_file: File, kind: "avatar" | "cover") =>
+        Promise.resolve({
+          ...user,
+          avatarUrl: kind === "avatar" ? "/profile-avatar.png" : "",
+          coverUrl: kind === "cover" ? "/profile-cover.png" : "",
+        }),
+    );
     mocks.platformRequest.mockImplementation((path: string) => {
       if (path === "creators/me") return Promise.resolve(profile);
       if (path.includes("/movies"))
@@ -138,6 +149,25 @@ describe("profile surfaces", () => {
     expect(screen.getByRole("heading", { name: "Edit Profile" })).toBeVisible();
     expect(screen.getByLabelText("Full Name")).toHaveValue("Amara N.");
     expect(screen.getByLabelText("Location")).toHaveValue("Kigali, Rwanda");
+    expect(screen.queryByLabelText(/image URL/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Choose photo/i)).toHaveAttribute(
+      "accept",
+      "image/jpeg,image/png,image/webp",
+    );
+  });
+
+  it("uploads a selected profile photo from the edit dropzone", async () => {
+    render(<AccountProfile />);
+    await screen.findByRole("heading", { name: "Amara N." });
+    fireEvent.click(screen.getByRole("button", { name: "Edit Profile" }));
+    const image = new File(["image"], "avatar.png", { type: "image/png" });
+    fireEvent.change(screen.getByLabelText(/Choose photo/i), {
+      target: { files: [image] },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+    await waitFor(() =>
+      expect(mocks.uploadProfileImage).toHaveBeenCalledWith(image, "avatar"),
+    );
   });
 
   it("renders public filmography and connects the follow action", async () => {
