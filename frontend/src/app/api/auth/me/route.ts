@@ -76,7 +76,9 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
       display_name: string;
       bio: string;
       avatar_url: string;
+      cover_url: string;
       role: string;
+      email_verified: boolean;
     };
     return NextResponse.json({
       user: {
@@ -86,7 +88,9 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
         displayName: user.display_name ?? "",
         bio: user.bio ?? "",
         avatarUrl: user.avatar_url ?? "",
+        coverUrl: user.cover_url ?? "",
         role: user.role,
+        emailVerified: user.email_verified ?? false,
       },
     });
   } catch (error) {
