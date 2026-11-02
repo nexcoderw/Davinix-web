@@ -65,7 +65,11 @@ export async function browserSignIn(
     body: JSON.stringify(credentials),
   });
   if (!response.ok) throw await readError(response);
-  return ((await response.json()) as { user: AuthenticatedUser }).user;
+  const user = ((await response.json()) as { user: AuthenticatedUser }).user;
+  window.dispatchEvent(
+    new CustomEvent("danivix:profile-updated", { detail: user }),
+  );
+  return user;
 }
 
 export interface RegistrationResult {
@@ -148,7 +152,7 @@ export async function browserCurrentUser(): Promise<AuthenticatedUser> {
 export async function browserUpdateUser(input: {
   displayName: string;
   bio: string;
-  avatarUrl: string;
+  avatarUrl?: string;
 }): Promise<AuthenticatedUser> {
   const csrf = await browserCsrfToken();
   const response = await fetch("/api/auth/me", {
@@ -159,6 +163,28 @@ export async function browserUpdateUser(input: {
   });
   if (!response.ok) throw await readError(response);
   return ((await response.json()) as { user: AuthenticatedUser }).user;
+}
+
+export async function browserUploadProfileImage(
+  file: File,
+  kind: "avatar" | "cover",
+): Promise<AuthenticatedUser> {
+  const csrf = await browserCsrfToken();
+  const body = new FormData();
+  body.set("file", file);
+  body.set("kind", kind);
+  const response = await fetch("/api/auth/profile-image", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "x-csrf-token": csrf },
+    body,
+  });
+  if (!response.ok) throw await readError(response);
+  const user = ((await response.json()) as { user: AuthenticatedUser }).user;
+  window.dispatchEvent(
+    new CustomEvent("danivix:profile-updated", { detail: user }),
+  );
+  return user;
 }
 
 export async function browserSignOut(): Promise<void> {
