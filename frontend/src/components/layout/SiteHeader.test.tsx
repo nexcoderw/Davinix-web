@@ -73,6 +73,7 @@ describe("shared site navigation", () => {
       displayName: "Viewer",
       bio: "",
       avatarUrl: "",
+      coverUrl: "",
       role: "viewer",
       emailVerified: true,
     });
