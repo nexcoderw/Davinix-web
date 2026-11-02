@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { MediaArtwork } from "@/components/catalog/MediaArtwork";
 import { cinematicArtwork } from "@/components/catalog/cinematicArtwork";
 import { Icon } from "@/components/icons/Icon";
@@ -10,6 +10,7 @@ import {
   browserCurrentUser,
   browserSignOut,
   browserUpdateUser,
+  browserUploadProfileImage,
   BrowserAuthError,
 } from "@/lib/auth/client";
 import type { AuthenticatedUser } from "@/lib/auth/types";
@@ -32,6 +33,70 @@ type ReadyState = {
 
 type State =
   { status: "loading" } | ReadyState | { status: "error"; message: string };
+
+const profileImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+const maxProfileImageBytes = 5 * 1024 * 1024;
+
+function ProfileImageDropzone({
+  kind,
+  currentSrc,
+  alt,
+  file,
+  onFile,
+}: {
+  kind: "avatar" | "cover";
+  currentSrc: string;
+  alt: string;
+  file: File | null;
+  onFile: (file: File) => void;
+}) {
+  const inputId = useId();
+  const [preview, setPreview] = useState(currentSrc);
+
+  useEffect(() => {
+    if (!file) {
+      setPreview(currentSrc);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(file);
+    setPreview(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file, currentSrc]);
+
+  const title = kind === "avatar" ? "Profile Photo" : "Cover Image";
+  return (
+    <div className={`profile-dropzone profile-dropzone--${kind}`}>
+      <span>{title}</span>
+      <label
+        htmlFor={inputId}
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault();
+          const dropped = event.dataTransfer.files[0];
+          if (dropped) onFile(dropped);
+        }}
+      >
+        <MediaArtwork src={preview} alt={alt} />
+        <span className="profile-dropzone__prompt">
+          <Icon name="upload" />
+          <b>{kind === "avatar" ? "Choose photo" : "Choose cover"}</b>
+          <small>Drop an image here or browse your device</small>
+        </span>
+        <input
+          id={inputId}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(event) => {
+            const selected = event.target.files?.[0];
+            if (selected) onFile(selected);
+            event.target.value = "";
+          }}
+        />
+      </label>
+      <small>JPEG, PNG, or WebP · up to 5 MB</small>
+    </div>
+  );
+}
 
 function formatCount(value: number): string {
   return new Intl.NumberFormat("en", { notation: "compact" }).format(value);
@@ -75,6 +140,8 @@ export function AccountProfile() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -124,8 +191,8 @@ export function AccountProfile() {
       const user = await browserUpdateUser({
         displayName: String(form.get("displayName") ?? "").trim(),
         bio: String(form.get("bio") ?? "").trim(),
-        avatarUrl: String(form.get("avatarUrl") ?? "").trim(),
       });
+      let updatedUser = user;
       let creator = state.creator;
       if (creator) {
         creator = await platformRequest<CreatorProfile>("creators/me", {
@@ -133,13 +200,24 @@ export function AccountProfile() {
           ...jsonBody({
             display_name: user.displayName || user.username,
             biography: user.bio,
-            avatar_url: user.avatarUrl,
-            cover_url: String(form.get("coverUrl") ?? "").trim(),
             public_region: String(form.get("publicRegion") ?? "").trim(),
           }),
         });
       }
-      setState({ ...state, user, creator });
+      if (avatarFile)
+        updatedUser = await browserUploadProfileImage(avatarFile, "avatar");
+      if (coverFile)
+        updatedUser = await browserUploadProfileImage(coverFile, "cover");
+      if (creator) {
+        creator = {
+          ...creator,
+          avatar_url: updatedUser.avatarUrl,
+          cover_url: updatedUser.coverUrl,
+        };
+      }
+      setState({ ...state, user: updatedUser, creator });
+      setAvatarFile(null);
+      setCoverFile(null);
       setEditing(false);
       setMessage("Profile saved.");
     } catch (error) {
@@ -151,6 +229,22 @@ export function AccountProfile() {
     } finally {
       setSaving(false);
     }
+  }
+
+  function chooseImage(file: File, update: (file: File) => void) {
+    if (!profileImageTypes.has(file.type) || file.size > maxProfileImageBytes) {
+      setMessage("Choose a JPEG, PNG, or WebP image up to 5 MB.");
+      return;
+    }
+    setMessage("");
+    update(file);
+  }
+
+  function cancelEditing() {
+    setAvatarFile(null);
+    setCoverFile(null);
+    setMessage("");
+    setEditing(false);
   }
 
   async function logOut() {
@@ -184,7 +278,7 @@ export function AccountProfile() {
     creator?.display_name || user.displayName || user.username;
   const biography = creator?.biography || user.bio;
   const avatar = creator?.avatar_url || user.avatarUrl || cinematicArtwork(0);
-  const cover = creator?.cover_url || cinematicArtwork(1);
+  const cover = creator?.cover_url || user.coverUrl || cinematicArtwork(1);
 
   if (editing) {
     return (
@@ -211,38 +305,26 @@ export function AccountProfile() {
                 DANIVIX.
               </p>
             </div>
-            <button className="text-button" onClick={() => setEditing(false)}>
+            <button className="text-button" onClick={cancelEditing}>
               ← Back to profile
             </button>
           </div>
           <form onSubmit={saveProfile}>
-            <label className="profile-editor__cover">
-              <span>Cover Image</span>
-              <MediaArtwork src={cover} alt="Current cover" />
-              <b>Change Cover</b>
-              <input
-                name="coverUrl"
-                type="url"
-                defaultValue={creator?.cover_url}
-                placeholder="https://example.com/cover.jpg"
-                aria-label="Cover image URL"
-              />
-            </label>
+            <ProfileImageDropzone
+              kind="cover"
+              currentSrc={cover}
+              alt="Cover preview"
+              file={coverFile}
+              onFile={(file) => chooseImage(file, setCoverFile)}
+            />
             <div className="profile-editor__form-grid">
-              <div className="profile-editor__photo">
-                <span>Profile Photo</span>
-                <MediaArtwork src={avatar} alt={displayName} />
-                <label>
-                  Change Photo
-                  <input
-                    name="avatarUrl"
-                    type="url"
-                    defaultValue={user.avatarUrl}
-                    placeholder="https://example.com/avatar.jpg"
-                    aria-label="Profile photo URL"
-                  />
-                </label>
-              </div>
+              <ProfileImageDropzone
+                kind="avatar"
+                currentSrc={avatar}
+                alt={`${displayName} profile photo preview`}
+                file={avatarFile}
+                onFile={(file) => chooseImage(file, setAvatarFile)}
+              />
               <div className="profile-editor__fields">
                 <div className="profile-editor__row">
                   <label>
@@ -292,7 +374,7 @@ export function AccountProfile() {
               <button
                 className="button button--secondary"
                 type="button"
-                onClick={() => setEditing(false)}
+                onClick={cancelEditing}
               >
                 Cancel
               </button>
