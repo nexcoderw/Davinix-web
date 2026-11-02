@@ -4,17 +4,22 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { browserCurrentUser } from "@/lib/auth/client";
 import type { AuthenticatedUser } from "@/lib/auth/types";
-import { Icon } from "@/components/icons/Icon";
 
 export function AccountNavAction() {
   const [user, setUser] = useState<AuthenticatedUser | null | undefined>();
   useEffect(() => {
     let active = true;
+    const profileUpdated = (event: Event) => {
+      const updated = (event as CustomEvent<AuthenticatedUser>).detail;
+      if (active && updated) setUser(updated);
+    };
+    window.addEventListener("danivix:profile-updated", profileUpdated);
     browserCurrentUser()
       .then((value) => active && setUser(value))
       .catch(() => active && setUser(null));
     return () => {
       active = false;
+      window.removeEventListener("danivix:profile-updated", profileUpdated);
     };
   }, []);
   if (user === undefined)
@@ -29,7 +34,14 @@ export function AccountNavAction() {
       {user.avatarUrl ? (
         <img src={user.avatarUrl} alt="" />
       ) : (
-        <Icon name="user" />
+        <span className="account-action__initials" aria-hidden="true">
+          {(user.displayName || user.username)
+            .split(/\s+/u)
+            .slice(0, 2)
+            .map((part) => part[0])
+            .join("")
+            .toUpperCase()}
+        </span>
       )}
       <span className="sr-only">Account</span>
       <span className="account-chevron" aria-hidden="true">
