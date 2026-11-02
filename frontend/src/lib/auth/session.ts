@@ -28,6 +28,7 @@ interface DjangoUser {
   display_name?: string;
   bio?: string;
   avatar_url?: string;
+  cover_url?: string;
   role: string;
   email_verified?: boolean;
 }
@@ -138,6 +139,7 @@ function toUser(value: DjangoUser): AuthenticatedUser {
     displayName: value.display_name ?? "",
     bio: value.bio ?? "",
     avatarUrl: value.avatar_url ?? "",
+    coverUrl: value.cover_url ?? "",
     role: value.role,
     emailVerified: value.email_verified ?? false,
   };
