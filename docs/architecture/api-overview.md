@@ -4,6 +4,14 @@ Phase 8 adds role-gated `/api/v1/admin/` resources for overview metrics, users, 
 
 `GET admin/access/` is the full-dashboard authorization handshake for the Next.js admin shell. `GET admin/overview/` includes authoritative user, text-story, published/draft story, and episode totals plus recent immutable audit events. Both remain protected by Django administrative permissions; the client-side shell is not an authorization boundary.
 
+Phase 2 story administration uses `GET/POST admin/stories/`,
+`GET/PATCH/DELETE admin/stories/{id}/`, `GET admin/stories/options/`, and the
+audited `POST admin/stories/{id}/{publish|unpublish|archive}/` transitions. List
+reads support `page`, `page_size`, `search`, `status`, `genre`, `story_type`, and
+allowlisted ordering. Every route requires the Django content capability;
+publish, unpublish, archive, and delete require an explicit reason and create an
+immutable audit event. Published metadata cannot be patched directly.
+
 ## Billing and monetization
 
 Phase 7 adds plan/subscription, checkout/history, wallet/package/ledger, entitlement, creator earnings, and payout APIs under `/api/v1/`. Payment webhooks require signatures and replay protection. The sandbox completion API is development-only. Checkout creation never grants value; verified reconciliation does.
@@ -17,6 +25,7 @@ All application routes are below `/api/v1/`:
 - `POST auth/refresh/` rotates and blacklists refresh tokens.
 - `POST auth/logout/` revokes the supplied refresh token.
 - `GET/PATCH auth/me/` retrieves or updates the authenticated profile. Role, identity, and account-status fields are read-only.
+- `POST auth/me/profile-image/` accepts an authenticated JPEG, PNG, or WebP avatar or cover upload, validates its content and size, stores it in managed media storage, and returns the updated profile. `GET auth/profile-images/{user_id}/{kind}/` serves the public profile image.
 - `POST auth/password-reset/` accepts `email`, always returns a generic `202` response, and emails both a six-digit verification code and the backward-compatible one-time reset link when the account is eligible.
 - `POST auth/password-reset/verify-code/` accepts `email` plus the six-digit `code` and returns a signed, short-lived reset ticket after successful verification. Codes are hashed at rest, expire after one minute by default, and allow no more than five failed attempts.
 - `POST auth/password-reset/confirm/` accepts either the verified `reset_token`, or the backward-compatible `uid` plus `token`, together with `password` and `confirm_password`. Reset tickets expire after one minute, and the underlying challenge is consumed after a successful reset so neither the ticket nor code can be reused.
