@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Brand } from "@/components/layout/Brand";
 import { Icon } from "@/components/icons/Icon";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { browserSignOut } from "@/lib/auth/client";
 import { platformRequest, PlatformError } from "@/lib/platform/client";
 
@@ -183,6 +184,7 @@ export function AdminShell({
             <span>ADMIN CONSOLE</span>
             <strong>Content operations</strong>
           </div>
+          <ThemeToggle />
           <details className="admin-account-menu">
             <summary>
               {user.avatar_url ? (
