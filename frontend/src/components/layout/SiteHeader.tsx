@@ -3,6 +3,7 @@ import { AccountNavAction } from "./AccountNavAction";
 import { Brand } from "./Brand";
 import { DesktopNavigation } from "./DesktopNavigation";
 import { HeaderSearch } from "./HeaderSearch";
+import { ThemeToggle } from "./ThemeToggle";
 import { Icon } from "@/components/icons/Icon";
 
 export function SiteHeader() {
@@ -13,6 +14,7 @@ export function SiteHeader() {
         <DesktopNavigation />
         <div className="header-actions">
           <HeaderSearch />
+          <ThemeToggle />
           <Link
             className="icon-button"
             href="/notifications"
