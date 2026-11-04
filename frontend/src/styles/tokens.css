@@ -81,3 +81,49 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f0eaf8;
+  --color-bg-deep: #fbf8ff;
+  --color-bg-raised: #ffffff;
+  --color-admin-horizon: #e7dff2;
+  --color-surface: #ffffff;
+  --color-surface-strong: #e1d7f0;
+  --color-surface-soft: rgb(255 255 255 / 78%);
+  --color-primary: #4c4580;
+  --color-primary-bright: #6d63a7;
+  --color-accent-blue: #3659a8;
+  --color-lavender: #4c4580;
+  --color-text: #2f2a55;
+  --color-text-muted: #5e5879;
+  --color-border: rgb(76 69 128 / 38%);
+  --color-border-subtle: rgb(76 69 128 / 18%);
+  --color-error: #b4233d;
+  --color-success: #137a3d;
+  --color-warning: #9a5608;
+  --color-cinematic-gold: #7b551a;
+  --color-auth-light: #fbf8ff;
+  --color-auth-ink: #2f2a55;
+  --color-auth-muted: #5e5879;
+  --color-auth-field: #ffffff;
+  --color-auth-field-border: #9b93bc;
+  --color-auth-card: rgb(255 255 255 / 92%);
+  --glass-fill: rgb(255 255 255 / 70%);
+  --glass-fill-strong: rgb(255 255 255 / 88%);
+  --gradient-brand: linear-gradient(
+    135deg,
+    #4c4580 0%,
+    #6d63a7 52%,
+    #8e7cc3 100%
+  );
+  --gradient-cinematic: radial-gradient(
+    circle at 50% 0%,
+    #e1d7f0 0%,
+    #fbf8ff 64%
+  );
+  --shadow-glass: 0 20px 54px rgb(47 42 85 / 15%);
+  --shadow-glow: 0 0 42px rgb(109 99 167 / 18%);
+  --shadow-card: 0 16px 40px rgb(47 42 85 / 12%);
+  --shadow-auth: 0 24px 72px rgb(47 42 85 / 18%);
+}
