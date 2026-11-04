@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MobileNavigation } from "./MobileNavigation";
 import { SiteHeader } from "./SiteHeader";
@@ -10,7 +10,11 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("shared site navigation", () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.localStorage.clear();
+    document.documentElement.dataset.theme = "dark";
+  });
 
   it("exposes the required desktop and mobile destinations", async () => {
     vi.spyOn(authClient, "browserCurrentUser").mockRejectedValue(
@@ -28,16 +32,10 @@ describe("shared site navigation", () => {
     const mobile = screen.getByRole("navigation", {
       name: "Mobile navigation",
     });
-    for (const label of [
-      "Home",
-      "Movies",
-      "Series",
-      "AI Studio",
-      "Community",
-    ]) {
+    for (const label of ["Home", "Movies", "Series", "Write", "Community"]) {
       expect(desktop).toHaveTextContent(label);
     }
-    for (const label of ["Home", "Explore", "Search", "Create", "Library"]) {
+    for (const label of ["Home", "Explore", "Search", "Write", "Library"]) {
       expect(mobile).toHaveTextContent(label);
     }
     expect(mobile).toHaveTextContent("Library");
@@ -60,6 +58,12 @@ describe("shared site navigation", () => {
     expect(
       screen.getAllByRole("link", { name: /library/i })[0],
     ).toHaveAttribute("href", "/library");
+    expect(
+      screen.getByRole("button", { name: "Use light mode" }),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Use light mode" }));
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    expect(window.localStorage.getItem("danivix-theme")).toBe("light");
     await waitFor(() =>
       expect(screen.getByRole("link", { name: "Sign in" })).toBeVisible(),
     );
