@@ -73,12 +73,16 @@ Reusable loading, offline, recoverable error, empty, and success states are requ
 
 ## Admin dashboard — 12 pages
 
-The protected Next.js dashboard foundation is implemented. Staff authorization is always enforced by Django and never inferred from mobile or web UI state. Sidebar destinations that display Phase 1 empty states remain roadmap surfaces rather than implemented management tools.
+The protected Next.js dashboard foundation is implemented. Phase 2 also
+implements the Stories library and editor as the first portion of Catalog
+Management. Staff authorization is always enforced by Django and never inferred
+from mobile or web UI state. Sidebar destinations that still display foundation
+empty states remain roadmap surfaces rather than implemented management tools.
 
 1. [x] Operations Overview — protected Next.js shell, user/story/episode totals, audited recent activity, and responsive loading/error/empty states
 2. [ ] User and Role Management
 3. [ ] Creator Management
-4. [ ] Catalog Management
+4. [ ] Catalog Management — text-story list/create/edit/preview and audited publication lifecycle implemented; movie, series, episode, category, and managed-image tools remain roadmap
 5. [ ] Media Processing Monitor
 6. [ ] Moderation Queue
 7. [ ] Moderation Evidence Review

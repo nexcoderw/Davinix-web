@@ -15,7 +15,7 @@ export interface TextStory {
   genreId: string | null;
   genreName: string;
   ownerName: string;
-  status: "draft" | "published";
+  status: "draft" | "published" | "archived";
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;

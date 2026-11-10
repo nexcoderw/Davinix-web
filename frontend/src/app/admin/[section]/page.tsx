@@ -3,10 +3,6 @@ import { notFound } from "next/navigation";
 import { AdminSectionPlaceholder } from "@/components/admin/AdminSectionPlaceholder";
 
 const sections = {
-  stories: {
-    title: "Stories",
-    description: "Review and organize the existing DANIVIX story catalog.",
-  },
   episodes: {
     title: "Episodes",
     description: "Monitor series structure and episode publication state.",

@@ -26,7 +26,11 @@ export function parseTextStory(value: unknown): TextStory | null {
   const id = text(item.id);
   const title = text(item.title);
   const status = item.status;
-  if (!id || !title || (status !== "draft" && status !== "published"))
+  if (
+    !id ||
+    !title ||
+    (status !== "draft" && status !== "published" && status !== "archived")
+  )
     return null;
   return {
     id,

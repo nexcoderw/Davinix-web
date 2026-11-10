@@ -55,4 +55,47 @@ describe("platform BFF allowlist", () => {
       cleanPlatformBody({ movie_id: stableId }, "POST me/watchlist"),
     ).toEqual({ movie_id: stableId });
   });
+
+  it("allowlists only the documented admin story operations", () => {
+    expect(
+      resolvePlatformTarget(
+        "GET",
+        ["admin", "stories"],
+        new URLSearchParams({ status: "draft", page: "2" }),
+      ),
+    ).toEqual({ path: "admin/stories/?status=draft&page=2" });
+    expect(
+      resolvePlatformTarget(
+        "PATCH",
+        ["admin", "stories", stableId],
+        new URLSearchParams(),
+      ),
+    ).toEqual({
+      path: `admin/stories/${stableId}/`,
+      rule: "PATCH admin-story",
+    });
+    expect(
+      resolvePlatformTarget(
+        "POST",
+        ["admin", "stories", stableId, "publish"],
+        new URLSearchParams(),
+      ),
+    ).toEqual({
+      path: `admin/stories/${stableId}/publish/`,
+      rule: "POST admin-story-action",
+    });
+    expect(
+      cleanPlatformBody(
+        { title: "Allowed", status: "published" },
+        "PATCH admin-story",
+      ),
+    ).toBeNull();
+    expect(
+      resolvePlatformTarget(
+        "POST",
+        ["admin", "stories", stableId, "feature"],
+        new URLSearchParams(),
+      ),
+    ).toBeNull();
+  });
 });

@@ -21,6 +21,8 @@ const queryKeys = new Set([
   "search",
   "ordering",
   "status",
+  "genre",
+  "story_type",
   "days",
 ]);
 
@@ -62,6 +64,34 @@ const writeFields: Record<string, Set<string>> = {
     "idempotency_key",
   ]),
   "POST payouts": new Set(["amount", "currency", "payout_method_reference"]),
+  "POST admin/stories": new Set([
+    "title",
+    "short_description",
+    "synopsis",
+    "genre_id",
+    "language",
+    "age_rating",
+    "main_characters",
+    "story_world",
+    "themes",
+    "story_type",
+    "content_warnings",
+  ]),
+  "PATCH admin-story": new Set([
+    "title",
+    "short_description",
+    "synopsis",
+    "genre_id",
+    "language",
+    "age_rating",
+    "main_characters",
+    "story_world",
+    "themes",
+    "story_type",
+    "content_warnings",
+  ]),
+  "POST admin-story-action": new Set(["reason"]),
+  "DELETE admin-story": new Set(["reason"]),
 };
 
 interface Target {
@@ -114,6 +144,8 @@ export function resolvePlatformTarget(
     "me/entitlements",
     "admin/overview",
     "admin/access",
+    "admin/stories",
+    "admin/stories/options",
     "admin/moderation",
     "admin/audit-logs",
     "admin/system/health",
@@ -224,6 +256,27 @@ export function resolvePlatformTarget(
   if (method === "POST" && joined === "creators/me/payouts")
     return { path: `${joined}/`, rule: "POST payouts" };
 
+  if (joined === "admin/stories" && method === "POST")
+    return { path: `${joined}/`, rule: "POST admin/stories" };
+  if (
+    segments[0] === "admin" &&
+    segments[1] === "stories" &&
+    isStableId(segments[2] ?? "")
+  ) {
+    if (segments.length === 3 && method === "GET")
+      return { path: `${joined}/` };
+    if (segments.length === 3 && method === "PATCH")
+      return { path: `${joined}/`, rule: "PATCH admin-story" };
+    if (segments.length === 3 && method === "DELETE")
+      return { path: `${joined}/`, rule: "DELETE admin-story" };
+    if (
+      segments.length === 4 &&
+      method === "POST" &&
+      ["publish", "unpublish", "archive"].includes(segments[3] ?? "")
+    )
+      return { path: `${joined}/`, rule: "POST admin-story-action" };
+  }
+
   return null;
 }
 
@@ -247,7 +300,7 @@ async function handle(
     return invalidRequest("This platform request is not supported.", 404);
 
   let body: Body | undefined;
-  if (!["GET", "DELETE"].includes(method)) {
+  if (method !== "GET" && (method !== "DELETE" || target.rule)) {
     try {
       const value = (await request.json()) as unknown;
       if (!value || typeof value !== "object" || Array.isArray(value))

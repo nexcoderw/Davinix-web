@@ -32,4 +32,6 @@ Video scenes must reference ready HLS `MediaAsset` rows. Django reuses or create
 
 ## Development demo
 
-`create_interactive_demo --creator-email <existing-user-email>` installs the original story **The Last Gate**. It contains two decisions and three endings using text-preview scenes, with no external footage or broken media URLs. The command is idempotent for movie/version 1.
+`seed_danivix_demo --creator-email <existing-creator-email>` installs the original story **The Last Gate** with four decisions and three endings. It initially uses explicitly labeled text-preview scenes so catalog setup does not depend on media infrastructure. The command is idempotent for movie/version 1.
+
+After local object storage and FFmpeg are available, `seed_development_media` generates an original synthetic HLS test pattern, uploads it to private development storage, and attaches it to every scene in the latest version of the demo story. The command then revalidates the complete graph before committing the database transaction. This fixture verifies authorized scene transitions and player behavior; it is not production or licensed entertainment content.
