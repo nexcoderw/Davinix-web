@@ -14,7 +14,7 @@ immutable audit event. Published metadata cannot be patched directly.
 
 ## Billing and monetization
 
-Phase 7 adds plan/subscription, checkout/history, wallet/package/ledger, entitlement, creator earnings, and payout APIs under `/api/v1/`. Payment webhooks require signatures and replay protection. The sandbox completion API is development-only. Checkout creation never grants value; verified reconciliation does.
+Phase 7 adds plan/subscription, checkout/history, entitlement, creator earnings, and payout APIs under `/api/v1/`. Legacy wallet/package/ledger resources remain for historical accounting but are not exposed by active clients. Payment webhooks require signatures and replay protection. The sandbox completion API is development-only. Checkout creation never grants value; verified reconciliation does.
 
 All application routes are below `/api/v1/`:
 
@@ -42,7 +42,8 @@ chapter CRUD, atomic chapter reordering, and an explicit publish action. Drafts
 are private; `stories/` and `stories/{id}/` expose published text only. These
 operations never invoke billing, credits, AI generation, Studio exports, or the
 movie catalog. Published text stories are currently immutable and cannot be
-unpublished.
+unpublished. `POST me/stories/{id}/cover/` accepts a validated managed image
+upload for an owned draft; clients never submit external cover URLs.
 
 The Phase 3 web client can discover interactive stories only through published
 movie records with `is_interactive` and then resolve `movies/{movie_id}/interactive/`.
@@ -51,20 +52,14 @@ The web client must not fabricate those collections: Explore and Search present
 interactive movie records, while the authenticated reader follows only the
 current scene and choices returned by the session API.
 
-Creator-owned Studio routes use `studio/projects/` for project list/create, project detail, revisioned scripts, characters, ordered scenes, generation requests, export requests, and publication submission/status. Generation jobs have owner-scoped detail and cancellation routes. Cost-bearing requests require confirmation and an idempotency key and are disabled until billing reservations exist. `studio/publications/{id}/review/` is restricted to moderators and administrators; creators cannot approve their own work.
+Creator-owned Studio records are legacy. New generation submissions, estimates, and retries return HTTP 410 with `code: writing_only`; active clients do not expose project, export, or movie-publication workflows. Existing job detail and cancellation routes remain owner-scoped for recovery. `studio/publications/{id}/review/` remains restricted to moderators and administrators for historical submissions.
 
 The Phase 5 web Studio can link a project to an owned free-text story without
 changing the source. It can also create one linked free-text draft from the
 saved screenplay through `POST studio/projects/{project_id}/text-story/`;
 retries return the same draft and never invoke billing, AI, or media services.
-Project creation is retry-safe through an owner-scoped request UUID. Project
-estimate routes return configured pricing, wallet
-balances, provider identity, limits, and availability without reserving
-credits. Project generation routes also list durable jobs; failed jobs have an
-explicit, idempotent retry route. Character detail updates and atomic scene
-reordering remain owner-scoped. Export listing reports actual assembly state.
-The development mock is labeled and produces no media, while an unavailable
-provider or renderer is returned honestly rather than simulated as success.
+The conversion path is the only supported forward migration from Studio into
+active creation. It creates no job, media, export, payment, or credit mutation.
 
 `GET /health/` remains the infrastructure liveness route. `/api/schema/` and `/api/docs/` expose OpenAPI.
 
@@ -78,6 +73,6 @@ Community APIs expose paginated public creator profiles and their published movi
 
 ## Web API parity
 
-The Next.js application consumes the same Django REST contracts as Flutter. Public catalog reads are performed by server components. Authenticated library, watch-progress, community, profile, notification, billing, creator-finance, and read-only staff operations pass through narrow same-origin route handlers that keep JWTs in HttpOnly cookies, enforce CSRF on writes, validate UUID path parameters, and allowlist both query parameters and request fields. Django remains authoritative for roles, ownership, visibility, prices, credits, entitlements, payment state, moderation, and payouts.
+The Next.js application consumes the same Django REST contracts as Flutter. Public catalog reads are performed by server components. Authenticated library, watch-progress, community, profile, notification, subscription, creator-finance, writing, and read-only staff operations pass through narrow same-origin route handlers that keep JWTs in HttpOnly cookies, enforce CSRF on writes, validate UUID path parameters, and allowlist both query parameters and request fields. Django remains authoritative for roles, ownership, visibility, prices, entitlements, publication state, payment state, moderation, and payouts.
 
 The browser never receives a general-purpose backend proxy. Payment webhooks, provider callbacks, and the development-only sandbox completion endpoint are deliberately excluded. Checkout creation can return a provider URL, but value is granted only after backend verification and reconciliation. Unsupported API paths fail closed rather than being forwarded.
