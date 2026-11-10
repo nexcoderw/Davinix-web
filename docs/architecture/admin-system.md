@@ -1,4 +1,4 @@
-# Administration system
+# Administration system of Danivix
 
 Phase 8 adds a Django-authoritative administrative API, responsive Flutter Web console, and a Phase 1 Next.js dashboard foundation. Access is denied by default. Platform administrators and superusers have full access; moderators are limited to moderation; Django groups provide Content Administrator, Creator Support, Finance Administrator, Analytics Viewer, and Super Administrator capabilities. The Next.js shell performs a Django-authorized access handshake before rendering protected dashboard content, while every data endpoint independently enforces its capability.
 
