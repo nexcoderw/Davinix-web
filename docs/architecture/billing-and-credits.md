@@ -1,17 +1,28 @@
-# Billing and credits
+# Billing and legacy credits
 
-Phase 7 provides a sandbox-first billing foundation owned by Django. Django is authoritative for products, transaction state, subscriptions, entitlements, and credit balances. Flutter never receives provider secrets or grants access from a client-side success state.
+Django remains authoritative for streaming subscriptions, payment transaction
+state, premium playback entitlements, creator earnings, and payout requests.
+Story writing and publication are free and never require checkout.
 
 ## Payment lifecycle
 
-The client submits a backend product UUID, provider, purpose, and idempotency key. Django resolves the configured price and creates a pending transaction. Only a signature-verified, replay-protected provider event can grant an entitlement or credits. Money uses `Decimal`; credits use integers.
+Subscription checkout accepts a backend product UUID, provider, purpose, and
+idempotency key. Django resolves the configured price and creates a pending
+transaction. Only a signature-verified, replay-protected provider event can
+grant an entitlement. Money uses `Decimal`.
 
-Only the sandbox adapter is implemented. Its simulator is unavailable when `DEBUG` is false or sandbox payments are disabled. A production adapter, merchant approval, refunds/chargebacks, recurring reconciliation, receipts, taxes, and app-store verification remain release blockers.
+Only the sandbox adapter is implemented. Its simulator is unavailable when
+`DEBUG` is false or sandbox payments are disabled. A production adapter,
+merchant approval, refunds and chargebacks, recurring reconciliation, receipts,
+taxes, and app-store verification remain release blockers.
 
-## Credit ledger and Studio
+## Legacy credit records
 
-The wallet caches available and reserved units. Purchases, reservations, consumption, releases, refunds, and adjustments create immutable ledger entries. Wallet mutations use transactions and row locks. Studio costs come from `AI_GENERATION_CREDIT_COSTS`; job creation and reservation are atomic, success consumes, and failure or cancellation releases.
+Credit wallets, packages, ledgers, and generation reservations are retained as
+historical accounting data. Clients no longer display balances or packages and
+cannot purchase credits. New story drafts, chapter saves, and publication
+requests must not read or mutate a wallet.
 
-Premium playback checks a current server-side entitlement before creating a session. Subscription expiry reconciliation must be scheduled before production.
-
-Configuration: `PAYMENT_SANDBOX_ENABLED`, `PAYMENT_SANDBOX_WEBHOOK_SECRET`, `AI_GENERATION_CREDIT_COSTS`, and `CREATOR_MINIMUM_PAYOUT`. Secrets belong in managed environment storage.
+Premium playback continues to check a current server-side entitlement before
+creating a session. Subscription expiry reconciliation must be scheduled before
+production. Secrets belong in managed environment storage.
