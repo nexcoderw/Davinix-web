@@ -1,4 +1,4 @@
-# DANIVIX documentation
+# DANIVIX documentation.
 
 These documents are mandatory engineering policy. Read the relevant standards before proposing or implementing a change.
 
