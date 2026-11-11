@@ -275,7 +275,7 @@ export function BillingHub() {
           ))}
         </div>
       </section>
-      <section className="platform-section">
+      <section className="platform-section" id="ai-credits">
         <div className="platform-section__heading">
           <div>
             <span className="eyebrow">AI CREDITS</span>
