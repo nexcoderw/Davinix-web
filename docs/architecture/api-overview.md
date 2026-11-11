@@ -54,8 +54,11 @@ current scene and choices returned by the session API.
 Creator-owned Studio routes use `studio/projects/` for project list/create, project detail, revisioned scripts, characters, ordered scenes, generation requests, export requests, and publication submission/status. Generation jobs have owner-scoped detail and cancellation routes. Cost-bearing requests require confirmation and an idempotency key and are disabled until billing reservations exist. `studio/publications/{id}/review/` is restricted to moderators and administrators; creators cannot approve their own work.
 
 The Phase 5 web Studio can link a project to an owned free-text story without
-changing the source. Project creation is retry-safe through an owner-scoped
-request UUID. Project estimate routes return configured pricing, wallet
+changing the source. It can also create one linked free-text draft from the
+saved screenplay through `POST studio/projects/{project_id}/text-story/`;
+retries return the same draft and never invoke billing, AI, or media services.
+Project creation is retry-safe through an owner-scoped request UUID. Project
+estimate routes return configured pricing, wallet
 balances, provider identity, limits, and availability without reserving
 credits. Project generation routes also list durable jobs; failed jobs have an
 explicit, idempotent retry route. Character detail updates and atomic scene
