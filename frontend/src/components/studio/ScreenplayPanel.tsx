@@ -1,7 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { saveScript, StudioError } from "@/lib/studio/client";
+import {
+  ensureProjectTextStory,
+  saveScript,
+  StudioError,
+} from "@/lib/studio/client";
 import type {
   GenerationJob,
   StudioProject,
@@ -22,18 +27,21 @@ export function ScreenplayPanel({
   onScript: (value: StudioScript) => void;
   onJobs: () => Promise<void>;
 }) {
+  const router = useRouter();
   const [content, setContent] = useState(script.content);
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "failed"
   >("idle");
   const [error, setError] = useState("");
-  async function save() {
+  const [storyState, setStoryState] = useState<"idle" | "creating">("idle");
+  async function save(): Promise<StudioScript | null> {
     setSaveState("saving");
     setError("");
     try {
       const value = await saveScript(project.id, content);
       onScript(value);
       setSaveState("saved");
+      return value;
     } catch (reason) {
       setSaveState("failed");
       setError(
@@ -41,6 +49,31 @@ export function ScreenplayPanel({
           ? reason.message
           : "The screenplay could not be saved.",
       );
+      return null;
+    }
+  }
+  async function continueAsStory() {
+    setStoryState("creating");
+    setError("");
+    const saved = await save();
+    if (!saved) {
+      setStoryState("idle");
+      return;
+    }
+    try {
+      const story = await ensureProjectTextStory(project.id);
+      router.push(
+        story.status === "published"
+          ? `/stories/read/${story.id}`
+          : `/stories/manage/${story.id}`,
+      );
+    } catch (reason) {
+      setError(
+        reason instanceof StudioError
+          ? reason.message
+          : "The free story draft could not be created.",
+      );
+      setStoryState("idle");
     }
   }
   const activeScriptJob = jobs.find(
@@ -129,6 +162,8 @@ export function ScreenplayPanel({
             prompt={prompt}
             label="screenplay proposal"
             onStarted={() => void onJobs()}
+            onContinueAsStory={() => void continueAsStory()}
+            storyActionPending={storyState === "creating"}
           />
         )}
       </div>
