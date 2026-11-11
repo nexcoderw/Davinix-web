@@ -26,6 +26,12 @@ Every administrative transition requires a reason and creates an immutable
 audit event. Published metadata must be returned to draft before editing, which
 prevents the public representation from changing unexpectedly.
 
+AI Studio also offers text publishing as a no-payment alternative to video
+generation. Its owner-scoped conversion endpoint saves one linked draft and
+copies the current screenplay into the first chapter. Conversion is atomic and
+retry-safe, consumes no credits, creates no generation job or media, and does
+not bypass the story editor or publication validation.
+
 The legacy optional `cover_url` remains readable for existing records, but the
 Phase 2 admin editor never accepts image URLs. Cover, banner, and thumbnail slots
 are present and explicitly disabled until the media phase extends the existing
@@ -40,6 +46,8 @@ parallel image model or claim that external URLs are uploads.
 - `GET/PATCH/DELETE /api/v1/me/stories/{id}/chapters/{chapter_id}/` manages one chapter.
 - `POST /api/v1/me/stories/{id}/chapters/reorder/` atomically replaces chapter order.
 - `POST /api/v1/me/stories/{id}/publish/` validates and publishes a draft.
+- `POST /api/v1/studio/projects/{project_id}/text-story/` creates or returns a
+  free draft linked to an owned Studio project.
 - `GET /api/v1/stories/` lists published text stories.
 - `GET /api/v1/stories/{id}/` returns one published story with ordered chapters.
 - `GET/POST /api/v1/admin/stories/` searches, filters, paginates, or creates
