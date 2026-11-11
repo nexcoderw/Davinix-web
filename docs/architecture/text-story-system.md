@@ -1,7 +1,7 @@
 # Text story system
 
 The text-story domain is intentionally separate from interactive movie graphs
-and AI Studio projects. It allows any authenticated user to write and publish
+and legacy Studio projects. It is the only active creation workflow and allows any authenticated user to write and publish
 original prose without creating generation jobs, reservations, ledger entries,
 payments, media exports, or catalog movies.
 
@@ -26,22 +26,25 @@ Every administrative transition requires a reason and creates an immutable
 audit event. Published metadata must be returned to draft before editing, which
 prevents the public representation from changing unexpectedly.
 
-AI Studio also offers text publishing as a no-payment alternative to video
-generation. Its owner-scoped conversion endpoint saves one linked draft and
+Legacy Studio offers migration into text publishing for existing projects. Its owner-scoped conversion endpoint saves one linked draft and
 copies the current screenplay into the first chapter. Conversion is atomic and
 retry-safe, consumes no credits, creates no generation job or media, and does
 not bypass the story editor or publication validation.
 
-The legacy optional `cover_url` remains readable for existing records, but the
-Phase 2 admin editor never accepts image URLs. Cover, banner, and thumbnail slots
-are present and explicitly disabled until the media phase extends the existing
-private object-storage asset model for managed images. Phase 2 does not create a
-parallel image model or claim that external URLs are uploads.
+Story covers use authenticated multipart uploads rather than client-supplied
+URLs. Django validates JPEG, PNG, or WebP magic bytes and the configured size
+limit before replacing the owner-scoped object in managed storage. The stored
+`cover_url` points to the controlled story-image delivery endpoint. Banner and
+thumbnail slots remain disabled until their data model and moderation contract
+are implemented.
 
 ## API
 
 - `GET/POST /api/v1/me/stories/` lists owned stories or idempotently creates a draft.
 - `GET/PATCH /api/v1/me/stories/{id}/` reads or edits an owned draft.
+- `POST /api/v1/me/stories/{id}/cover/` validates and stores an owned draft's
+  cover image.
+- `GET /api/v1/story-images/{id}/cover/` serves the managed cover object.
 - `GET/POST /api/v1/me/stories/{id}/chapters/` lists or appends chapters.
 - `GET/PATCH/DELETE /api/v1/me/stories/{id}/chapters/{chapter_id}/` manages one chapter.
 - `POST /api/v1/me/stories/{id}/chapters/reorder/` atomically replaces chapter order.
@@ -61,7 +64,7 @@ parallel image model or claim that external URLs are uploads.
 
 ## Known limitations
 
-There is no collaborative editing, revision history, managed image upload,
+There is no collaborative editing, revision history, banner/thumbnail upload,
 scheduled publication, or direct post-publication editing contract. Episode
 authoring continues through the existing chapter workflow; the Phase 2 admin
 surface reports and previews those records but does not duplicate an episode
