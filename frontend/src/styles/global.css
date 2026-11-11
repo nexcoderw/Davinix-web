@@ -2081,6 +2081,39 @@
   font-size: 1.6rem;
 }
 
+.generation-alternatives {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid rgb(168 85 247 / 42%);
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    135deg,
+    rgb(124 58 237 / 12%),
+    rgb(255 255 255 / 2%)
+  );
+}
+
+.generation-alternatives > div:first-child {
+  display: grid;
+  gap: 6px;
+}
+
+.generation-alternatives > div:first-child strong {
+  font-size: 1rem;
+}
+
+.generation-alternatives > div:first-child span {
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.generation-alternatives__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .mock-label,
 .mock-output strong {
   color: var(--warning);
