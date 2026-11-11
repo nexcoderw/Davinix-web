@@ -32,6 +32,15 @@ cost, validates limits, and atomically reserves credits before queuing work.
 Failed and cancelled jobs release their reservation. A failed job retry is a
 new explicitly confirmed operation with its own idempotency key.
 
+When the estimate exceeds the available balance, the web Studio links directly
+to the authoritative credit packages in Billing. A creator may instead save the
+current screenplay and continue without payment as a text story. The
+owner-scoped `POST studio/projects/{project_id}/text-story/` operation creates
+one draft with the screenplay as its first chapter and links it to the project;
+retries return that same story. This operation never creates an AI job, reserves
+credits, generates media, or publishes automatically. The creator reviews and
+publishes the draft through the normal text-story workflow.
+
 The only implemented AI adapter is `mock-development`. It is deterministic,
 costs zero credits, is visibly labeled as simulated, and creates neither media
 nor an export. The default provider is `unavailable`, and paid generation is
@@ -55,5 +64,6 @@ verified completed export exists.
 - `POST studio/projects/{project_id}/scenes/reorder/` atomically replaces scene order.
 - `GET studio/projects/{project_id}/estimate/` returns a non-billable server estimate.
 - `GET studio/projects/{project_id}/generate/` lists durable project jobs.
+- `POST studio/projects/{project_id}/text-story/` creates or returns the linked free story draft.
 - `POST studio/generation-jobs/{job_id}/retry/` retries an eligible failed job after confirmation.
 - `GET studio/projects/{project_id}/exports/` lists honest assembly results.
