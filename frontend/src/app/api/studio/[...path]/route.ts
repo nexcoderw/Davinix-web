@@ -142,6 +142,11 @@ function target(
         body: { content: body.content },
       };
   }
+  if (resource === "text-story" && path.length === 3 && method === "POST")
+    return {
+      backendPath: `studio/projects/${projectId}/text-story/`,
+      body: {},
+    };
   if (resource === "characters") {
     if (path.length === 3 && method === "GET")
       return { backendPath: `studio/projects/${projectId}/characters/` };
