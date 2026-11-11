@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   estimateGeneration,
@@ -20,6 +21,8 @@ export function GenerationControl({
   prompt,
   label,
   onStarted,
+  onContinueAsStory,
+  storyActionPending = false,
 }: {
   projectId: string;
   projectTitle: string;
@@ -28,6 +31,8 @@ export function GenerationControl({
   prompt: string;
   label: string;
   onStarted: (job: GenerationJob) => void;
+  onContinueAsStory?: () => void;
+  storyActionPending?: boolean;
 }) {
   const [estimate, setEstimate] = useState<GenerationEstimate | null>(null);
   const [state, setState] = useState<"idle" | "estimating" | "submitting">(
@@ -126,6 +131,37 @@ export function GenerationControl({
             <div className="form-error" role="alert">
               Your available balance is below this estimate. No job has been
               submitted.
+            </div>
+          ) : null}
+          {insufficient || !estimate.generationAvailable ? (
+            <div className="generation-alternatives">
+              <div>
+                <strong>Choose how to continue</strong>
+                <span>
+                  Buy credits for AI generation, or publish your writing as a
+                  free text story without creating a video.
+                </span>
+              </div>
+              <div className="generation-alternatives__actions">
+                <Link
+                  className="button button--primary"
+                  href="/billing#ai-credits"
+                >
+                  Buy AI credits
+                </Link>
+                {onContinueAsStory ? (
+                  <button
+                    className="button button--secondary"
+                    disabled={storyActionPending}
+                    onClick={onContinueAsStory}
+                    type="button"
+                  >
+                    {storyActionPending
+                      ? "Creating story draft…"
+                      : "Continue as free story"}
+                  </button>
+                ) : null}
+              </div>
             </div>
           ) : null}
           {!estimate.generationAvailable ? (
