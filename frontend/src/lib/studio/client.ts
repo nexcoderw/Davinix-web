@@ -147,6 +147,18 @@ export async function saveScript(
   );
 }
 
+export async function ensureProjectTextStory(
+  projectId: string,
+): Promise<TextStory> {
+  return parsed(
+    await request(`projects/${projectId}/text-story`, {
+      method: "POST",
+      ...json({}),
+    }),
+    parseTextStory,
+  );
+}
+
 export async function listCharacters(
   projectId: string,
 ): Promise<StudioCharacter[]> {
