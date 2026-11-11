@@ -70,6 +70,7 @@ describe("GenerationControl", () => {
       providerIdentifier: "unavailable",
       notice: "No approved AI provider is configured.",
     });
+    const onContinueAsStory = vi.fn();
     render(
       <GenerationControl
         generationType="script"
@@ -78,6 +79,7 @@ describe("GenerationControl", () => {
         projectId="project-id"
         projectTitle="Signal"
         prompt="Draft it"
+        onContinueAsStory={onContinueAsStory}
       />,
     );
     fireEvent.click(
@@ -91,6 +93,13 @@ describe("GenerationControl", () => {
     expect(
       screen.queryByRole("button", { name: /confirm .* generation/i }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Buy AI credits" }),
+    ).toHaveAttribute("href", "/billing#ai-credits");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Continue as free story" }),
+    );
+    expect(onContinueAsStory).toHaveBeenCalledTimes(1);
     expect(mocks.startGeneration).not.toHaveBeenCalled();
   });
 });
