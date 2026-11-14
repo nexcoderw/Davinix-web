@@ -2,7 +2,7 @@
 
 The 12 planned admin pages remain documented. Phase 1 now includes a protected Next.js administration shell and operations overview backed by Django-authoritative metrics. Overview, moderation, audit logs, and system health also have Flutter Web screens; user, creator, movie, AI monitoring, finance, payout, analytics, and settings remain API/Django Admin foundations pending complete dedicated screens.
 
-Phase 7 adds subscription plans and management, sandbox checkout status, AI credit wallet and packages, creator earnings and payouts, billing history, and premium access handling. Planned admin billing review pages remain documented roadmap scope, not a claimed implementation.
+Phase 7 retains subscription plans and management, sandbox checkout status, creator earnings and payouts, billing history, and premium access handling. AI credits are retired and are not an active product surface.
 
 This inventory is the planned product scope. A checked item has an implemented UI; an unchecked item remains roadmap work and must not be described as live. Backend availability is noted separately where necessary. The official visual reference is `../design/references/danivix-screen-storyboard.png`.
 
@@ -37,16 +37,16 @@ This inventory is the planned product scope. A checked item has an implemented U
 19. [x] Decision Screen — server-authoritative choices and optional countdown
 20. [x] Story Ending — recorded path, replay, and return navigation
 
-### AI Movie Studio
+### Free story writing
 
-21. [x] Creator Dashboard — owner-scoped project list and creator-role error state
-22. [x] Create Story — project metadata form connected to Django
-23. [x] AI Script Editor — manual editing and revision-safe saves; provider assistance unavailable by default
-24. [x] Character Creation — manual character authoring; image generation remains gated
-25. [x] Scene Editor — structured scene creation; reordering and duplication remain planned
-26. [x] AI Video Generation — explicit honest unavailable state until billing/provider configuration
-27. [x] Movie Preview and Editing — private preview/export status foundation; timeline and FFmpeg remain planned
-28. [x] Publish Movie — rights/disclosure form and moderator-gated submission workflow
+21. [x] Writing Dashboard — owner-scoped drafts and published-story list
+22. [x] Create Story — free private draft creation connected to Django
+23. [x] Story Editor — chapter selection and editing
+24. [x] Add Chapter — append an ordered chapter to a draft
+25. [x] Save Chapter — persist chapter title and content
+26. [x] Publish Story — validated direct publication with no credits
+27. [ ] Story Preview — mobile manuscript preview remains roadmap work
+28. [ ] Revision History — immutable draft revisions remain roadmap work
 
 ### Community
 
@@ -66,7 +66,7 @@ This inventory is the planned product scope. A checked item has an implemented U
 ### Monetization
 
 38. [ ] Subscription Plans
-39. [ ] AI Credits
+39. [ ] Creator Earnings
 40. [ ] Payment History
 
 Reusable loading, offline, recoverable error, empty, and success states are required for every asynchronous screen; they are not counted as separate product screens.
@@ -88,6 +88,6 @@ empty states remain roadmap surfaces rather than implemented management tools.
 7. [ ] Moderation Evidence Review
 8. [ ] Moderation Decisions
 9. [ ] Appeals
-10. [ ] AI Jobs and Credit Adjustments
+10. [ ] Legacy Job Audit
 11. [ ] Payments and Subscriptions
 12. [ ] Audit History and Platform Configuration
