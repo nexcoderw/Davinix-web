@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Genre } from "@/lib/catalog/types";
+import { ImageDropzone } from "@/components/forms/ImageDropzone";
 import {
   addTextChapter,
   deleteTextChapter,
@@ -11,6 +12,7 @@ import {
   reorderTextChapters,
   updateTextChapter,
   updateTextStory,
+  uploadTextStoryCover,
   WritingError,
 } from "@/lib/writing/client";
 import type {
@@ -47,6 +49,8 @@ export function StoryEditor({
   const [message, setMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [publishing, setPublishing] = useState(false);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverUploading, setCoverUploading] = useState(false);
   const editVersion = useRef(0);
   const dirtyChapterIds = useRef(new Set<string>());
   const saveController = useRef<AbortController | null>(null);
@@ -107,6 +111,28 @@ export function StoryEditor({
       ),
     );
     markDirty();
+  }
+
+  async function uploadCover(file: File) {
+    if (!story) return;
+    setCoverFile(file);
+    setCoverUploading(true);
+    setMessage("");
+    try {
+      const updated = await uploadTextStoryCover(story.id, file);
+      setStory(updated);
+      setDraft(storyInput(updated));
+      setCoverFile(null);
+      setSaveState("saved");
+    } catch (error) {
+      setMessage(
+        error instanceof WritingError
+          ? error.message
+          : "The cover image could not be uploaded.",
+      );
+    } finally {
+      setCoverUploading(false);
+    }
   }
 
   const save = useCallback(async (): Promise<boolean> => {
@@ -476,15 +502,15 @@ export function StoryEditor({
                 )}
               </div>
               <div className="field-group field-group--wide">
-                <label htmlFor="editor-cover">Cover image URL</label>
-                <input
-                  id="editor-cover"
-                  type="url"
-                  value={draft.coverUrl}
-                  onChange={(event) =>
-                    updateDraft("coverUrl", event.target.value)
-                  }
-                  aria-invalid={Boolean(fieldErrors.cover_url)}
+                <ImageDropzone
+                  label="Cover image"
+                  currentSrc={draft.coverUrl}
+                  alt="Story cover preview"
+                  shape="portrait"
+                  file={coverFile}
+                  onFile={(file) => void uploadCover(file)}
+                  onError={setMessage}
+                  busy={coverUploading}
                 />
                 {fieldErrors.cover_url && (
                   <span className="field-error">
