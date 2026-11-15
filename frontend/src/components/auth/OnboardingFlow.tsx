@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AuthBrand } from "@/components/auth/AuthLayout";
+import { ImageDropzone } from "@/components/forms/ImageDropzone";
 import {
   browserCurrentUser,
   browserUpdateUser,
+  browserUploadProfileImage,
   BrowserAuthError,
 } from "@/lib/auth/client";
 import type { AuthenticatedUser } from "@/lib/auth/types";
@@ -77,6 +79,7 @@ export function OnboardingFlow() {
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [selectedAvatar, setSelectedAvatar] = useState(0);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [creatorIntent, setCreatorIntent] = useState<"watch" | "create">(
@@ -150,13 +153,16 @@ export function OnboardingFlow() {
       const persistedAvatar = selectedUrl.startsWith("/")
         ? new URL(selectedUrl, window.location.origin).href
         : selectedUrl;
-      const updated = await browserUpdateUser({
+      let updated = await browserUpdateUser({
         displayName: displayName.trim(),
         bio: bio.trim(),
-        avatarUrl: persistedAvatar,
+        ...(avatarFile ? {} : { avatarUrl: persistedAvatar }),
       });
+      if (avatarFile)
+        updated = await browserUploadProfileImage(avatarFile, "avatar");
       setLoadState({ status: "ready", user: updated });
-      setAvatarUrl(persistedAvatar);
+      setAvatarUrl(updated.avatarUrl || persistedAvatar);
+      setAvatarFile(null);
       setStep(nextStep);
     } catch (error) {
       setMessage(
@@ -280,27 +286,25 @@ export function OnboardingFlow() {
           >
             <div className="onboarding-heading">
               <h1 id="avatar-title">Make it yours</h1>
-              <p>Use an image URL or choose a cinematic avatar.</p>
+              <p>
+                Upload a photo from your device or choose a cinematic avatar.
+              </p>
             </div>
             <div className="onboarding-avatar-layout">
               <div className="onboarding-avatar-preview">
-                <span className="onboarding-avatar-circle">
-                  <img
-                    src={previewAvatar}
-                    alt="Selected profile avatar"
-                    style={{ objectPosition: chosenAvatar.position }}
-                  />
-                </span>
-                <label className="onboarding-url-field">
-                  Photo URL
-                  <input
-                    type="url"
-                    value={avatarUrl}
-                    onChange={(event) => setAvatarUrl(event.target.value)}
-                    placeholder="https://example.com/photo.jpg"
-                  />
-                </label>
-                <small>Direct image URL · uploads are not available yet</small>
+                <ImageDropzone
+                  label="Profile photo"
+                  currentSrc={previewAvatar}
+                  alt="Selected profile avatar"
+                  shape="avatar"
+                  file={avatarFile}
+                  onFile={(file) => {
+                    setAvatarFile(file);
+                    setAvatarUrl("");
+                  }}
+                  onError={setMessage}
+                  disabled={pending}
+                />
               </div>
               <div
                 className="onboarding-avatar-grid"
@@ -322,6 +326,7 @@ export function OnboardingFlow() {
                     onClick={() => {
                       setSelectedAvatar(index);
                       setAvatarUrl("");
+                      setAvatarFile(null);
                     }}
                   >
                     <Image
@@ -511,10 +516,13 @@ export function OnboardingFlow() {
             <article>
               <Image src={artwork.violet} alt="" fill sizes="50vw" />
               <div>
-                <h2>Explore AI Studio</h2>
-                <p>Turn your ideas into stories with DANIVIX creative tools.</p>
-                <Link className="button button--secondary" href="/studio">
-                  ✦ Explore AI Studio
+                <h2>Write Your Story</h2>
+                <p>
+                  Create chapters and publish for readers without credits or
+                  generation fees.
+                </p>
+                <Link className="button button--secondary" href="/stories/new">
+                  ✦ Start writing
                 </Link>
               </div>
             </article>
