@@ -3,9 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { StudioDashboard } from "./StudioDashboard";
 
 const mocks = vi.hoisted(() => ({
-  listProjects: vi.fn(),
   listSourceStories: vi.fn(),
-  platformRequest: vi.fn(),
 }));
 
 vi.mock("@/lib/studio/client", async () => {
@@ -15,33 +13,22 @@ vi.mock("@/lib/studio/client", async () => {
   return { ...actual, ...mocks };
 });
 
-vi.mock("@/lib/platform/client", async () => {
-  const actual = await vi.importActual<typeof import("@/lib/platform/client")>(
-    "@/lib/platform/client",
-  );
-  return { ...actual, platformRequest: mocks.platformRequest };
-});
-
 describe("StudioDashboard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.listProjects.mockResolvedValue([]);
     mocks.listSourceStories.mockResolvedValue([]);
-    mocks.platformRequest.mockResolvedValue({
-      available_credits: 24,
-      reserved_credits: 0,
-      transactions: [],
-    });
   });
 
-  it("renders the cinematic workspace with authoritative wallet state", async () => {
+  it("renders the free writing workspace without credits or video generation", async () => {
     render(<StudioDashboard />);
     expect(
-      screen.getByRole("heading", { name: "Bring your story to life." }),
+      screen.getByRole("heading", { name: "Write stories worth entering." }),
     ).toBeVisible();
-    expect(screen.getByText("What will you create today?")).toBeVisible();
-    expect(await screen.findByText("24 credits")).toBeVisible();
-    expect(screen.getByText("No movie projects")).toBeVisible();
-    expect(screen.getByText("No source stories yet")).toBeVisible();
+    expect(screen.getByText("Your next chapter starts here.")).toBeVisible();
+    expect(
+      await screen.findByText("Your first page is waiting."),
+    ).toBeVisible();
+    expect(screen.getByText("No credits or generation fees")).toBeVisible();
+    expect(screen.queryByText(/movie projects/i)).not.toBeInTheDocument();
   });
 });
