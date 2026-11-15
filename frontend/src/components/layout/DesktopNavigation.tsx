@@ -16,9 +16,10 @@ const items = [
     active: (path: string) => path.startsWith("/series"),
   },
   {
-    label: "AI Studio",
+    label: "Write",
     href: "/studio",
-    active: (path: string) => path.startsWith("/studio"),
+    active: (path: string) =>
+      path.startsWith("/studio") || path.startsWith("/stories/manage"),
   },
   {
     label: "Community",
