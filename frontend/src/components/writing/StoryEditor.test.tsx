@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   deleteTextChapter: vi.fn(),
   reorderTextChapters: vi.fn(),
   publishTextStory: vi.fn(),
+  uploadTextStoryCover: vi.fn(),
   push: vi.fn(),
 }));
 
@@ -48,6 +49,10 @@ describe("StoryEditor", () => {
     mocks.getOwnedTextStory.mockResolvedValue(story);
     mocks.updateTextStory.mockResolvedValue(story);
     mocks.updateTextChapter.mockResolvedValue(undefined);
+    mocks.uploadTextStoryCover.mockResolvedValue({
+      ...story,
+      coverUrl: "/uploaded-cover.png",
+    });
     window.confirm = vi.fn(() => true);
   });
 
@@ -91,6 +96,17 @@ describe("StoryEditor", () => {
     const event = new Event("beforeunload", { cancelable: true });
     window.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
+  });
+
+  it("uploads cover images selected from the dropzone", async () => {
+    render(<StoryEditor storyId={story.id} genres={[]} />);
+    const input = await screen.findByLabelText("Choose cover image");
+    const image = new File(["image"], "cover.png", { type: "image/png" });
+    fireEvent.change(input, { target: { files: [image] } });
+    await waitFor(() =>
+      expect(mocks.uploadTextStoryCover).toHaveBeenCalledWith(story.id, image),
+    );
+    expect(screen.queryByLabelText(/cover image URL/i)).not.toBeInTheDocument();
   });
 
   it.each([
