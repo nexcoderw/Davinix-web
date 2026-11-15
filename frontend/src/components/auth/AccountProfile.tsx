@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { MediaArtwork } from "@/components/catalog/MediaArtwork";
 import { cinematicArtwork } from "@/components/catalog/cinematicArtwork";
 import { Icon } from "@/components/icons/Icon";
+import {
+  ImageDropzone,
+  imageFileError,
+} from "@/components/forms/ImageDropzone";
 import {
   browserCurrentUser,
   browserSignOut,
@@ -33,70 +37,6 @@ type ReadyState = {
 
 type State =
   { status: "loading" } | ReadyState | { status: "error"; message: string };
-
-const profileImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
-const maxProfileImageBytes = 5 * 1024 * 1024;
-
-function ProfileImageDropzone({
-  kind,
-  currentSrc,
-  alt,
-  file,
-  onFile,
-}: {
-  kind: "avatar" | "cover";
-  currentSrc: string;
-  alt: string;
-  file: File | null;
-  onFile: (file: File) => void;
-}) {
-  const inputId = useId();
-  const [preview, setPreview] = useState(currentSrc);
-
-  useEffect(() => {
-    if (!file) {
-      setPreview(currentSrc);
-      return;
-    }
-    const objectUrl = URL.createObjectURL(file);
-    setPreview(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file, currentSrc]);
-
-  const title = kind === "avatar" ? "Profile Photo" : "Cover Image";
-  return (
-    <div className={`profile-dropzone profile-dropzone--${kind}`}>
-      <span>{title}</span>
-      <label
-        htmlFor={inputId}
-        onDragOver={(event) => event.preventDefault()}
-        onDrop={(event) => {
-          event.preventDefault();
-          const dropped = event.dataTransfer.files[0];
-          if (dropped) onFile(dropped);
-        }}
-      >
-        <MediaArtwork src={preview} alt={alt} />
-        <span className="profile-dropzone__prompt">
-          <Icon name="upload" />
-          <b>{kind === "avatar" ? "Choose photo" : "Choose cover"}</b>
-          <small>Drop an image here or browse your device</small>
-        </span>
-        <input
-          id={inputId}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(event) => {
-            const selected = event.target.files?.[0];
-            if (selected) onFile(selected);
-            event.target.value = "";
-          }}
-        />
-      </label>
-      <small>JPEG, PNG, or WebP · up to 5 MB</small>
-    </div>
-  );
-}
 
 function formatCount(value: number): string {
   return new Intl.NumberFormat("en", { notation: "compact" }).format(value);
@@ -232,8 +172,9 @@ export function AccountProfile() {
   }
 
   function chooseImage(file: File, update: (file: File) => void) {
-    if (!profileImageTypes.has(file.type) || file.size > maxProfileImageBytes) {
-      setMessage("Choose a JPEG, PNG, or WebP image up to 5 MB.");
+    const error = imageFileError(file);
+    if (error) {
+      setMessage(error);
       return;
     }
     setMessage("");
@@ -310,16 +251,18 @@ export function AccountProfile() {
             </button>
           </div>
           <form onSubmit={saveProfile}>
-            <ProfileImageDropzone
-              kind="cover"
+            <ImageDropzone
+              label="Cover image"
+              shape="banner"
               currentSrc={cover}
               alt="Cover preview"
               file={coverFile}
               onFile={(file) => chooseImage(file, setCoverFile)}
             />
             <div className="profile-editor__form-grid">
-              <ProfileImageDropzone
-                kind="avatar"
+              <ImageDropzone
+                label="Profile photo"
+                shape="avatar"
                 currentSrc={avatar}
                 alt={`${displayName} profile photo preview`}
                 file={avatarFile}
