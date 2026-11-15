@@ -11,6 +11,7 @@ type Context = { params: Promise<{ path: string[] }> };
 interface Target {
   backendPath: string;
   body?: Record<string, unknown>;
+  binary?: boolean;
 }
 
 function storyBody(
@@ -56,6 +57,8 @@ function routeTarget(
   if (path[0] !== "stories" || !storyId || !isStableId(storyId)) return null;
   if (path.length === 2 && method === "GET")
     return { backendPath: `me/stories/${storyId}/` };
+  if (path.length === 3 && path[2] === "cover-file" && method === "GET")
+    return { backendPath: `story-images/${storyId}/cover/`, binary: true };
   if (path.length === 2 && method === "PATCH") {
     const body = storyBody(value, false);
     return body ? { backendPath: `me/stories/${storyId}/`, body } : null;
@@ -119,8 +122,33 @@ async function handle(
       403,
     );
 
+  const { path } = await context.params;
+  const storyId = path[1];
+  const coverUpload =
+    method === "POST" &&
+    path.length === 3 &&
+    path[0] === "stories" &&
+    isStableId(storyId ?? "") &&
+    path[2] === "cover";
   let body: Record<string, unknown> = {};
-  if (method !== "GET" && method !== "DELETE") {
+  let uploadBody: FormData | null = null;
+  if (coverUpload) {
+    try {
+      const input = await request.formData();
+      const file = input.get("file");
+      const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
+      if (
+        !(file instanceof File) ||
+        !allowed.has(file.type) ||
+        file.size > 5 * 1024 * 1024
+      )
+        return invalidRequest("Choose a JPEG, PNG, or WebP image up to 5 MB.");
+      uploadBody = new FormData();
+      uploadBody.set("file", file);
+    } catch {
+      return invalidRequest("The story image upload is invalid.");
+    }
+  } else if (method !== "GET" && method !== "DELETE") {
     try {
       const value = (await request.json()) as unknown;
       if (!value || typeof value !== "object" || Array.isArray(value))
@@ -131,8 +159,9 @@ async function handle(
     }
   }
 
-  const { path } = await context.params;
-  const target = routeTarget(method, path, body);
+  const target = coverUpload
+    ? { backendPath: `me/stories/${storyId}/cover/` }
+    : routeTarget(method, path, body);
   if (!target) return invalidRequest("The story request is invalid.");
   try {
     const response = await authenticatedRequest(
@@ -140,12 +169,14 @@ async function handle(
       target.backendPath,
       {
         method,
-        ...(target.body
-          ? {
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify(target.body),
-            }
-          : {}),
+        ...(uploadBody
+          ? { body: uploadBody }
+          : target.body
+            ? {
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify(target.body),
+              }
+            : {}),
       },
     );
     if (!response.ok)
@@ -153,6 +184,16 @@ async function handle(
         response,
         "The story request could not be completed.",
       );
+    if (target.binary) {
+      return new NextResponse(response.body, {
+        status: response.status,
+        headers: {
+          "content-type": response.headers.get("content-type") ?? "image/jpeg",
+          "cache-control":
+            response.headers.get("cache-control") ?? "private, max-age=300",
+        },
+      });
+    }
     if (response.status === 204) return new NextResponse(null, { status: 204 });
     return NextResponse.json(await response.json(), {
       status: response.status,
