@@ -38,6 +38,13 @@ describe("platform BFF allowlist", () => {
     expect(
       resolvePlatformTarget(
         "GET",
+        ["credits", "wallet"],
+        new URLSearchParams(),
+      ),
+    ).toBeNull();
+    expect(
+      resolvePlatformTarget(
+        "GET",
         ["creators"],
         new URLSearchParams({ redirect: "https://evil.test" }),
       ),
@@ -48,6 +55,17 @@ describe("platform BFF allowlist", () => {
     expect(
       cleanPlatformBody(
         { product_id: stableId, purpose: "credits", amount: "0" },
+        "POST checkout",
+      ),
+    ).toBeNull();
+    expect(
+      cleanPlatformBody(
+        {
+          product_id: stableId,
+          purpose: "credits",
+          provider: "sandbox",
+          idempotency_key: "retired-credit-purchase",
+        },
         "POST checkout",
       ),
     ).toBeNull();
