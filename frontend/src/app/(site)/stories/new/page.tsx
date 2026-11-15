@@ -12,8 +12,7 @@ export default async function NewStoryPage() {
         <h1>Create an original story.</h1>
         <p>
           Start with an idea, shape it chapter by chapter, and publish when it
-          is ready. AI movie generation and credits are not part of this writing
-          flow.
+          is ready. Writing and publishing are free—no credits are required.
         </p>
       </header>
       <CreateStoryForm genres={genres} />
