@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ImageDropzone } from "@/components/forms/ImageDropzone";
+import { browserUploadProfileImage } from "@/lib/auth/client";
 import {
   jsonBody,
   platformRequest,
@@ -13,6 +15,8 @@ export function CreatorProfileManager() {
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
   useEffect(() => {
     void platformRequest<CreatorProfile>("creators/me")
       .then(setProfile)
@@ -30,18 +34,23 @@ export function CreatorProfileManager() {
     const form = new FormData(event.currentTarget);
     setSaved(false);
     try {
-      setProfile(
-        await platformRequest<CreatorProfile>("creators/me", {
-          method: "PATCH",
-          ...jsonBody({
-            display_name: String(form.get("display_name") ?? "").trim(),
-            biography: String(form.get("biography") ?? "").trim(),
-            avatar_url: String(form.get("avatar_url") ?? "").trim(),
-            cover_url: String(form.get("cover_url") ?? "").trim(),
-            public_region: String(form.get("public_region") ?? "").trim(),
-          }),
+      let updated = await platformRequest<CreatorProfile>("creators/me", {
+        method: "PATCH",
+        ...jsonBody({
+          display_name: String(form.get("display_name") ?? "").trim(),
+          biography: String(form.get("biography") ?? "").trim(),
+          avatar_url: profile?.avatar_url ?? "",
+          cover_url: profile?.cover_url ?? "",
+          public_region: String(form.get("public_region") ?? "").trim(),
         }),
-      );
+      });
+      if (avatarFile) await browserUploadProfileImage(avatarFile, "avatar");
+      if (coverFile) await browserUploadProfileImage(coverFile, "cover");
+      if (avatarFile || coverFile)
+        updated = await platformRequest<CreatorProfile>("creators/me");
+      setProfile(updated);
+      setAvatarFile(null);
+      setCoverFile(null);
       setSaved(true);
     } catch (reason) {
       setError(
@@ -81,22 +90,24 @@ export function CreatorProfileManager() {
             Public region
             <input name="public_region" defaultValue={profile.public_region} />
           </label>
-          <label>
-            Avatar URL
-            <input
-              name="avatar_url"
-              type="url"
-              defaultValue={profile.avatar_url}
-            />
-          </label>
-          <label>
-            Cover URL
-            <input
-              name="cover_url"
-              type="url"
-              defaultValue={profile.cover_url}
-            />
-          </label>
+          <ImageDropzone
+            label="Profile photo"
+            currentSrc={profile.avatar_url}
+            alt="Creator profile photo preview"
+            shape="avatar"
+            file={avatarFile}
+            onFile={setAvatarFile}
+            onError={setError}
+          />
+          <ImageDropzone
+            label="Cover image"
+            currentSrc={profile.cover_url}
+            alt="Creator cover preview"
+            shape="banner"
+            file={coverFile}
+            onFile={setCoverFile}
+            onError={setError}
+          />
         </div>
         <label>
           Biography
