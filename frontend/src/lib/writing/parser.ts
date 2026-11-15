@@ -36,7 +36,12 @@ export function parseTextStory(value: unknown): TextStory | null {
     id,
     title,
     synopsis: text(item.synopsis),
-    coverUrl: text(item.cover_url),
+    coverUrl:
+      status === "published"
+        ? text(item.cover_url)
+        : text(item.cover_url)
+          ? `/api/writing/stories/${id}/cover-file`
+          : "",
     genreId: typeof item.genre_id === "string" ? item.genre_id : null,
     genreName: text(item.genre_name),
     ownerName: text(item.owner_name),
