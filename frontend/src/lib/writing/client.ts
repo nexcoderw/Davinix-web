@@ -101,6 +101,20 @@ export async function updateTextStory(
   );
 }
 
+export async function uploadTextStoryCover(
+  storyId: string,
+  file: File,
+): Promise<TextStory> {
+  const body = new FormData();
+  body.set("file", file);
+  return storyResponse(
+    await request(`/api/writing/stories/${storyId}/cover`, {
+      method: "POST",
+      body,
+    }),
+  );
+}
+
 export async function addTextChapter(
   storyId: string,
   input: Pick<TextChapter, "title" | "content">,
