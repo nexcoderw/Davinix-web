@@ -7,12 +7,7 @@ import {
   PlatformError,
   resultList,
 } from "@/lib/platform/client";
-import type {
-  BillingPlan,
-  CreditPackage,
-  CreditWallet,
-  PaymentTransaction,
-} from "@/lib/platform/types";
+import type { BillingPlan, PaymentTransaction } from "@/lib/platform/types";
 
 interface Subscription {
   id: string;
@@ -66,9 +61,7 @@ function safeCheckoutUrl(value: string): string | null {
 
 export function BillingHub() {
   const [plans, setPlans] = useState<BillingPlan[]>([]);
-  const [packages, setPackages] = useState<CreditPackage[]>([]);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
-  const [wallet, setWallet] = useState<CreditWallet | null>(null);
   const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
   const [earnings, setEarnings] = useState<EarningsResult | null>(null);
   const [payouts, setPayouts] = useState<Payout[]>([]);
@@ -81,16 +74,12 @@ export function BillingHub() {
     setError("");
     const core = await Promise.all([
       platformRequest<unknown>("billing/plans?page_size=50"),
-      platformRequest<unknown>("credits/packages?page_size=50"),
       platformRequest<Subscription | null>("billing/subscription"),
-      platformRequest<CreditWallet>("credits/wallet"),
       platformRequest<unknown>("billing/transactions?page_size=50"),
     ]);
     setPlans(resultList(core[0]));
-    setPackages(resultList(core[1]));
-    setSubscription(core[2]);
-    setWallet(core[3]);
-    setTransactions(resultList(core[4]));
+    setSubscription(core[1]);
+    setTransactions(resultList(core[2]));
     const creatorData = await Promise.allSettled([
       platformRequest<EarningsResult>("creators/me/earnings"),
       platformRequest<unknown>("creators/me/payouts?page_size=50"),
@@ -113,11 +102,7 @@ export function BillingHub() {
     });
   }, [load]);
 
-  async function checkout(
-    purpose: "subscription" | "credits",
-    productId: string,
-    label: string,
-  ) {
+  async function checkout(productId: string, label: string) {
     if (
       !window.confirm(
         `Continue to checkout for ${label}? Access is granted only after verified payment confirmation.`,
@@ -130,7 +115,7 @@ export function BillingHub() {
       const value = await platformRequest<CheckoutResult>("billing/checkout", {
         method: "POST",
         ...jsonBody({
-          purpose,
+          purpose: "subscription",
           product_id: productId,
           provider: "sandbox",
           idempotency_key: crypto.randomUUID(),
@@ -195,7 +180,7 @@ export function BillingHub() {
   if (loading)
     return (
       <main className="platform-page">
-        <div className="platform-state">Loading billing and credits…</div>
+        <div className="platform-state">Loading account billing…</div>
       </main>
     );
 
@@ -203,10 +188,10 @@ export function BillingHub() {
     <main className="platform-page">
       <header className="platform-hero">
         <span className="eyebrow">ACCOUNT VALUE</span>
-        <h1>Plans, credits & earnings</h1>
+        <h1>Plans & earnings</h1>
         <p>
-          Prices, balances, entitlements, and payment state always come from
-          Django.
+          Story writing and publishing are free. Streaming plans, creator
+          earnings, and payment state remain server-authoritative.
         </p>
       </header>
       {error ? (
@@ -265,40 +250,9 @@ export function BillingHub() {
               </ul>
               <button
                 className="button button--primary"
-                onClick={() =>
-                  void checkout("subscription", plan.id, plan.name)
-                }
+                onClick={() => void checkout(plan.id, plan.name)}
               >
                 Choose plan
-              </button>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="platform-section" id="ai-credits">
-        <div className="platform-section__heading">
-          <div>
-            <span className="eyebrow">AI CREDITS</span>
-            <h2>
-              {wallet?.available_credits ?? 0} available ·{" "}
-              {wallet?.reserved_credits ?? 0} reserved
-            </h2>
-          </div>
-        </div>
-        <div className="credit-grid">
-          {packages.map((item) => (
-            <article className="credit-card" key={item.id}>
-              <h3>{item.name}</h3>
-              <strong>{item.credit_amount} credits</strong>
-              <p>
-                {item.price} {item.currency}
-              </p>
-              <small>{item.expiration_terms}</small>
-              <button
-                className="button button--primary"
-                onClick={() => void checkout("credits", item.id, item.name)}
-              >
-                Buy credits
               </button>
             </article>
           ))}
