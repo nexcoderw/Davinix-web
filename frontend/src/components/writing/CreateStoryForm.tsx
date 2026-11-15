@@ -2,8 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { ImageDropzone } from "@/components/forms/ImageDropzone";
 import type { Genre } from "@/lib/catalog/types";
-import { createTextStory, WritingError } from "@/lib/writing/client";
+import {
+  createTextStory,
+  uploadTextStoryCover,
+  WritingError,
+} from "@/lib/writing/client";
 import type { FieldErrors } from "@/lib/writing/types";
 
 export function CreateStoryForm({ genres }: { genres: Genre[] }) {
@@ -12,6 +17,7 @@ export function CreateStoryForm({ genres }: { genres: Genre[] }) {
   const [message, setMessage] = useState("");
   const [fields, setFields] = useState<FieldErrors>({});
   const [requestId] = useState(() => crypto.randomUUID());
+  const [coverFile, setCoverFile] = useState<File | null>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,15 +26,16 @@ export function CreateStoryForm({ genres }: { genres: Genre[] }) {
     setFields({});
     const data = new FormData(event.currentTarget);
     try {
-      const story = await createTextStory(
+      let story = await createTextStory(
         {
           title: String(data.get("title") ?? "").trim(),
           synopsis: String(data.get("synopsis") ?? "").trim(),
-          coverUrl: String(data.get("coverUrl") ?? "").trim(),
+          coverUrl: "",
           genreId: String(data.get("genreId") ?? "") || null,
         },
         requestId,
       );
+      if (coverFile) story = await uploadTextStoryCover(story.id, coverFile);
       router.push(`/stories/manage/${story.id}`);
     } catch (error) {
       if (error instanceof WritingError) {
@@ -95,13 +102,14 @@ export function CreateStoryForm({ genres }: { genres: Genre[] }) {
           </select>
         </div>
         <div className="field-group">
-          <label htmlFor="story-cover">Cover image URL</label>
-          <input
-            id="story-cover"
-            name="coverUrl"
-            type="url"
-            placeholder="https://"
-            aria-invalid={Boolean(fields.cover_url)}
+          <ImageDropzone
+            label="Cover image"
+            alt="Selected story cover preview"
+            shape="portrait"
+            file={coverFile}
+            onFile={setCoverFile}
+            onError={setMessage}
+            disabled={pending}
           />
           {fields.cover_url && (
             <span className="field-error">{fields.cover_url.join(" ")}</span>
