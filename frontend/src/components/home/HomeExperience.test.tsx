@@ -48,7 +48,7 @@ describe("Home experience states", () => {
     expect(screen.getByRole("heading", { name: "Trending Now" })).toBeVisible();
     expect(
       screen.getByRole("heading", {
-        name: "Your imagination. Your next movie.",
+        name: "Your imagination. Your next story.",
       }),
     ).toBeVisible();
     expect(document.querySelector(".hero__art img")).toHaveAttribute(
