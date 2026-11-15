@@ -34,25 +34,25 @@ export function HomeExperience({ catalog }: { catalog: HomeCatalog }) {
             <img src={HOME_ARTWORK.studio} alt="" />
           </div>
           <div className="home-studio-banner__copy">
-            <span className="eyebrow">DANIVIX AI STUDIO</span>
-            <h2>Your imagination. Your next movie.</h2>
+            <span className="eyebrow">DANIVIX WRITING STUDIO</span>
+            <h2>Your imagination. Your next story.</h2>
             <p>
-              Shape scripts, characters, and scenes in one cinematic workspace.
+              Write chapter by chapter and publish for readers when your story
+              is ready. Creating and publishing stories is free.
             </p>
           </div>
           <ul className="home-studio-features" aria-label="Studio capabilities">
             <li>
               <Icon name="sparkles" />
               <span>
-                Write
-                <br />
-                scripts
+                Start
+                <br />a draft
               </span>
             </li>
             <li>
               <Icon name="user" />
               <span>
-                Build
+                Shape
                 <br />
                 characters
               </span>
@@ -60,22 +60,22 @@ export function HomeExperience({ catalog }: { catalog: HomeCatalog }) {
             <li>
               <Icon name="film" />
               <span>
-                Arrange
+                Write
                 <br />
-                scenes
+                chapters
               </span>
             </li>
             <li>
               <Icon name="play" />
               <span>
-                Preview
+                Publish
                 <br />
-                projects
+                for free
               </span>
             </li>
           </ul>
-          <Link className="button button--primary" href="/studio">
-            Open AI Studio <Icon name="arrow" />
+          <Link className="button button--primary" href="/stories/new">
+            Start writing <Icon name="arrow" />
           </Link>
         </section>
       </div>
