@@ -105,6 +105,7 @@ export function cleanPlatformBody(body: Body, rule: string): Body | null {
   const allowed = writeFields[rule];
   if (!allowed) return null;
   if (Object.keys(body).some((key) => !allowed.has(key))) return null;
+  if (rule === "POST checkout" && body.purpose !== "subscription") return null;
   return body;
 }
 
@@ -137,8 +138,6 @@ export function resolvePlatformTarget(
     "billing/plans",
     "billing/subscription",
     "billing/transactions",
-    "credits/wallet",
-    "credits/packages",
     "creators/me/earnings",
     "creators/me/payouts",
     "me/entitlements",
