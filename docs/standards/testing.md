@@ -2,9 +2,9 @@
 
 Administration coverage includes ordinary-user denial, least-privilege capabilities, escalation prevention, restriction and restoration, creator verification, publication decisions, moderation closure, financial isolation, payout review, setting validation, audit creation, analytics authorization, and honest health reporting.
 
-Billing coverage verifies backend products, checkout authorization, signatures, duplicate events, failed/pending payments, subscription lifecycle, ledger accuracy, insufficient and concurrent reservations on PostgreSQL, settlement/release, refund idempotency, earnings authorization, payout limits, premium playback, and sandbox isolation. Tests never call live providers or transfer money.
+Billing coverage verifies backend products, checkout authorization, signatures, duplicate events, failed/pending payments, subscription lifecycle, earnings authorization, payout limits, premium playback, and sandbox isolation. Legacy ledger tests preserve historical accounting integrity, while product tests assert that clients expose no credit purchase or generation flow. Tests never call live providers or transfer money.
 
-Use pytest/pytest-django for backend units, API tests, permissions, and transactions; use Flutter unit, widget, golden where stable, and integration tests for journeys. Required coverage includes authentication/authorization, catalog/playback metadata, creator upload/publish, story branches, AI creation/credit settlement, payment and webhook idempotency, moderation, navigation, and key viewer/creator journeys.
+Use pytest/pytest-django for backend units, API tests, permissions, and transactions; use Flutter unit, widget, golden where stable, and integration tests for journeys. Required coverage includes authentication/authorization, catalog/playback metadata, free text-story creation/publication, story branches, rejection of retired AI-generation requests, payment and webhook idempotency, moderation, navigation, and key viewer/writer journeys.
 
 Tests are deterministic, isolated, and assert outcomes rather than implementation. Factories must not hide meaningful setup. CI runs formatting, linting, migrations checks, tests, and build checks. A flaky test is quarantined only with an owner, issue, and deadline. Production regressions receive a failing test before the fix where feasible.
 
