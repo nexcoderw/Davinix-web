@@ -31,4 +31,16 @@ describe("text story parser", () => {
     expect(parseTextStory({ id: "story-id", status: "draft" })).toBeNull();
     expect(parseTextStory(null)).toBeNull();
   });
+
+  it("uses the authenticated cover proxy for private drafts", () => {
+    const story = parseTextStory({
+      id: "story-id",
+      title: "Private draft",
+      status: "draft",
+      cover_url: "https://api.example.test/private-cover",
+      chapters: [],
+    });
+
+    expect(story?.coverUrl).toBe("/api/writing/stories/story-id/cover-file");
+  });
 });
