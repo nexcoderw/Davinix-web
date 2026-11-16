@@ -54,6 +54,9 @@ describe("CreateStoryForm", () => {
     fireEvent.change(screen.getByLabelText("Choose cover image"), {
       target: { files: [image] },
     });
+    expect(
+      screen.getByLabelText("Choose cover image").closest(".image-dropzone"),
+    ).toHaveClass("image-dropzone--compact");
     fireEvent.click(screen.getByRole("button", { name: "Create free draft" }));
 
     await waitFor(() => expect(mocks.createTextStory).toHaveBeenCalled());
