@@ -1,9 +1,9 @@
 # Product overview
 
-DANIVIX combines premium original streaming, discovery of independent films, branching interactive stories, and free prose writing and publishing. The product promise is one cinematic identity from watching through writing, while making rights, consent, and safety visible.
+DANIVIX is a cinematic reading, writing, and social platform for original prose stories. Readers discover newly published work on Home, read complete chapters, like and discuss stories, follow other members, and communicate through private direct messages; authenticated members create and publish stories for free.
 
-The primary brand line is **DANIVIX — Beyond Watching.** The supporting line is **Watch. Enter. Create.**
+The primary brand line is **DANIVIX — Stories Beyond Limits.** The supporting line is **Read. Write. Publish.**
 
-Initial success means viewers can securely register, discover and watch authorized content, and any authenticated member can write chapters and publish a validated text story without credits or payment. North-star measures include qualified watch time, completion, story publication success, interactive completion, and retained readers. Guardrails include moderation response, playback failure, publication failure, and copyright/consent incidents.
+Initial success means readers can securely register, discover the newest published stories, read their chapters, and publish a validated text story without credits or payment. North-star measures include reading completion, story publication success, and retained readers. Guardrails include moderation response, publication failure, and copyright/consent incidents.
 
-Story creation does not offer AI video generation and does not use credits. Streaming subscriptions, full media processing, and production payment providers remain separate roadmap concerns.
+Story creation does not offer AI video generation and does not use credits. Movie, series, playback, AI-generation, and credit-purchase surfaces are legacy implementation only and are not part of the active reader or writer experience.
