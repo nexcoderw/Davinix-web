@@ -1311,6 +1311,32 @@
   aspect-ratio: 2 / 3;
 }
 
+.image-dropzone--compact > label {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-md);
+}
+
+.image-dropzone--compact .image-dropzone__prompt {
+  gap: 0.2rem;
+  padding: var(--space-3);
+}
+
+.image-dropzone--compact .image-dropzone__prompt svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.image-dropzone--compact .image-dropzone__prompt b {
+  font-size: 0.78rem;
+}
+
+.image-dropzone--compact .image-dropzone__prompt small,
+.image-dropzone--compact > small {
+  font-size: 0.7rem;
+}
+
 .image-dropzone--banner > label {
   min-height: 12rem;
   aspect-ratio: 16 / 6;
@@ -7119,6 +7145,25 @@ button.character-card {
   gap: var(--space-4);
 }
 
+.story-create-form__row {
+  grid-template-columns: minmax(0, 1fr) 11rem;
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.story-create-form__row > .field-group {
+  align-self: start;
+  align-content: start;
+}
+
+.story-create-form__cover {
+  width: 11rem;
+}
+
+.story-create-form__genre select {
+  max-width: 22rem;
+}
+
 .free-writing-note {
   margin: 0;
   padding: var(--space-4);
@@ -7482,6 +7527,9 @@ button.character-card {
   .story-create-form__row,
   .story-details-grid {
     grid-template-columns: 1fr;
+  }
+  .story-create-form__cover {
+    width: min(100%, 11rem);
   }
   .field-group--wide {
     grid-column: auto;
