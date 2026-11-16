@@ -4,9 +4,9 @@ Date: 2026-10-15. Owner: DANIVIX engineering.
 
 ## Executive summary
 
-DANIVIX is a Flutter and Django REST streaming platform for discovering movies, watching authorized HLS media, experiencing branching interactive stories, creating projects in an AI-assisted studio foundation, participating in creator communities, and operating subscription, credit, moderation, and administration foundations.
+DANIVIX is now an active text-story reading and writing platform. Flutter and Next.js load published Django stories newest-first on Home, readers open complete chapter manuscripts, and authenticated members write and publish for free. Movie, series, playback, interactive-video, AI-generation, and credit foundations remain legacy code for migration and audit, not active product navigation.
 
-The project is a substantial development and internal-testing foundation, but it is **not production-ready**. Authentication, catalog discovery, authenticated playback, interactive stories, community features, sandbox billing, creator workflows, and several administrative APIs and screens are implemented and covered by automated tests. The local PostgreSQL, Redis, Django, Celery, MinIO, FFmpeg, and synthetic-HLS workflow has been exercised successfully. Real Android playback remains unverified because the available emulators cannot finish booting and no physical Android device has been tested.
+The project is a substantial development and internal-testing foundation, but it is **not production-ready**. Authentication, free story writing, publication, public discovery, manuscript reading, community foundations, and several administrative APIs and screens are implemented and covered by automated tests. PostgreSQL remains authoritative and managed cover images use private object storage.
 
 No live payment provider, paid AI provider, production email service, DRM system, production CDN, or payout provider is enabled.
 
@@ -44,13 +44,26 @@ Django is authoritative for permissions, entitlements, story transitions, credit
 
 Production email delivery and verified Android/iOS links remain release requirements.
 
-### Movie catalog and discovery
+### Active story reading and discovery
+
+- Public published-story list ordered by publication time, newest first.
+- Next.js and Flutter Home surfaces use that list for the hero and Recent Stories.
+- Published-story detail exposes ordered chapters for web and Flutter readers.
+- Drafts remain owner-scoped and never appear on Home.
+- Account and public profiles list authored stories instead of films.
+- Every member can follow and be followed; story readers can like, comment,
+  message the author, and share the current story.
+- Direct messages are stored in participant-isolated two-member conversations.
+- Messaging opens contextually from story and profile actions instead of the
+  primary navigation.
+
+### Legacy movie catalog and discovery
 
 - Public, paginated movie and genre APIs.
 - Featured, trending, recent, and recommended collections.
 - Title search and genre filtering.
 - Movie details, availability metadata, seasons, and ordered episodes.
-- Flutter Home, Explore, Search, details, My List, and Continue Watching flows.
+- Prior Flutter Home, Explore, Search, details, My List, and Continue Watching flows remain legacy and are not in active navigation.
 - Authenticated watchlist and playback-progress persistence.
 - Fictional, marked development catalog data with stable idempotent seed commands.
 
