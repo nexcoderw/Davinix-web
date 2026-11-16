@@ -14,20 +14,18 @@ interface Target {
   binary?: boolean;
 }
 
-function storyBody(
+export function storyBody(
   value: Record<string, unknown>,
   create: boolean,
 ): Record<string, unknown> | null {
   const title = typeof value.title === "string" ? value.title : null;
   const synopsis = typeof value.synopsis === "string" ? value.synopsis : null;
-  const coverUrl = typeof value.coverUrl === "string" ? value.coverUrl : null;
   if (value.genreId !== null && !isStableId(String(value.genreId))) return null;
   const genreId = value.genreId;
-  if (title === null || synopsis === null || coverUrl === null) return null;
+  if (title === null || synopsis === null) return null;
   const body: Record<string, unknown> = {
     title,
     synopsis,
-    cover_url: coverUrl,
     genre_id: genreId,
   };
   if (create) {
