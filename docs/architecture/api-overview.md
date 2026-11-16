@@ -45,12 +45,22 @@ movie catalog. Published text stories are currently immutable and cannot be
 unpublished. `POST me/stories/{id}/cover/` accepts a validated managed image
 upload for an owned draft; clients never submit external cover URLs.
 
-The Phase 3 web client can discover interactive stories only through published
-movie records with `is_interactive` and then resolve `movies/{movie_id}/interactive/`.
-There is currently no public story-list, story-search, or chapter-list endpoint.
-The web client must not fabricate those collections: Explore and Search present
-interactive movie records, while the authenticated reader follows only the
-current scene and choices returned by the session API.
+Active web and Flutter Home clients use `GET stories/` as the authoritative,
+newest-publication-first discovery collection. `GET stories/{id}/` returns the
+published manuscript with ordered chapters for the reader. Drafts never appear
+in either public response. Story search, reading progress, and saved-story APIs
+remain roadmap work; clients must not fabricate those collections.
+
+Story community APIs use `stories/{id}/likes/` and `stories/{id}/comments/`.
+Likes are unique per member and retry-safe; comments are visible only for
+published stories. Every authenticated member may create a profile through
+`creators/me/`, follow another profile, and list its published stories through
+`creators/{id}/stories/`. Direct conversations use `me/conversations/` and
+nested `messages/`; Django verifies the requesting user is one of the two
+participants for every read and write.
+Community safe reads do not consume the mutation throttle. Authenticated likes,
+comments, follows, reports, and messages share the configurable
+`COMMUNITY_WRITE_THROTTLE_RATE`, which defaults to 300 writes per hour.
 
 Creator-owned Studio records are legacy. New generation submissions, estimates, and retries return HTTP 410 with `code: writing_only`; active clients do not expose project, export, or movie-publication workflows. Existing job detail and cancellation routes remain owner-scoped for recovery. `studio/publications/{id}/review/` remains restricted to moderators and administrators for historical submissions.
 
