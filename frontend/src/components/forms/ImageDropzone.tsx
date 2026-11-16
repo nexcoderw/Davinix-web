@@ -37,7 +37,7 @@ export function ImageDropzone({
   onError?: (message: string) => void;
   disabled?: boolean;
   busy?: boolean;
-  shape?: "avatar" | "portrait" | "landscape" | "banner";
+  shape?: "avatar" | "compact" | "portrait" | "landscape" | "banner";
   hint?: string;
 }) {
   const inputId = useId();
@@ -83,7 +83,9 @@ export function ImageDropzone({
         <span className="image-dropzone__prompt">
           <Icon name="upload" />
           <b>{busy ? "Uploading image…" : "Drop image here or browse"}</b>
-          <small>{preview ? "Choose a replacement image" : hint}</small>
+          <small>
+            {preview ? "Choose a replacement image" : "Choose from your device"}
+          </small>
         </span>
         <input
           id={inputId}
