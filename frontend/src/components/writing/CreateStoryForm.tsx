@@ -90,7 +90,7 @@ export function CreateStoryForm({ genres }: { genres: Genre[] }) {
         )}
       </div>
       <div className="story-create-form__row">
-        <div className="field-group">
+        <div className="field-group story-create-form__genre">
           <label htmlFor="story-genre">Genre</label>
           <select id="story-genre" name="genreId">
             <option value="">Choose later</option>
@@ -101,11 +101,11 @@ export function CreateStoryForm({ genres }: { genres: Genre[] }) {
             ))}
           </select>
         </div>
-        <div className="field-group">
+        <div className="field-group story-create-form__cover">
           <ImageDropzone
             label="Cover image"
             alt="Selected story cover preview"
-            shape="portrait"
+            shape="compact"
             file={coverFile}
             onFile={setCoverFile}
             onError={setMessage}
