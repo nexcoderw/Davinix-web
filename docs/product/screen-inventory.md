@@ -16,19 +16,19 @@ This inventory is the planned product scope. A checked item has an implemented U
 4. [x] Login
 5. [x] Forgot Password — API, one-use web verification code, reset-link fallback, and development email delivery implemented; production provider and verified app links remain planned
 
-### Streaming and discovery
+### Story reading and discovery
 
-6. [x] Home — API-backed featured, trending, and Continue Watching sections
-7. [x] Explore — catalog grid, title search, and genre filtering; advanced paging controls remain planned
-8. [x] Search — debounced server search; suggestions and recent searches remain planned
-9. [x] Search Results — initial responsive results and empty/error states; advanced filters remain planned
-10. [x] Movie Details
-11. [x] Movie Player — authenticated HLS, seek, resume, progress, and errors; fullscreen/subtitle controls remain planned
-12. [x] Episode List — season and ordered episode metadata; episode playback remains planned
-13. [x] Watch History — implemented as Continue Watching; completed-history view remains planned
-14. [x] Watchlist
+6. [x] Home — newest published text story hero and newest-first Recent Stories list
+7. [ ] Story Explore — genre and author filtering remain roadmap work
+8. [ ] Story Search — server-backed title, author, and genre search remains roadmap work
+9. [ ] Story Search Results — result filtering and empty/error states remain roadmap work
+10. [x] Story Reader — complete published chapters loaded from Django
+11. [ ] Reading Progress — chapter position and resume remain roadmap work
+12. [ ] Chapter List — in-reader chapter navigation remains roadmap work
+13. [ ] Reading History
+14. [ ] Saved Stories
 
-### Interactive movies
+### Legacy interactive scope
 
 15. [x] Enter Movie — start and server-restored resume state
 16. [x] Character Selection — available story roles only
@@ -50,18 +50,18 @@ This inventory is the planned product scope. A checked item has an implemented U
 
 ### Community
 
-29. [x] Creator Profile — public information, verified state, counts, follow action, and creator management
-30. [x] Followers and Following — paginated backend lists with search and profile navigation
-31. [x] Comments — published-movie discussion with one-level replies and reporting foundation
+29. [x] Member Profile — public information, authored stories, counts, follow action, and profile management
+30. [x] Followers and Following — every member can follow and be followed; paginated lists include search and profile navigation
+31. [x] Story Actions — like, follow, comment, message the author, and share from the published-story reader
 32. [x] Notifications — recipient-isolated in-app list, unread badge, read actions, and preferences API
-33. [x] Movie Ratings — 1–5 star input, review upsert, visible aggregates, and reporting foundation
+33. [x] Story Likes — retry-safe like and unlike with public totals
 
 ### Profile
 
-34. [ ] My Profile
-35. [ ] Edit Profile
-36. [ ] Settings
-37. [ ] Help and Support
+34. [x] My Profile — authored stories and social counts
+35. [x] Direct Messages — private two-member conversations opened from story and member-profile actions, not primary navigation
+36. [ ] Edit Profile
+37. [ ] Settings and Help
 
 ### Monetization
 
