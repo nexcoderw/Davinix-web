@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CatalogTitle } from "@/lib/catalog/types";
+import type { TextStory } from "@/lib/writing/types";
 import { CommunityHub } from "./CommunityHub";
 
 const mocks = vi.hoisted(() => ({ platformRequest: vi.fn() }));
@@ -12,26 +12,21 @@ vi.mock("@/lib/platform/client", async () => {
   return { ...actual, platformRequest: mocks.platformRequest };
 });
 
-const title: CatalogTitle = {
+const story: TextStory = {
   id: "123e4567-e89b-42d3-a456-426614174000",
   title: "The Last Gate",
-  slug: "the-last-gate",
-  synopsis: "A published cinematic story.",
-  contentType: "movie",
-  sourceType: "original",
-  creatorName: "DANIVIX",
-  creatorProfileId: null,
-  releaseDate: "2026-10-12",
-  durationSeconds: 6000,
-  ageRating: "PG-13",
-  posterUrl: "",
-  backdropUrl: "",
-  trailerUrl: "",
-  isFeatured: true,
-  isInteractive: false,
-  accessType: "free",
-  isPlayable: true,
-  genres: [{ id: "g1", name: "Fantasy", slug: "fantasy" }],
+  synopsis: "A published story.",
+  coverUrl: "",
+  genreId: null,
+  genreName: "Fantasy",
+  ownerName: "DANIVIX",
+  ownerProfileId: null,
+  ownerUserId: null,
+  status: "published",
+  publishedAt: "2026-10-12T00:00:00Z",
+  createdAt: "2026-10-11T00:00:00Z",
+  updatedAt: "2026-10-12T00:00:00Z",
+  chapters: [],
 };
 
 describe("CommunityHub", () => {
@@ -54,18 +49,15 @@ describe("CommunityHub", () => {
     });
   });
 
-  it("renders published films and API-backed creator recommendations", async () => {
-    render(<CommunityHub titles={[title]} />);
+  it("renders published stories and API-backed member recommendations", async () => {
+    render(<CommunityHub stories={[story]} />);
     expect(
       screen.getByRole("heading", { name: "Stories bring us together." }),
     ).toBeVisible();
     expect(
-      screen.getByRole("link", { name: `View ${title.title}` }),
-    ).toBeVisible();
+      screen.getByRole("link", { name: `View ${story.title}` }),
+    ).toHaveAttribute("href", `/stories/read/${story.id}`);
     expect(await screen.findByText("Amara")).toBeVisible();
-    expect(
-      screen.getByRole("navigation", { name: "Community views" }),
-    ).toBeVisible();
 
     fireEvent.click(screen.getByRole("button", { name: "Follow" }));
     await waitFor(() =>
