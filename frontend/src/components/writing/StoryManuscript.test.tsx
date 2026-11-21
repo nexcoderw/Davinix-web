@@ -11,6 +11,8 @@ const story: TextStory = {
   genreId: null,
   genreName: "Fantasy",
   ownerName: "Amina",
+  ownerProfileId: null,
+  ownerUserId: null,
   status: "draft",
   publishedAt: null,
   createdAt: "",
