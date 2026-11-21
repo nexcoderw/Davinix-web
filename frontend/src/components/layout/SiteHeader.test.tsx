@@ -32,32 +32,23 @@ describe("shared site navigation", () => {
     const mobile = screen.getByRole("navigation", {
       name: "Mobile navigation",
     });
-    for (const label of ["Home", "Movies", "Series", "Write", "Community"]) {
+    for (const label of ["Home", "Stories", "Write", "Community"]) {
       expect(desktop).toHaveTextContent(label);
     }
-    for (const label of ["Home", "Explore", "Search", "Write", "Library"]) {
+    for (const label of ["Home", "Stories", "Write", "Account"]) {
       expect(mobile).toHaveTextContent(label);
     }
-    expect(mobile).toHaveTextContent("Library");
-    expect(screen.getByRole("link", { name: "Movies" })).toHaveAttribute(
-      "href",
-      "/movies",
-    );
-    expect(screen.getByRole("link", { name: "Series" })).toHaveAttribute(
-      "href",
-      "/series",
-    );
-    expect(screen.getByRole("link", { name: "Community" })).toHaveAttribute(
-      "href",
-      "/community",
-    );
-    expect(screen.getAllByRole("link", { name: "Search" })[0]).toHaveAttribute(
-      "href",
-      "/search",
-    );
+    expect(desktop).not.toHaveTextContent("Movies");
+    expect(desktop).not.toHaveTextContent("Series");
+    expect(desktop).not.toHaveTextContent("Messages");
+    expect(mobile).not.toHaveTextContent("Messages");
     expect(
-      screen.getAllByRole("link", { name: /library/i })[0],
-    ).toHaveAttribute("href", "/library");
+      screen.getAllByRole("link", { name: "Community" })[0],
+    ).toHaveAttribute("href", "/community");
+    expect(screen.getAllByRole("link", { name: "Stories" })[0]).toHaveAttribute(
+      "href",
+      "/#recent-stories",
+    );
     expect(
       screen.getByRole("button", { name: "Use light mode" }),
     ).toBeVisible();
