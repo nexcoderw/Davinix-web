@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   platformRequest: vi.fn(),
   replace: vi.fn(),
   refresh: vi.fn(),
+  ownedStories: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -39,6 +40,13 @@ vi.mock("@/lib/platform/client", async () => {
   return { ...actual, platformRequest: mocks.platformRequest };
 });
 
+vi.mock("@/lib/writing/client", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/writing/client")>(
+    "@/lib/writing/client",
+  );
+  return { ...actual, getOwnedTextStories: mocks.ownedStories };
+});
+
 const user = {
   id: "user-1",
   email: "amara@example.com",
@@ -52,6 +60,7 @@ const user = {
 
 const profile = {
   id: "123e4567-e89b-42d3-a456-426614174000",
+  user_id: "123e4567-e89b-42d3-a456-426614174001",
   slug: "amara-creates",
   display_name: "Amara N.",
   username: "amara.creates",
@@ -63,29 +72,42 @@ const profile = {
   follower_count: 1200,
   following_count: 248,
   published_movie_count: 1,
+  published_story_count: 1,
   is_following: false,
 };
 
-const movie = {
-  id: "movie-1",
+const storyResponse = {
+  id: "123e4567-e89b-42d3-a456-426614174002",
   title: "Echoes of Tomorrow",
-  slug: "echoes-of-tomorrow",
   synopsis: "A cinematic journey.",
-  content_type: "movie",
-  source_type: "creator",
-  creator_name: "Amara N.",
-  creator_profile_id: profile.id,
-  release_date: "2026-01-02",
-  duration_seconds: 7200,
-  age_rating: "PG-13",
-  poster_url: "",
-  backdrop_url: "",
-  trailer_url: "",
-  is_featured: true,
-  is_interactive: false,
-  access_type: "free",
-  is_playable: true,
-  genres: [{ id: "genre-1", name: "Fantasy", slug: "fantasy" }],
+  cover_url: "",
+  genre_id: null,
+  genre_name: "Fantasy",
+  owner_name: "Amara N.",
+  owner_profile_id: profile.id,
+  owner_user_id: profile.user_id,
+  status: "published",
+  published_at: "2026-01-02T00:00:00Z",
+  created_at: "2026-01-01T00:00:00Z",
+  updated_at: "2026-01-02T00:00:00Z",
+  chapters: [],
+};
+
+const ownedStory = {
+  id: storyResponse.id,
+  title: storyResponse.title,
+  synopsis: storyResponse.synopsis,
+  coverUrl: "",
+  genreId: null,
+  genreName: "Fantasy",
+  ownerName: "Amara N.",
+  ownerProfileId: profile.id,
+  ownerUserId: profile.user_id,
+  status: "published" as const,
+  publishedAt: storyResponse.published_at,
+  createdAt: storyResponse.created_at,
+  updatedAt: storyResponse.updated_at,
+  chapters: [],
 };
 
 describe("profile surfaces", () => {
@@ -93,6 +115,7 @@ describe("profile surfaces", () => {
     vi.clearAllMocks();
     mocks.currentUser.mockResolvedValue(user);
     mocks.updateUser.mockResolvedValue(user);
+    mocks.ownedStories.mockResolvedValue([ownedStory]);
     mocks.uploadProfileImage.mockImplementation(
       (_file: File, kind: "avatar" | "cover") =>
         Promise.resolve({
@@ -103,8 +126,8 @@ describe("profile surfaces", () => {
     );
     mocks.platformRequest.mockImplementation((path: string) => {
       if (path === "creators/me") return Promise.resolve(profile);
-      if (path.includes("/movies"))
-        return Promise.resolve({ results: [movie] });
+      if (path.includes("/stories"))
+        return Promise.resolve({ results: [storyResponse] });
       if (path.includes("/followers")) {
         return Promise.resolve({
           results: [
@@ -170,7 +193,7 @@ describe("profile surfaces", () => {
     );
   });
 
-  it("renders public filmography and connects the follow action", async () => {
+  it("renders public stories and connects the follow action", async () => {
     render(<CreatorProfileView profileId={profile.id} />);
     expect(
       await screen.findByRole("heading", { name: "Amara N." }),
