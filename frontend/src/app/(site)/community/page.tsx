@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { CommunityHub } from "@/components/platform/CommunityHub";
-import { getDiscoveryCatalog } from "@/lib/catalog/api";
+import { getPublicTextStories } from "@/lib/writing/api";
 
 export const metadata: Metadata = { title: "Community" };
 export const dynamic = "force-dynamic";
 
 export default async function CommunityPage() {
   try {
-    const catalog = await getDiscoveryCatalog("movie");
-    return <CommunityHub titles={catalog.trending} />;
+    return <CommunityHub stories={await getPublicTextStories()} />;
   } catch {
-    return <CommunityHub titles={[]} />;
+    return <CommunityHub stories={[]} />;
   }
 }
