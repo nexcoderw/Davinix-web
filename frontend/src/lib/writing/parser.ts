@@ -45,6 +45,10 @@ export function parseTextStory(value: unknown): TextStory | null {
     genreId: typeof item.genre_id === "string" ? item.genre_id : null,
     genreName: text(item.genre_name),
     ownerName: text(item.owner_name),
+    ownerProfileId:
+      typeof item.owner_profile_id === "string" ? item.owner_profile_id : null,
+    ownerUserId:
+      typeof item.owner_user_id === "string" ? item.owner_user_id : null,
     status,
     publishedAt:
       typeof item.published_at === "string" ? item.published_at : null,
