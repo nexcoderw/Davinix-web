@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { cinematicArtwork } from "@/components/catalog/cinematicArtwork";
 import { MediaArtwork } from "@/components/catalog/MediaArtwork";
 import { Icon } from "@/components/icons/Icon";
-import type { CatalogTitle } from "@/lib/catalog/types";
+import type { TextStory } from "@/lib/writing/types";
 import {
   platformRequest,
   PlatformError,
@@ -13,7 +13,7 @@ import {
 } from "@/lib/platform/client";
 import type { CreatorProfile } from "@/lib/platform/types";
 
-export function CommunityHub({ titles }: { titles: CatalogTitle[] }) {
+export function CommunityHub({ stories }: { stories: TextStory[] }) {
   const [creators, setCreators] = useState<CreatorProfile[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
@@ -43,7 +43,7 @@ export function CommunityHub({ titles }: { titles: CatalogTitle[] }) {
   }, []);
 
   useEffect(() => void load(), [load]);
-  const featured = titles[0] ?? null;
+  const featured = stories[0] ?? null;
 
   async function toggleFollow(creator: CreatorProfile) {
     setPendingCreatorId(creator.id);
@@ -88,20 +88,17 @@ export function CommunityHub({ titles }: { titles: CatalogTitle[] }) {
             <Icon name="home" /> For you
           </Link>
           <Link href="/creators">
-            <Icon name="user" /> Creators
+            <Icon name="user" /> Members
           </Link>
           <Link href="/notifications">
             <Icon name="bell" /> Notifications
           </Link>
-          <Link href="/library">
-            <Icon name="library" /> My library
-          </Link>
         </nav>
         <div className="community-topics">
           <strong>Explore</strong>
-          <Link href="/movies?genre=fantasy"># Fantasy</Link>
-          <Link href="/movies"># Filmmaking</Link>
-          <Link href="/studio"># AI Stories</Link>
+          <Link href="/#recent-stories"># Fantasy</Link>
+          <Link href="/#recent-stories"># New stories</Link>
+          <Link href="/studio"># Writers</Link>
         </div>
       </aside>
 
@@ -109,8 +106,8 @@ export function CommunityHub({ titles }: { titles: CatalogTitle[] }) {
         <header>
           <h1>Stories bring us together.</h1>
           <p>
-            Discover filmmakers, share ideas, and create something
-            extraordinary.
+            Discover writers, follow readers, discuss stories, and create
+            something extraordinary.
           </p>
         </header>
         <form
@@ -122,13 +119,13 @@ export function CommunityHub({ titles }: { titles: CatalogTitle[] }) {
         >
           <Icon name="search" />
           <label className="sr-only" htmlFor="community-search">
-            Search creators
+            Search members
           </label>
           <input
             id="community-search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search filmmakers and creators…"
+            placeholder="Search writers and readers…"
           />
           <button className="button button--primary" type="submit">
             Search
@@ -138,47 +135,46 @@ export function CommunityHub({ titles }: { titles: CatalogTitle[] }) {
           <Link href="/community" aria-current="page">
             For You
           </Link>
-          <Link href="/creators">Creators</Link>
-          <Link href="/movies">Films</Link>
+          <Link href="/creators">Members</Link>
         </nav>
 
         {featured ? (
           <article className="community-featured">
             <div className="community-featured__heading">
               <span className="eyebrow">FEATURED STORY</span>
-              <Link href={`/movies/${featured.id}`}>View details</Link>
+              <Link href={`/stories/read/${featured.id}`}>Read story</Link>
             </div>
             <p>{featured.synopsis}</p>
             <Link
               className="community-featured__art"
-              href={`/movies/${featured.id}`}
+              href={`/stories/read/${featured.id}`}
               aria-label={`View ${featured.title}`}
             >
               <img src={cinematicArtwork(0)} alt="" />
               <span>
-                <Icon name="play" />
+                <Icon name="library" />
               </span>
               <strong>{featured.title}</strong>
             </Link>
             <div className="community-featured__meta">
-              <span>{featured.genres[0]?.name || "DANIVIX Original"}</span>
-              <span>{featured.creatorName || "DANIVIX"}</span>
+              <span>{featured.genreName || "DANIVIX Original"}</span>
+              <span>{featured.ownerName || "DANIVIX"}</span>
             </div>
           </article>
         ) : (
           <div className="platform-empty">
-            Published community films will appear here.
+            Published community stories will appear here.
           </div>
         )}
 
-        {titles.slice(1, 4).map((title, index) => (
-          <article className="community-film-card" key={title.id}>
+        {stories.slice(1, 4).map((story, index) => (
+          <article className="community-film-card" key={story.id}>
             <img src={cinematicArtwork(index, 1)} alt="" />
             <div>
-              <span className="eyebrow">COMMUNITY FILM</span>
-              <h2>{title.title}</h2>
-              <p>{title.synopsis}</p>
-              <Link href={`/movies/${title.id}`}>Open film →</Link>
+              <span className="eyebrow">COMMUNITY STORY</span>
+              <h2>{story.title}</h2>
+              <p>{story.synopsis}</p>
+              <Link href={`/stories/read/${story.id}`}>Read story</Link>
             </div>
           </article>
         ))}
@@ -187,7 +183,7 @@ export function CommunityHub({ titles }: { titles: CatalogTitle[] }) {
       <aside className="community-rail" aria-label="Community recommendations">
         <section>
           <div className="community-rail__heading">
-            <h2>Creators to Follow</h2>
+            <h2>Members to Follow</h2>
             <Link href="/creators">View all →</Link>
           </div>
           {loading ? (
@@ -231,9 +227,9 @@ export function CommunityHub({ titles }: { titles: CatalogTitle[] }) {
           <span className="eyebrow">DISCOVER</span>
           <img src={cinematicArtwork(1)} alt="" />
           <h2>Find your next world</h2>
-          <p>Explore published movies and stories from DANIVIX creators.</p>
-          <Link className="button button--primary" href="/movies">
-            Explore films <Icon name="arrow" />
+          <p>Explore published stories from the DANIVIX community.</p>
+          <Link className="button button--primary" href="/#recent-stories">
+            Explore stories
           </Link>
         </section>
         <Link className="community-guidelines" href="/creators">
