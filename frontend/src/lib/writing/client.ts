@@ -69,6 +69,21 @@ async function storyResponse(response: Response): Promise<TextStory> {
   return story;
 }
 
+export async function getOwnedTextStories(): Promise<TextStory[]> {
+  const response = await request("/api/writing/stories");
+  const value = (await response.json()) as unknown;
+  const items = Array.isArray(value)
+    ? value
+    : value &&
+        typeof value === "object" &&
+        Array.isArray((value as { results?: unknown }).results)
+      ? (value as { results: unknown[] }).results
+      : [];
+  return items
+    .map(parseTextStory)
+    .filter((story): story is TextStory => story !== null);
+}
+
 export async function createTextStory(
   input: StoryDraftInput,
   clientRequestId: string,
