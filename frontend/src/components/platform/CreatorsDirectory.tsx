@@ -46,8 +46,8 @@ export function CreatorsDirectory() {
         <span className="eyebrow">DANIVIX COMMUNITY</span>
         <h1>Meet the storytellers.</h1>
         <p>
-          Profiles, follower counts, and published work are supplied by the
-          community API.
+          Member profiles, follower counts, and published work are supplied by
+          the community API.
         </p>
         <form
           className="platform-search"
@@ -56,13 +56,13 @@ export function CreatorsDirectory() {
             void load(query);
           }}
         >
-          <label htmlFor="creator-search">Search creators</label>
+          <label htmlFor="creator-search">Search members</label>
           <div>
             <input
               id="creator-search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Name or creator handle"
+              placeholder="Name or member handle"
             />
             <button className="button button--primary" type="submit">
               Search
@@ -77,7 +77,7 @@ export function CreatorsDirectory() {
         </div>
       ) : null}
       {!loading && !error && !creators.length ? (
-        <div className="platform-empty">No creators match this search.</div>
+        <div className="platform-empty">No members match this search.</div>
       ) : null}
       <div className="creator-grid">
         {creators.map((creator) => (
@@ -99,7 +99,7 @@ export function CreatorsDirectory() {
               </p>
               <span>
                 {creator.follower_count} followers ·{" "}
-                {creator.published_movie_count} movies
+                {creator.published_story_count} stories
               </span>
             </div>
           </Link>
