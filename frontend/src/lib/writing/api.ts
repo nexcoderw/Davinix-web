@@ -8,6 +8,37 @@ function apiUrl(path: string): string {
   return `${base.replace(/\/$/u, "")}/${path.replace(/^\//u, "")}`;
 }
 
+function storyList(value: unknown): TextStory[] {
+  const items = Array.isArray(value)
+    ? value
+    : value &&
+        typeof value === "object" &&
+        Array.isArray((value as { results?: unknown }).results)
+      ? (value as { results: unknown[] }).results
+      : [];
+  return items
+    .map(parseTextStory)
+    .filter((story): story is TextStory => story !== null);
+}
+
+export async function getPublicTextStories(
+  fetcher: typeof fetch = fetch,
+): Promise<TextStory[]> {
+  let response: Response;
+  try {
+    response = await fetcher(apiUrl("stories/"), {
+      headers: { accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch (error) {
+    if (error instanceof CatalogError) throw error;
+    throw new CatalogError("offline");
+  }
+  if (!response.ok) throw new CatalogError("service");
+  return storyList(await response.json());
+}
+
 export async function getPublicTextStory(
   storyId: string,
   fetcher: typeof fetch = fetch,
