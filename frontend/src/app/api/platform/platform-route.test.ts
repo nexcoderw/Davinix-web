@@ -27,6 +27,46 @@ describe("platform BFF allowlist", () => {
     ).toEqual({ path: "billing/transactions/" });
   });
 
+  it("maps story reactions comments follows and messages", () => {
+    expect(
+      resolvePlatformTarget(
+        "POST",
+        ["stories", stableId, "likes"],
+        new URLSearchParams(),
+      ),
+    ).toEqual({
+      path: `stories/${stableId}/likes/`,
+      rule: "POST story-like",
+    });
+    expect(
+      resolvePlatformTarget(
+        "POST",
+        ["stories", stableId, "comments"],
+        new URLSearchParams(),
+      ),
+    ).toEqual({
+      path: `stories/${stableId}/comments/`,
+      rule: "POST story-comments",
+    });
+    expect(
+      resolvePlatformTarget(
+        "POST",
+        ["creators", stableId, "follow"],
+        new URLSearchParams(),
+      ),
+    ).toEqual({
+      path: `creators/${stableId}/follow/`,
+      rule: "POST creator-follow",
+    });
+    expect(
+      resolvePlatformTarget(
+        "POST",
+        ["me", "conversations"],
+        new URLSearchParams(),
+      ),
+    ).toEqual({ path: "me/conversations/", rule: "POST conversations" });
+  });
+
   it("rejects unapproved endpoints and query parameters", () => {
     expect(
       resolvePlatformTarget(
