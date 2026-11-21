@@ -3,10 +3,9 @@ import { Icon } from "@/components/icons/Icon";
 
 const items = [
   { label: "Home", href: "/", icon: "home" as const },
-  { label: "Explore", href: "/explore", icon: "compass" as const },
-  { label: "Search", href: "/search", icon: "search" as const },
+  { label: "Stories", href: "/#recent-stories", icon: "library" as const },
   { label: "Write", href: "/studio", icon: "sparkles" as const },
-  { label: "Library", href: "/library", icon: "library" as const },
+  { label: "Account", href: "/account", icon: "user" as const },
 ];
 
 export function MobileNavigation() {
