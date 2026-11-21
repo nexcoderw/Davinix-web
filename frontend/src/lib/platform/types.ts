@@ -16,6 +16,7 @@ export interface PublicAuthor {
 
 export interface CreatorProfile {
   id: string;
+  user_id: string;
   slug: string;
   display_name: string;
   username: string;
@@ -27,6 +28,7 @@ export interface CreatorProfile {
   follower_count: number;
   following_count: number;
   published_movie_count: number;
+  published_story_count: number;
   is_following: boolean;
 }
 
@@ -72,6 +74,22 @@ export interface NotificationPreferences {
   comment_reply_enabled: boolean;
   creator_release_enabled: boolean;
   publication_updates_enabled: boolean;
+  updated_at: string;
+}
+
+export interface DirectMessage {
+  id: string;
+  conversation_id: string;
+  sender: PublicAuthor;
+  content: string;
+  created_at: string;
+}
+
+export interface DirectConversation {
+  id: string;
+  other_member: PublicAuthor;
+  last_message: DirectMessage | null;
+  created_at: string;
   updated_at: string;
 }
 
