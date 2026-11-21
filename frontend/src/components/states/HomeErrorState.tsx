@@ -12,17 +12,17 @@ export function HomeErrorState({ offline }: { offline: boolean }) {
       </span>
       <div>
         <span className="eyebrow">
-          {offline ? "OFFLINE" : "CATALOG UNAVAILABLE"}
+          {offline ? "OFFLINE" : "STORIES UNAVAILABLE"}
         </span>
         <h2 id="catalog-error-title">
           {offline
             ? "Reconnect to enter the story."
-            : "The catalog missed its cue."}
+            : "The stories missed their cue."}
         </h2>
         <p>
           {offline
-            ? "Check your connection, then try loading the catalog again."
-            : "DANIVIX could not load published titles right now. Your account remains secure."}
+            ? "Check your connection, then try loading stories again."
+            : "DANIVIX could not load published stories right now. Your account remains secure."}
         </p>
       </div>
       <Link className="button button--secondary" href="/">
