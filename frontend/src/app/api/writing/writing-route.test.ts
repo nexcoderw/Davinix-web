@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { storyBody } from "./[...path]/route";
+import { parseWritingBody, routeTarget, storyBody } from "./[...path]/route";
 
 const stableId = "123e4567-e89b-42d3-a456-426614174000";
 
@@ -40,5 +40,21 @@ describe("writing BFF payloads", () => {
       genre_id: null,
       client_request_id: stableId,
     });
+  });
+
+  it("routes an empty publish action to Django", () => {
+    const body = parseWritingBody("");
+
+    expect(body).toEqual({});
+    expect(
+      routeTarget("POST", ["stories", stableId, "publish"], body!),
+    ).toEqual({
+      backendPath: `me/stories/${stableId}/publish/`,
+    });
+  });
+
+  it("rejects malformed non-empty JSON", () => {
+    expect(parseWritingBody("not-json")).toBeNull();
+    expect(parseWritingBody("[]")).toBeNull();
   });
 });
