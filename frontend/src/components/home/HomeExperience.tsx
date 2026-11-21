@@ -1,34 +1,114 @@
 import Link from "next/link";
-import type { HomeCatalog } from "@/lib/catalog/types";
-import { ContentRow } from "@/components/catalog/ContentRow";
-import { EmptyState } from "@/components/states/EmptyState";
-import { Hero } from "./Hero";
-import { ContinueWatchingRow } from "./ContinueWatchingRow";
 import { Icon } from "@/components/icons/Icon";
-import { HOME_ARTWORK } from "./homeArtwork";
+import type { TextStory } from "@/lib/writing/types";
+import { HOME_ARTWORK, homeCardArtwork } from "./homeArtwork";
 
-export function HomeExperience({ catalog }: { catalog: HomeCatalog }) {
-  const empty =
-    !catalog.featured && !catalog.trending.length && !catalog.recent.length;
+function storyArtwork(story: TextStory, index: number): string {
+  return story.coverUrl || homeCardArtwork(index);
+}
+
+export function HomeExperience({ stories }: { stories: TextStory[] }) {
+  const featured = stories[0];
   return (
     <main className="home-main">
-      <Hero title={catalog.featured} />
+      <section className="hero story-home-hero">
+        <div className="hero__art" aria-hidden="true">
+          <img
+            src={featured ? storyArtwork(featured, 0) : HOME_ARTWORK.hero}
+            alt=""
+          />
+        </div>
+        <div className="hero__scrim" />
+        <div className="hero__content">
+          <span className="eyebrow">
+            {featured ? "NEWEST PUBLISHED STORY" : "STORIES LIVE HERE"}
+          </span>
+          <h1>{featured?.title ?? "Read beyond the ordinary."}</h1>
+          {featured && (
+            <p className="hero__meta">
+              {[featured.genreName, featured.ownerName]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
+          <p className="hero__synopsis">
+            {featured?.synopsis ??
+              "Discover original stories written chapter by chapter by the DANIVIX community."}
+          </p>
+          <div className="button-row">
+            {featured ? (
+              <Link
+                className="button button--primary"
+                href={`/stories/read/${featured.id}`}
+              >
+                <Icon name="library" /> Read story
+              </Link>
+            ) : (
+              <Link className="button button--primary" href="/stories/new">
+                Start the first story <Icon name="arrow" />
+              </Link>
+            )}
+            <Link className="button button--secondary" href="/studio">
+              My stories
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <div className="catalog-shell home-catalog" id="catalog">
-        {empty ? (
-          <EmptyState />
+        {stories.length === 0 ? (
+          <section className="status-panel" aria-labelledby="empty-title">
+            <span className="status-panel__mark" aria-hidden="true">
+              D
+            </span>
+            <div>
+              <span className="eyebrow">RECENT STORIES</span>
+              <h2 id="empty-title">The first page is waiting.</h2>
+              <p>Published community stories will appear here immediately.</p>
+            </div>
+            <Link className="button button--secondary" href="/stories/new">
+              Start writing
+            </Link>
+          </section>
         ) : (
-          <>
-            <ContinueWatchingRow />
-            <ContentRow
-              id="trending"
-              eyebrow=""
-              title="Trending Now"
-              items={catalog.trending}
-              viewAllHref="/explore"
-              homeStyle
-            />
-          </>
+          <section
+            className="recent-stories"
+            id="recent-stories"
+            aria-labelledby="recent-stories-title"
+          >
+            <div className="home-section-heading">
+              <div>
+                <span className="eyebrow">FRESH FROM THE COMMUNITY</span>
+                <h2 id="recent-stories-title">Recent Stories</h2>
+              </div>
+              <span>{stories.length} published</span>
+            </div>
+            <div className="story-card-grid">
+              {stories.map((story, index) => (
+                <Link
+                  className="story-home-card"
+                  href={`/stories/read/${story.id}`}
+                  key={story.id}
+                >
+                  <span className="story-home-card__art">
+                    <img src={storyArtwork(story, index)} alt="" />
+                    <span className="story-home-card__badge">Read</span>
+                  </span>
+                  <span className="story-home-card__copy">
+                    <strong>{story.title}</strong>
+                    <small>
+                      {[story.genreName, story.ownerName]
+                        .filter(Boolean)
+                        .join(" · ") || "DANIVIX original"}
+                    </small>
+                    <span>{story.synopsis}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
         )}
+
         <section className="home-studio-banner" id="create">
           <div className="home-studio-banner__art" aria-hidden="true">
             <img src={HOME_ARTWORK.studio} alt="" />
@@ -58,7 +138,7 @@ export function HomeExperience({ catalog }: { catalog: HomeCatalog }) {
               </span>
             </li>
             <li>
-              <Icon name="film" />
+              <Icon name="library" />
               <span>
                 Write
                 <br />
@@ -66,7 +146,7 @@ export function HomeExperience({ catalog }: { catalog: HomeCatalog }) {
               </span>
             </li>
             <li>
-              <Icon name="play" />
+              <Icon name="arrow" />
               <span>
                 Publish
                 <br />
