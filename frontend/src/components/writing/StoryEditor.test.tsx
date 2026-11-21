@@ -37,6 +37,8 @@ const story: TextStory = {
   genreId: null,
   genreName: "",
   ownerName: "Writer",
+  ownerProfileId: null,
+  ownerUserId: null,
   status: "draft",
   publishedAt: null,
   createdAt: "",
@@ -52,6 +54,10 @@ describe("StoryEditor", () => {
     mocks.uploadTextStoryCover.mockResolvedValue({
       ...story,
       coverUrl: "/uploaded-cover.png",
+    });
+    mocks.publishTextStory.mockResolvedValue({
+      ...story,
+      status: "published",
     });
     window.confirm = vi.fn(() => true);
   });
@@ -107,6 +113,18 @@ describe("StoryEditor", () => {
       expect(mocks.uploadTextStoryCover).toHaveBeenCalledWith(story.id, image),
     );
     expect(screen.queryByLabelText(/cover image URL/i)).not.toBeInTheDocument();
+  });
+
+  it("publishes a saved draft and opens the reader", async () => {
+    render(<StoryEditor storyId={story.id} genres={[]} />);
+    await screen.findByLabelText("Title");
+
+    fireEvent.click(screen.getByRole("button", { name: "Publish" }));
+
+    await waitFor(() =>
+      expect(mocks.publishTextStory).toHaveBeenCalledWith(story.id),
+    );
+    expect(mocks.push).toHaveBeenCalledWith(`/stories/read/${story.id}`);
   });
 
   it.each([
