@@ -46,6 +46,10 @@ const writeFields: Record<string, Set<string>> = {
   "PATCH comment-detail": new Set(["content"]),
   "POST comment-report": new Set(["reason", "details"]),
   "POST movie-reviews": new Set(["rating", "review_text"]),
+  "POST story-like": new Set(),
+  "POST story-comments": new Set(["content"]),
+  "POST conversations": new Set(["recipient_id"]),
+  "POST conversation-message": new Set(["content"]),
   "PATCH review-detail": new Set(["rating", "review_text"]),
   "POST review-report": new Set(["reason", "details"]),
   "POST notification-read": new Set(),
@@ -135,6 +139,7 @@ export function resolvePlatformTarget(
     "me/notifications",
     "me/notifications/unread-count",
     "me/notification-preferences",
+    "me/conversations",
     "billing/plans",
     "billing/subscription",
     "billing/transactions",
@@ -161,13 +166,48 @@ export function resolvePlatformTarget(
       (segments[0] === "series" && third === "seasons") ||
       (segments[0] === "seasons" && third === "episodes") ||
       (segments[0] === "creators" &&
-        (!third || ["movies", "followers", "following"].includes(third))) ||
+        (!third ||
+          ["movies", "stories", "followers", "following"].includes(third))) ||
       (segments[0] === "comments" && third === "replies") ||
       (segments[0] === "movies" && ["comments", "reviews"].includes(third))
     ) {
       const path = withQuery(joined, search);
       return path ? { path, publicRead: true } : null;
     }
+  }
+
+  if (
+    segments[0] === "stories" &&
+    isStableId(id ?? "") &&
+    ["likes", "comments"].includes(third ?? "")
+  ) {
+    if (method === "GET") return { path: `${joined}/`, publicRead: true };
+    if (method === "POST")
+      return {
+        path: `${joined}/`,
+        rule: third === "likes" ? "POST story-like" : "POST story-comments",
+      };
+    if (method === "DELETE" && third === "likes") return { path: `${joined}/` };
+  }
+  if (
+    segments[0] === "story-comments" &&
+    isStableId(id ?? "") &&
+    segments.length === 2 &&
+    method === "DELETE"
+  )
+    return { path: `${joined}/` };
+
+  if (joined === "me/conversations" && method === "POST")
+    return { path: `${joined}/`, rule: "POST conversations" };
+  if (
+    segments[0] === "me" &&
+    segments[1] === "conversations" &&
+    isStableId(segments[2] ?? "") &&
+    segments[3] === "messages"
+  ) {
+    if (method === "GET") return { path: `${joined}/` };
+    if (method === "POST")
+      return { path: `${joined}/`, rule: "POST conversation-message" };
   }
 
   if (method === "POST" && joined === "me/watchlist")
