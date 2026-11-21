@@ -1,6 +1,6 @@
 export default function HomeLoading() {
   return (
-    <main className="home-main" aria-label="Loading catalog" aria-busy="true">
+    <main className="home-main" aria-label="Loading stories" aria-busy="true">
       <section className="hero hero--loading">
         <div className="skeleton skeleton--eyebrow" />
         <div className="skeleton skeleton--title" />
@@ -20,7 +20,7 @@ export default function HomeLoading() {
           </div>
         </section>
       </div>
-      <span className="sr-only">Loading movies</span>
+      <span className="sr-only">Loading stories</span>
     </main>
   );
 }
