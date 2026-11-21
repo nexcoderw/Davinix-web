@@ -39,7 +39,7 @@ export function storyBody(
   return body;
 }
 
-function routeTarget(
+export function routeTarget(
   method: string,
   path: string[],
   value: Record<string, unknown>,
@@ -109,6 +109,18 @@ function routeTarget(
   return null;
 }
 
+export function parseWritingBody(raw: string): Record<string, unknown> | null {
+  if (!raw.trim()) return {};
+  try {
+    const value = JSON.parse(raw) as unknown;
+    return value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 async function handle(
   request: NextRequest,
   context: Context,
@@ -147,14 +159,9 @@ async function handle(
       return invalidRequest("The story image upload is invalid.");
     }
   } else if (method !== "GET" && method !== "DELETE") {
-    try {
-      const value = (await request.json()) as unknown;
-      if (!value || typeof value !== "object" || Array.isArray(value))
-        return invalidRequest("The story request is invalid.");
-      body = value as Record<string, unknown>;
-    } catch {
-      return invalidRequest("The story request is invalid.");
-    }
+    const value = parseWritingBody(await request.text());
+    if (!value) return invalidRequest("The story request is invalid.");
+    body = value;
   }
 
   const target = coverUpload
