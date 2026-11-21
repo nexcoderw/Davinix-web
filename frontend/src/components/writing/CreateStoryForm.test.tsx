@@ -25,6 +25,8 @@ const story = {
   genreId: null,
   genreName: "",
   ownerName: "Writer",
+  ownerProfileId: null,
+  ownerUserId: null,
   status: "draft" as const,
   publishedAt: null,
   createdAt: "",
