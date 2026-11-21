@@ -18,13 +18,12 @@ import {
   BrowserAuthError,
 } from "@/lib/auth/client";
 import type { AuthenticatedUser } from "@/lib/auth/types";
-import { parseMovie } from "@/lib/catalog/api";
-import type { CatalogTitle } from "@/lib/catalog/types";
+import { getOwnedTextStories } from "@/lib/writing/client";
+import type { TextStory } from "@/lib/writing/types";
 import {
   jsonBody,
   platformRequest,
   PlatformError,
-  resultList,
 } from "@/lib/platform/client";
 import type { CreatorProfile } from "@/lib/platform/types";
 
@@ -32,7 +31,7 @@ type ReadyState = {
   status: "ready";
   user: AuthenticatedUser;
   creator: CreatorProfile | null;
-  movies: CatalogTitle[];
+  stories: TextStory[];
 };
 
 type State =
@@ -42,33 +41,25 @@ function formatCount(value: number): string {
   return new Intl.NumberFormat("en", { notation: "compact" }).format(value);
 }
 
-function formatDuration(seconds: number | null): string {
-  if (!seconds) return "Film";
-  return `${Math.max(1, Math.round(seconds / 60))} min`;
-}
-
-function ProfileFilmCard({
-  movie,
+function ProfileStoryCard({
+  story,
   index,
 }: {
-  movie: CatalogTitle;
+  story: TextStory;
   index: number;
 }) {
   return (
-    <Link className="profile-film-card" href={`/movies/${movie.id}`}>
+    <Link className="profile-film-card" href={`/stories/read/${story.id}`}>
       <div className="profile-film-card__art">
         <MediaArtwork
-          src={movie.backdropUrl || movie.posterUrl || cinematicArtwork(index)}
-          alt={movie.title}
+          src={story.coverUrl || cinematicArtwork(index)}
+          alt={story.title}
         />
-        <span>{formatDuration(movie.durationSeconds)}</span>
+        <span>{story.chapters.length} chapters</span>
       </div>
-      <strong>{movie.title}</strong>
+      <strong>{story.title}</strong>
       <small>
-        {movie.releaseDate
-          ? new Date(movie.releaseDate).getUTCFullYear()
-          : "Coming soon"}
-        {movie.genres[0]?.name ? ` · ${movie.genres[0].name}` : ""}
+        {story.genreName || "Original story"} · {story.status}
       </small>
     </Link>
   );
@@ -88,18 +79,11 @@ export function AccountProfile() {
     async function load() {
       try {
         const user = await browserCurrentUser();
-        let creator: CreatorProfile | null = null;
-        let movies: CatalogTitle[] = [];
-        if (user.role === "creator" || user.role === "administrator") {
-          creator = await platformRequest<CreatorProfile>("creators/me");
-          const movieValue = await platformRequest<unknown>(
-            `creators/${creator.id}/movies?page_size=50`,
-          ).catch(() => null);
-          movies = resultList<unknown>(movieValue)
-            .map(parseMovie)
-            .filter((movie): movie is CatalogTitle => movie !== null);
-        }
-        if (active) setState({ status: "ready", user, creator, movies });
+        const [creator, stories] = await Promise.all([
+          platformRequest<CreatorProfile>("creators/me"),
+          getOwnedTextStories(),
+        ]);
+        if (active) setState({ status: "ready", user, creator, stories });
       } catch (error) {
         if (!active) return;
         if (error instanceof BrowserAuthError && error.status === 401) {
@@ -197,6 +181,24 @@ export function AccountProfile() {
     }
   }
 
+  async function shareProfile(profileId: string) {
+    const url = `${window.location.origin}/creators/${profileId}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: displayName, url });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        setMessage("Profile link copied.");
+      } else {
+        setMessage("Sharing is not supported by this browser.");
+      }
+    } catch (error) {
+      if ((error as { name?: string }).name !== "AbortError") {
+        setMessage("Your profile could not be shared.");
+      }
+    }
+  }
+
   if (state.status === "loading") {
     return (
       <main className="profile-page">
@@ -214,7 +216,7 @@ export function AccountProfile() {
     );
   }
 
-  const { user, creator, movies } = state;
+  const { user, creator, stories } = state;
   const displayName =
     creator?.display_name || user.displayName || user.username;
   const biography = creator?.biography || user.bio;
@@ -351,17 +353,31 @@ export function AccountProfile() {
               <small>⌖ {creator.public_region}</small>
             ) : null}
           </div>
-          <button
-            className="button button--primary button--compact"
-            onClick={() => setEditing(true)}
-          >
-            Edit Profile
-          </button>
+          <div className="public-profile__actions">
+            <button
+              className="button button--primary button--compact"
+              onClick={() => setEditing(true)}
+            >
+              Edit Profile
+            </button>
+            {creator ? (
+              <button
+                className="button button--secondary button--compact"
+                type="button"
+                onClick={() => void shareProfile(creator.id)}
+              >
+                Share Profile
+              </button>
+            ) : null}
+          </div>
         </div>
         <div className="profile-dashboard__stats">
           <div>
-            <strong>{creator?.published_movie_count ?? movies.length}</strong>
-            <span>Films</span>
+            <strong>
+              {creator?.published_story_count ??
+                stories.filter((story) => story.status === "published").length}
+            </strong>
+            <span>Stories</span>
           </div>
           <Link
             href={creator ? `/creators/${creator.id}/followers` : "/creators"}
@@ -375,45 +391,34 @@ export function AccountProfile() {
             <strong>{formatCount(creator?.following_count ?? 0)}</strong>
             <span>Following</span>
           </Link>
-          <Link href="/my-list">
-            <strong>—</strong>
-            <span>Saved</span>
-          </Link>
         </div>
         <div className="profile-dashboard__tabs">
-          <button className="is-active">My Films</button>
-          <button>Series</button>
-          <button>Playlists</button>
-          <Link href="/my-list">Saved</Link>
-          {creator ? (
-            <Link
-              className="button button--primary button--compact"
-              href="/studio/new"
-            >
-              ＋ Create New Film
-            </Link>
-          ) : null}
+          <button className="is-active">My Stories</button>
+          <Link
+            className="button button--primary button--compact"
+            href="/stories/new"
+          >
+            ＋ Write New Story
+          </Link>
         </div>
         {message ? (
           <p className="profile-dashboard__notice" role="status">
             {message}
           </p>
         ) : null}
-        {movies.length ? (
+        {stories.length ? (
           <div className="profile-film-grid">
-            {movies.slice(0, 4).map((movie, index) => (
-              <ProfileFilmCard key={movie.id} movie={movie} index={index} />
+            {stories.map((story, index) => (
+              <ProfileStoryCard key={story.id} story={story} index={index} />
             ))}
           </div>
         ) : (
           <div className="profile-dashboard__empty">
             <div>
-              <Icon name="film" />
-              <p>Your published films will appear here.</p>
+              <Icon name="library" />
+              <p>Your stories will appear here.</p>
             </div>
-            {creator ? (
-              <Link href="/studio/new">Create your first film →</Link>
-            ) : null}
+            <Link href="/stories/new">Write your first story</Link>
           </div>
         )}
       </section>
