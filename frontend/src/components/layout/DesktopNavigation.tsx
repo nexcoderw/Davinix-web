@@ -5,16 +5,7 @@ import { usePathname } from "next/navigation";
 
 const items = [
   { label: "Home", href: "/", active: (path: string) => path === "/" },
-  {
-    label: "Movies",
-    href: "/movies",
-    active: (path: string) => path === "/movies",
-  },
-  {
-    label: "Series",
-    href: "/series",
-    active: (path: string) => path.startsWith("/series"),
-  },
+  { label: "Stories", href: "/#recent-stories", active: () => false },
   {
     label: "Write",
     href: "/studio",
