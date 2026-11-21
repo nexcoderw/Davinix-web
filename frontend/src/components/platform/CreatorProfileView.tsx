@@ -5,8 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 import { MediaArtwork } from "@/components/catalog/MediaArtwork";
 import { cinematicArtwork } from "@/components/catalog/cinematicArtwork";
 import { Icon } from "@/components/icons/Icon";
-import { parseMovie } from "@/lib/catalog/api";
-import type { CatalogTitle } from "@/lib/catalog/types";
+import { parseTextStory } from "@/lib/writing/parser";
+import type { TextStory } from "@/lib/writing/types";
 import {
   platformRequest,
   PlatformError,
@@ -18,28 +18,22 @@ function count(value: number): string {
   return new Intl.NumberFormat("en", { notation: "compact" }).format(value);
 }
 
-function duration(movie: CatalogTitle): string {
-  return movie.durationSeconds
-    ? `${Math.max(1, Math.round(movie.durationSeconds / 60))} min`
-    : "Film";
-}
-
 export function CreatorProfileView({ profileId }: { profileId: string }) {
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
-  const [movies, setMovies] = useState<CatalogTitle[]>([]);
+  const [stories, setStories] = useState<TextStory[]>([]);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
     try {
-      const [profileValue, movieValue] = await Promise.all([
+      const [profileValue, storyValue] = await Promise.all([
         platformRequest<CreatorProfile>(`creators/${profileId}`),
-        platformRequest<unknown>(`creators/${profileId}/movies?page_size=50`),
+        platformRequest<unknown>(`creators/${profileId}/stories?page_size=50`),
       ]);
       setProfile(profileValue);
-      setMovies(
-        resultList<unknown>(movieValue)
-          .map(parseMovie)
-          .filter((movie): movie is CatalogTitle => movie !== null),
+      setStories(
+        resultList<unknown>(storyValue)
+          .map(parseTextStory)
+          .filter((story): story is TextStory => story !== null),
       );
     } catch (reason) {
       setError(
@@ -77,6 +71,28 @@ export function CreatorProfileView({ profileId }: { profileId: string }) {
     }
   }
 
+  async function shareProfile() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title:
+            profile?.display_name || profile?.username || "DANIVIX profile",
+          url,
+        });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        setError("Profile link copied.");
+      } else {
+        setError("Sharing is not supported by this browser.");
+      }
+    } catch (reason) {
+      if ((reason as { name?: string }).name !== "AbortError") {
+        setError("This profile could not be shared.");
+      }
+    }
+  }
+
   if (error && !profile)
     return (
       <main className="profile-page">
@@ -94,7 +110,7 @@ export function CreatorProfileView({ profileId }: { profileId: string }) {
 
   const avatar = profile.avatar_url || cinematicArtwork(0);
   const cover = profile.cover_url || cinematicArtwork(1);
-  const featured = movies[0];
+  const featured = stories[0];
 
   return (
     <main className="profile-page">
@@ -132,16 +148,23 @@ export function CreatorProfileView({ profileId }: { profileId: string }) {
             </button>
             <Link
               className="button button--secondary button--compact"
-              href="/community"
+              href={`/messages?recipient=${profile.user_id}`}
             >
               ◯ Message
             </Link>
+            <button
+              className="button button--secondary button--compact"
+              type="button"
+              onClick={() => void shareProfile()}
+            >
+              Share
+            </button>
           </div>
         </div>
         <div className="public-profile__stats">
           <div>
-            <strong>{profile.published_movie_count}</strong>
-            <span>Films</span>
+            <strong>{profile.published_story_count}</strong>
+            <span>Stories</span>
           </div>
           <Link href={`/creators/${profile.id}/followers`}>
             <strong>{count(profile.follower_count)}</strong>
@@ -156,81 +179,64 @@ export function CreatorProfileView({ profileId }: { profileId: string }) {
           className="public-profile__tabs"
           aria-label="Creator profile sections"
         >
-          <a className="is-active" href="#films">
-            Films
+          <a className="is-active" href="#stories">
+            Stories
           </a>
           <a href="#about">About</a>
-          <a href="#playlists">Playlists</a>
+          <a href="#followers">Readers</a>
         </nav>
         {error ? (
           <p className="form-error" role="alert">
             {error}
           </p>
         ) : null}
-        <section id="films" className="public-profile__films">
+        <section id="stories" className="public-profile__films">
           {featured ? (
             <>
-              <Link className="featured-film" href={`/movies/${featured.id}`}>
+              <Link
+                className="featured-film"
+                href={`/stories/read/${featured.id}`}
+              >
                 <MediaArtwork
-                  src={
-                    featured.backdropUrl ||
-                    featured.posterUrl ||
-                    cinematicArtwork(2)
-                  }
+                  src={featured.coverUrl || cinematicArtwork(2)}
                   alt={featured.title}
                 />
                 <span className="featured-film__play">
-                  <Icon name="play" />
+                  <Icon name="library" />
                 </span>
                 <span className="featured-film__duration">
-                  {duration(featured)}
+                  {featured.chapters.length} chapters
                 </span>
               </Link>
               <div className="featured-film__copy">
-                <small>FEATURED FILM</small>
+                <small>FEATURED STORY</small>
                 <h2>{featured.title}</h2>
                 <p>{featured.synopsis}</p>
-                <span>
-                  {featured.releaseDate
-                    ? new Date(featured.releaseDate).toLocaleDateString("en", {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                      })
-                    : "Coming soon"}
-                </span>
+                <span>{featured.genreName || "Original story"}</span>
               </div>
             </>
           ) : (
             <div className="profile-dashboard__empty">
               <div>
-                <Icon name="film" />
-                <p>No published movies yet.</p>
+                <Icon name="library" />
+                <p>No published stories yet.</p>
               </div>
             </div>
           )}
         </section>
-        {movies.length > 1 ? (
+        {stories.length > 1 ? (
           <div className="public-profile__film-grid">
-            {movies.slice(1, 4).map((movie, index) => (
-              <Link href={`/movies/${movie.id}`} key={movie.id}>
+            {stories.slice(1).map((story, index) => (
+              <Link href={`/stories/read/${story.id}`} key={story.id}>
                 <div>
                   <MediaArtwork
-                    src={
-                      movie.backdropUrl ||
-                      movie.posterUrl ||
-                      cinematicArtwork(index + 1)
-                    }
-                    alt={movie.title}
+                    src={story.coverUrl || cinematicArtwork(index + 1)}
+                    alt={story.title}
                   />
-                  <span>{duration(movie)}</span>
+                  <span>{story.chapters.length} chapters</span>
                 </div>
-                <strong>{movie.title}</strong>
-                <small>
-                  {movie.releaseDate
-                    ? new Date(movie.releaseDate).getUTCFullYear()
-                    : "Coming soon"}
-                </small>
+                <strong>{story.title}</strong>
+                <small>{story.genreName || "Original story"}</small>
               </Link>
             ))}
           </div>
