@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type KeyboardEvent, type UIEvent } from "react";
 import { MediaArtwork } from "@/components/catalog/MediaArtwork";
+import { ReaderPresence } from "@/components/story/ReaderPresence";
 import { StoryEngagement } from "@/components/story/StoryEngagement";
 import type { TextStory } from "@/lib/writing/types";
 
@@ -115,11 +116,19 @@ export function StoryManuscript({
                 ))}
               </select>
             </label>
-            <span aria-live="polite">
-              {chapterCount
-                ? `Chapter ${activeChapter + 1} of ${chapterCount}`
-                : "No chapters yet"}
-            </span>
+            <div className="book-reader__live">
+              <span aria-live="polite">
+                {chapterCount
+                  ? `Chapter ${activeChapter + 1} of ${chapterCount}`
+                  : "No chapters yet"}
+              </span>
+              {!preview && story.chapters[activeChapter] ? (
+                <ReaderPresence
+                  storyId={story.id}
+                  chapterId={story.chapters[activeChapter].id}
+                />
+              ) : null}
+            </div>
           </div>
 
           {chapterCount ? (
