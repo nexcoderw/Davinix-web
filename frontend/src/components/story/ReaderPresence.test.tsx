@@ -2,7 +2,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ReaderPresence } from "./ReaderPresence";
 
-const mocks = vi.hoisted(() => ({ platformRequest: vi.fn() }));
+const mocks = vi.hoisted(() => ({ platformRequest: vi.fn(), push: vi.fn() }));
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
 
 vi.mock("@/lib/platform/client", async () => {
   const actual = await vi.importActual<typeof import("@/lib/platform/client")>(
@@ -58,6 +60,37 @@ describe("ReaderPresence", () => {
     );
     expect(mocks.platformRequest).toHaveBeenCalledWith(
       "creators/profile-id/follow",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("starts a video call with a mutually followed reader", async () => {
+    mocks.platformRequest.mockImplementation((path: string) =>
+      Promise.resolve(
+        path.includes("presence")
+          ? {
+              ...snapshot,
+              readers: [
+                {
+                  ...snapshot.readers[0],
+                  is_following: true,
+                  can_message: true,
+                },
+              ],
+            }
+          : { id: "call-id" },
+      ),
+    );
+    render(<ReaderPresence storyId="story-id" chapterId="chapter-id" />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "2 reading here" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Video" }));
+    await waitFor(() =>
+      expect(mocks.push).toHaveBeenCalledWith("/calls/call-id"),
+    );
+    expect(mocks.platformRequest).toHaveBeenCalledWith(
+      "me/calls",
       expect.objectContaining({ method: "POST" }),
     );
   });
