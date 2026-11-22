@@ -51,6 +51,9 @@ const writeFields: Record<string, Set<string>> = {
   "POST reader-presence": new Set(),
   "POST conversations": new Set(["recipient_id"]),
   "POST conversation-message": new Set(["content"]),
+  "POST calls": new Set(["recipient_id", "mode"]),
+  "POST call-action": new Set(),
+  "POST call-signal": new Set(["kind", "payload"]),
   "PATCH review-detail": new Set(["rating", "review_text"]),
   "POST review-report": new Set(["reason", "details"]),
   "POST notification-read": new Set(),
@@ -141,6 +144,7 @@ export function resolvePlatformTarget(
     "me/notifications/unread-count",
     "me/notification-preferences",
     "me/conversations",
+    "me/calls/incoming",
     "billing/plans",
     "billing/subscription",
     "billing/transactions",
@@ -189,6 +193,28 @@ export function resolvePlatformTarget(
         rule: third === "likes" ? "POST story-like" : "POST story-comments",
       };
     if (method === "DELETE" && third === "likes") return { path: `${joined}/` };
+  }
+
+  if (joined === "me/calls" && method === "POST")
+    return { path: `${joined}/`, rule: "POST calls" };
+  if (
+    segments[0] === "me" &&
+    segments[1] === "calls" &&
+    isStableId(segments[2] ?? "")
+  ) {
+    if (segments.length === 3 && method === "GET")
+      return { path: `${joined}/` };
+    if (
+      segments.length === 4 &&
+      method === "POST" &&
+      ["accept", "reject", "end"].includes(segments[3] ?? "")
+    )
+      return { path: `${joined}/`, rule: "POST call-action" };
+    if (segments.length === 4 && segments[3] === "signals") {
+      if (method === "GET") return { path: `${joined}/` };
+      if (method === "POST")
+        return { path: `${joined}/`, rule: "POST call-signal" };
+    }
   }
   if (
     segments[0] === "stories" &&
