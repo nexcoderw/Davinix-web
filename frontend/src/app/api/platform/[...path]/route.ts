@@ -48,6 +48,7 @@ const writeFields: Record<string, Set<string>> = {
   "POST movie-reviews": new Set(["rating", "review_text"]),
   "POST story-like": new Set(),
   "POST story-comments": new Set(["content"]),
+  "POST reader-presence": new Set(),
   "POST conversations": new Set(["recipient_id"]),
   "POST conversation-message": new Set(["content"]),
   "PATCH review-detail": new Set(["rating", "review_text"]),
@@ -189,6 +190,19 @@ export function resolvePlatformTarget(
       };
     if (method === "DELETE" && third === "likes") return { path: `${joined}/` };
   }
+  if (
+    segments[0] === "stories" &&
+    isStableId(id ?? "") &&
+    segments[2] === "chapters" &&
+    isStableId(segments[3] ?? "") &&
+    segments[4] === "presence" &&
+    segments.length === 5 &&
+    method === "POST"
+  )
+    return {
+      path: `${joined}/`,
+      rule: "POST reader-presence",
+    };
   if (
     segments[0] === "story-comments" &&
     isStableId(id ?? "") &&
