@@ -93,6 +93,30 @@ export interface DirectConversation {
   updated_at: string;
 }
 
+export type DirectCallMode = "voice" | "video";
+export type DirectCallStatus =
+  "ringing" | "active" | "rejected" | "missed" | "ended";
+
+export interface DirectCall {
+  id: string;
+  mode: DirectCallMode;
+  status: DirectCallStatus;
+  is_caller: boolean;
+  other_member: PublicAuthor;
+  ice_servers: RTCIceServer[];
+  created_at: string;
+  answered_at: string | null;
+  ended_at: string | null;
+}
+
+export interface DirectCallSignal {
+  id: string;
+  sender_id: string;
+  kind: "offer" | "answer" | "ice";
+  payload: Record<string, unknown>;
+  created_at: string;
+}
+
 export interface ReaderPresenceMember extends PublicAuthor {
   creator_profile_id: string;
   is_following: boolean;
