@@ -63,7 +63,10 @@ published stories. Every authenticated member may create a profile through
 `creators/me/`, follow another profile, and list its published stories through
 `creators/{id}/stories/`. Direct conversations use `me/conversations/` and
 nested `messages/`; Django verifies the requesting user is one of the two
-participants for every read and write.
+participants for every read and write. One-to-one calls use `me/calls/`,
+`me/calls/incoming/`, participant-scoped call detail and signaling, and the
+`accept`, `reject`, and `end` actions. Starting or accepting a call requires
+mutual follows; only call participants can access its state or WebRTC signals.
 Community safe reads do not consume the mutation throttle. Authenticated likes,
 comments, follows, reports, and messages share the configurable
 `COMMUNITY_WRITE_THROTTLE_RATE`, which defaults to 300 writes per hour.
