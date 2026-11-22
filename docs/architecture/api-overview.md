@@ -45,6 +45,12 @@ movie catalog. Published text stories are currently immutable and cannot be
 unpublished. `POST me/stories/{id}/cover/` accepts a validated managed image
 upload for an owned draft; clients never submit external cover URLs.
 
+Authenticated co-reading uses
+`POST stories/{story_id}/chapters/{chapter_id}/presence/` as a throttled
+heartbeat and returns only active readers on that published chapter. Direct
+conversation creation and message submission require mutual follows; Django
+recalculates that permission on every write.
+
 Active web and Flutter Home clients use `GET stories/` as the authoritative,
 newest-publication-first discovery collection. `GET stories/{id}/` returns the
 published manuscript with ordered chapters for the reader. Drafts never appear
