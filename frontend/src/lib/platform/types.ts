@@ -93,6 +93,21 @@ export interface DirectConversation {
   updated_at: string;
 }
 
+export interface ReaderPresenceMember extends PublicAuthor {
+  creator_profile_id: string;
+  is_following: boolean;
+  follows_you: boolean;
+  can_message: boolean;
+}
+
+export interface ReaderPresenceSnapshot {
+  story_id: string;
+  chapter_id: string;
+  active_count: number;
+  readers: ReaderPresenceMember[];
+  expires_in_seconds: number;
+}
+
 export interface BillingPlan {
   id: string;
   name: string;
