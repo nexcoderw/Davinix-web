@@ -2,7 +2,12 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { jsonBody, platformRequest, resultList } from "@/lib/platform/client";
+import {
+  jsonBody,
+  platformRequest,
+  PlatformError,
+  resultList,
+} from "@/lib/platform/client";
 import type { DirectConversation, DirectMessage } from "@/lib/platform/types";
 
 export function MessagesHub() {
@@ -42,8 +47,14 @@ export function MessagesHub() {
       const selected = created ?? items[0] ?? null;
       if (selected) await open(selected);
       setStatus(items.length || created ? "" : "No conversations yet.");
-    } catch {
-      setStatus("Sign in to open your messages.");
+    } catch (reason) {
+      setStatus(
+        reason instanceof PlatformError
+          ? reason.status === 401
+            ? "Your session expired. Refresh the page or sign in again."
+            : reason.message
+          : "Messages are temporarily unavailable.",
+      );
     }
   }, [open, search]);
 
@@ -63,6 +74,13 @@ export function MessagesHub() {
       );
       setMessages((current) => [...current, message]);
       event.currentTarget.reset();
+      setStatus("");
+    } catch (reason) {
+      setStatus(
+        reason instanceof PlatformError
+          ? reason.message
+          : "Your message could not be sent.",
+      );
     } finally {
       setSending(false);
     }
