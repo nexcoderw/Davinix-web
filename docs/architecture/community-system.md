@@ -14,13 +14,24 @@ inflation, and stale rows are removed during later activity. Presence responses
 include both follow directions and a server-authoritative `can_message` flag;
 they never expose email, session, or private reading data.
 
+Mutually followed readers can start one-to-one voice or video calls. Django
+owns call authorization and lifecycle state and stores short-lived WebRTC
+offer, answer, and ICE signaling records; media flows peer to peer and is not
+recorded or proxied by DANIVIX. Only participants can inspect a call or its
+signals, only the recipient can accept or reject, and unanswered calls become
+missed after 60 seconds. The web client polls for incoming calls and signaling.
+`WEBRTC_ICE_SERVERS` supplies browser `RTCIceServer` entries. A production TURN
+service is required for reliable calling across restrictive networks; an empty
+configuration is suitable only for local or compatible peer networks.
+
 Reports create queue records but do not automatically hide or delete content. Moderator decisions require a staff role, reason, policy version, and durable `ModerationAction`. Ordinary users cannot access moderation operations.
 
 Notifications are created from verified server-side events, have recipient-scoped uniqueness keys, honor preferences, and are queried only through the authenticated recipient. Follow, comment-reply, creator-release, and Studio publication-review events are supported. Creator-release fan-out is a Celery task; push and email notification delivery are not configured.
 
-The reader-presence surface uses polling rather than WebSockets and supports
-private one-to-one conversations rather than a shared chapter chat room. Known
-limitations also include no user blocking model, no appeals UI, no admin
+The reader-presence and call-signaling surfaces use polling rather than
+WebSockets and support private one-to-one communication rather than a shared
+chapter chat room. Known limitations also include no user blocking model, no
+call history UI, no appeals UI, no admin
 moderation dashboard, no cursor pagination, and no push/email delivery.
 PostgreSQL CI remains required before production to validate query and
 transaction behavior beyond SQLite tests.
