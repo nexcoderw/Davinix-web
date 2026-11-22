@@ -9,7 +9,11 @@ This inventory is the planned product scope. A checked item has an implemented U
 The reader-only Flutter shell uses four primary destinations: Home, Stories,
 Communities, and Profile. Messages are contained within Communities rather than
 occupying a primary navigation destination. Mobile surfaces use solid cinematic
-layers and purple accents without full-screen gradients.
+layers and purple accents without full-screen gradients. Home uses story data in
+a layered, selectively blurred glass presentation. Guests can browse Home, the
+story library, public member profiles, and complete published stories. Sign-in
+is requested only when a reader initiates a protected action such as liking,
+commenting, following, messaging, calling, or opening a private account area.
 
 ## Mobile application — 40 screens
 
@@ -27,7 +31,7 @@ layers and purple accents without full-screen gradients.
 7. [ ] Story Explore — genre and author filtering remain roadmap work
 8. [ ] Story Search — server-backed title, author, and genre search remains roadmap work
 9. [ ] Story Search Results — result filtering and empty/error states remain roadmap work
-10. [x] Story Reader — complete published chapters loaded from Django
+10. [x] Story Reader — complete published chapters loaded from Django in a book-like composition with story identity, chapter selector, live-reader presence, warm paper pages, drop-cap typography, swipe navigation, and the persistent reader navigation bar
 11. [ ] Reading Progress — chapter position and resume remain roadmap work
 12. [ ] Chapter List — in-reader chapter navigation remains roadmap work
 13. [ ] Reading History
