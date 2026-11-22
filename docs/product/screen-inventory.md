@@ -6,6 +6,11 @@ Phase 7 retains subscription plans and management, sandbox checkout status, crea
 
 This inventory is the planned product scope. A checked item has an implemented UI; an unchecked item remains roadmap work and must not be described as live. Backend availability is noted separately where necessary. The official visual reference is `../design/references/danivix-screen-storyboard.png`.
 
+The reader-only Flutter shell uses four primary destinations: Home, Stories,
+Communities, and Profile. Messages are contained within Communities rather than
+occupying a primary navigation destination. Mobile surfaces use solid cinematic
+layers and purple accents without full-screen gradients.
+
 ## Mobile application — 40 screens
 
 ### Authentication
