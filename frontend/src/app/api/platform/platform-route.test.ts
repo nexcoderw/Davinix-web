@@ -75,6 +75,29 @@ describe("platform BFF allowlist", () => {
         new URLSearchParams(),
       ),
     ).toEqual({ path: "me/conversations/", rule: "POST conversations" });
+    expect(
+      resolvePlatformTarget("POST", ["me", "calls"], new URLSearchParams()),
+    ).toEqual({ path: "me/calls/", rule: "POST calls" });
+    expect(
+      resolvePlatformTarget(
+        "POST",
+        ["me", "calls", stableId, "accept"],
+        new URLSearchParams(),
+      ),
+    ).toEqual({
+      path: `me/calls/${stableId}/accept/`,
+      rule: "POST call-action",
+    });
+    expect(
+      resolvePlatformTarget(
+        "POST",
+        ["me", "calls", stableId, "signals"],
+        new URLSearchParams(),
+      ),
+    ).toEqual({
+      path: `me/calls/${stableId}/signals/`,
+      rule: "POST call-signal",
+    });
   });
 
   it("rejects unapproved endpoints and query parameters", () => {
