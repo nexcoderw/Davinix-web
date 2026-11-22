@@ -19,6 +19,11 @@
   --color-success: #3ddc97;
   --color-warning: #ffbe55;
   --color-cinematic-gold: #f4ce80;
+  --color-reader-paper: #f4efe6;
+  --color-reader-paper-alt: #ebe2d4;
+  --color-reader-ink: #241d2e;
+  --color-reader-muted: #6c6073;
+  --color-reader-rule: rgb(80 62 96 / 20%);
   --color-black: #000000;
   --color-auth-light: #f7f7fb;
   --color-auth-ink: #111426;
@@ -59,6 +64,7 @@
   --shadow-glass: 0 24px 80px rgb(0 0 0 / 38%);
   --shadow-glow: 0 0 48px rgb(139 92 246 / 28%);
   --shadow-card: 0 18px 48px rgb(0 0 0 / 32%);
+  --shadow-reader-book: 0 32px 90px rgb(0 0 0 / 52%);
   --shadow-auth: 0 28px 90px rgb(0 0 0 / 52%);
   --shadow-onboarding-selected:
     0 0 0 2px var(--color-primary), 0 0 24px rgb(139 92 246 / 24%);
