@@ -31,6 +31,16 @@ describe("platform BFF allowlist", () => {
     expect(
       resolvePlatformTarget(
         "POST",
+        ["stories", stableId, "chapters", stableId, "presence"],
+        new URLSearchParams(),
+      ),
+    ).toEqual({
+      path: `stories/${stableId}/chapters/${stableId}/presence/`,
+      rule: "POST reader-presence",
+    });
+    expect(
+      resolvePlatformTarget(
+        "POST",
         ["stories", stableId, "likes"],
         new URLSearchParams(),
       ),
