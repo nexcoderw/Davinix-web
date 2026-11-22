@@ -37,16 +37,21 @@ This inventory is the planned product scope. A checked item has an implemented U
 19. [x] Decision Screen — server-authoritative choices and optional countdown
 20. [x] Story Ending — recorded path, replay, and return navigation
 
-### Free story writing
+### Web-only story writing
 
-21. [x] Writing Dashboard — owner-scoped drafts and published-story list
-22. [x] Create Story — free private draft creation connected to Django
-23. [x] Story Editor — chapter selection and editing
-24. [x] Add Chapter — append an ordered chapter to a draft
-25. [x] Save Chapter — persist chapter title and content
-26. [x] Publish Story — validated direct publication with no credits
-27. [ ] Story Preview — mobile manuscript preview remains roadmap work
-28. [ ] Revision History — immutable draft revisions remain roadmap work
+The Flutter application is reader-only. Items 21–28 remain numbered to preserve
+the 40-screen product inventory, but authoring is intentionally available only
+on the web application and must not be exposed through mobile navigation or
+deep links.
+
+21. [ ] Writing Dashboard — web only
+22. [ ] Create Story — web only
+23. [ ] Story Editor — web only
+24. [ ] Add Chapter — web only
+25. [ ] Save Chapter — web only
+26. [ ] Publish Story — web only
+27. [ ] Story Preview — web only
+28. [ ] Revision History — web only
 
 ### Community
 
@@ -59,7 +64,7 @@ This inventory is the planned product scope. A checked item has an implemented U
 ### Profile
 
 34. [x] My Profile — authored stories and social counts
-35. [x] Direct Messages — private two-member conversations opened from story and member-profile actions, not primary navigation
+35. [x] Reader Communication — private two-member messages plus mutually followed same-chapter voice/video calls; media is peer-to-peer and requires configured TURN for reliable production connectivity
 36. [ ] Edit Profile
 37. [ ] Settings and Help
 
