@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { StoryManuscript } from "./StoryManuscript";
 import type { TextStory } from "@/lib/writing/types";
 
@@ -26,10 +26,28 @@ const story: TextStory = {
       createdAt: "",
       updatedAt: "",
     },
+    {
+      id: "chapter-id-2",
+      title: "The Road",
+      content: "Beyond the valley, the paper road became real.",
+      position: 1,
+      createdAt: "",
+      updatedAt: "",
+    },
   ],
 };
 
 describe("StoryManuscript", () => {
+  const scrollTo = vi.fn();
+
+  beforeEach(() => {
+    scrollTo.mockClear();
+    Object.defineProperty(HTMLElement.prototype, "scrollTo", {
+      configurable: true,
+      value: scrollTo,
+    });
+  });
+
   it("renders the private preview in public reading order", () => {
     render(<StoryManuscript story={story} preview />);
     expect(screen.getByText("PRIVATE PREVIEW")).toBeVisible();
@@ -40,5 +58,25 @@ describe("StoryManuscript", () => {
       screen.getByRole("heading", { name: "The Map", level: 2 }),
     ).toBeVisible();
     expect(screen.getByText("A new road appeared.")).toBeVisible();
+  });
+
+  it("turns chapters without next or previous buttons", () => {
+    render(<StoryManuscript story={story} preview />);
+    const chapterTrack = screen.getByLabelText("Story chapters");
+    Object.defineProperty(chapterTrack, "clientWidth", { value: 800 });
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Open chapter" }), {
+      target: { value: "1" },
+    });
+
+    expect(screen.getByText("Chapter 2 of 2")).toBeVisible();
+    expect(scrollTo).toHaveBeenCalledWith(
+      expect.objectContaining({ left: 800 }),
+    );
+    fireEvent.keyDown(chapterTrack, { key: "Home" });
+    expect(screen.getByText("Chapter 1 of 2")).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: /next|previous/i }),
+    ).not.toBeInTheDocument();
   });
 });
