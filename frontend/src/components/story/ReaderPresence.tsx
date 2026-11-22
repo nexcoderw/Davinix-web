@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { MediaArtwork } from "@/components/catalog/MediaArtwork";
 import {
@@ -11,6 +12,8 @@ import {
 import type {
   ReaderPresenceMember,
   ReaderPresenceSnapshot,
+  DirectCall,
+  DirectCallMode,
 } from "@/lib/platform/types";
 
 export function ReaderPresence({
@@ -20,6 +23,7 @@ export function ReaderPresence({
   storyId: string;
   chapterId: string;
 }) {
+  const router = useRouter();
   const [snapshot, setSnapshot] = useState<ReaderPresenceSnapshot | null>(null);
   const [status, setStatus] = useState<
     "loading" | "ready" | "signed-out" | "error"
@@ -27,6 +31,7 @@ export function ReaderPresence({
   const [open, setOpen] = useState(false);
   const [pendingFollow, setPendingFollow] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState("");
+  const [pendingCall, setPendingCall] = useState<string | null>(null);
 
   const heartbeat = useCallback(async () => {
     try {
@@ -82,6 +87,21 @@ export function ReaderPresence({
       setActionMessage("Follow could not be updated. Please try again.");
     } finally {
       setPendingFollow(null);
+    }
+  }
+
+  async function startCall(reader: ReaderPresenceMember, mode: DirectCallMode) {
+    setPendingCall(`${reader.id}:${mode}`);
+    setActionMessage("");
+    try {
+      const call = await platformRequest<DirectCall>("me/calls", {
+        method: "POST",
+        ...jsonBody({ recipient_id: reader.id, mode }),
+      });
+      router.push(`/calls/${call.id}`);
+    } catch {
+      setActionMessage("The call could not be started. Please try again.");
+      setPendingCall(null);
     }
   }
 
@@ -158,12 +178,34 @@ export function ReaderPresence({
                     </span>
                   </div>
                   {reader.can_message ? (
-                    <Link
-                      className="reader-presence__action"
-                      href={`/messages?recipient=${reader.id}`}
-                    >
-                      Message
-                    </Link>
+                    <div className="reader-presence__actions">
+                      <button
+                        className="reader-presence__action"
+                        type="button"
+                        disabled={pendingCall !== null}
+                        onClick={() => void startCall(reader, "voice")}
+                      >
+                        {pendingCall === `${reader.id}:voice`
+                          ? "Calling…"
+                          : "Voice"}
+                      </button>
+                      <button
+                        className="reader-presence__action"
+                        type="button"
+                        disabled={pendingCall !== null}
+                        onClick={() => void startCall(reader, "video")}
+                      >
+                        {pendingCall === `${reader.id}:video`
+                          ? "Calling…"
+                          : "Video"}
+                      </button>
+                      <Link
+                        className="reader-presence__action"
+                        href={`/messages?recipient=${reader.id}`}
+                      >
+                        Message
+                      </Link>
+                    </div>
                   ) : reader.is_following ? (
                     <span className="reader-presence__waiting">Following</span>
                   ) : (
