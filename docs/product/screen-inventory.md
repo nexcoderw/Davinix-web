@@ -64,6 +64,11 @@ deep links.
 
 ### Community
 
+The Communities destination is publicly discoverable and uses a For You feed
+with a featured published story, server-backed member search, a complete member
+directory, follow actions, and authenticated conversation previews. Following
+and private communication still require authentication.
+
 29. [x] Member Profile — public information, authored stories, counts, follow action, and profile management
 30. [x] Followers and Following — every member can follow and be followed; paginated lists include search and profile navigation
 31. [x] Story Actions — like, follow, comment, message the author, and share from the published-story reader
