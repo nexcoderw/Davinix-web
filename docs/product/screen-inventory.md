@@ -17,6 +17,13 @@ commenting, following, messaging, calling, or opening a private account area.
 
 ## Mobile application — 40 screens
 
+Chapter invitations and private contact-discovery settings are implemented as
+reader/profile subflows. Android/iOS contact permission is requested on demand;
+web offers manual phone lookup. Matching requires verified phone ownership and
+recipient opt-in. In-app invitations open the exact chapter. Production SMS
+configuration and physical-device validation remain deployment work; see
+[contact invitations](../architecture/contact-invitations.md).
+
 ### Authentication
 
 1. [x] Splash
@@ -27,7 +34,12 @@ commenting, following, messaging, calling, or opening a private account area.
 
 ### Story reading and discovery
 
-6. [x] Home — newest published text story hero and newest-first Recent Stories list
+Home Recent Stories and the Stories library share compact, two-column cards
+with landscape covers and no horizontal card scrolling. Reader artwork fills a
+separate header card; both the header and reading card have 16-pixel side insets
+and an 8-pixel gap between them. Cards grow vertically for larger text settings.
+
+6. [x] Home — compact featured story with a glass overlay, writer-profile row above the artwork, followed writers first, and recent published stories. Writer sheets provide follow controls and unopened stories first. Unopened indicators use account-separated local device history and clear when a readable story opens; history is not synced between devices. The row reflects writers and stories available in the current API feed and refreshes on pull-to-refresh.
 7. [ ] Story Explore — genre and author filtering remain roadmap work
 8. [ ] Story Search — server-backed title, author, and genre search remains roadmap work
 9. [ ] Story Search Results — result filtering and empty/error states remain roadmap work
