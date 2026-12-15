@@ -8,7 +8,9 @@
 - **BLOCKED** Live payments, app-store compliance, reconciliation, refunds and chargebacks.
 - **BLOCKED** Creator agreement, identity/tax checks, payout provider and settlement verification.
 - **BLOCKED** Privileged MFA and hardened administrative session policy.
-- **PASS** Android debug APK and JavaScript Flutter Web production builds completed.
+- **PASS** Flutter analysis, formatting, diff checks, and the complete mobile suite (166 tests).
+- **BLOCKED** Android production release signing until a non-debug keystore is supplied through the documented `DANIVIX_RELEASE_*` variables.
+- **UNVERIFIED** Android release APK: the prior Gradle attempt stalled for approximately 279 seconds and was stopped with exit code 130 without a diagnostic.
 
 ## Infrastructure and operations
 
@@ -19,4 +21,27 @@
 - **BLOCKED** Encrypted backups and a witnessed restore drill with measured RPO/RTO.
 - **BLOCKED** Dependency vulnerability and container image scanning policy.
 
-Launch decision: **NOT READY**. All BLOCKED items affecting authentication, media, money, recovery, or monitoring require accountable owners and evidence before approval.
+Launch decision: **NOT READY**. Authentication, media, money, recovery, monitoring, production signing, and physical-device evidence require accountable owners and observed evidence before approval.
+
+## Mobile release evidence
+
+The mobile client currently uses Flutter, Riverpod, GoRouter, Dio, and rotating
+JWT access/refresh tokens stored through OS secure storage. Development and
+release API origins are supplied with `API_BASE_URL` and `WEB_BASE_URL`; release
+builds reject non-HTTPS origins.
+
+The Android release build no longer falls back to the debug signing key. Before
+building a production artifact, provide these values through CI secrets or
+Gradle properties, never by committing them:
+
+```text
+DANIVIX_RELEASE_STORE_FILE
+DANIVIX_RELEASE_STORE_PASSWORD
+DANIVIX_RELEASE_KEY_ALIAS
+DANIVIX_RELEASE_KEY_PASSWORD
+```
+
+The repository does not contain production keystores, store credentials,
+provider credentials, push-notification credentials, or crash-reporting
+credentials. Android, iOS, and browser journeys still require physical-device
+or deployed-target verification.
