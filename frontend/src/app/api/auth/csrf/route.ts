@@ -1,12 +1,14 @@
 import { randomBytes } from "node:crypto";
+import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { setCsrfCookie } from "@/lib/auth/csrf";
+import { CSRF_COOKIE, setCsrfCookie } from "@/lib/auth/csrf";
 
 export const dynamic = "force-dynamic";
 
-export function GET(): NextResponse<{ csrfToken: string }> {
-  const csrfToken = randomBytes(32).toString("base64url");
+export function GET(request: NextRequest): NextResponse<{ csrfToken: string }> {
+  const existingToken = request.cookies.get(CSRF_COOKIE)?.value;
+  const csrfToken = existingToken ?? randomBytes(32).toString("base64url");
   const response = NextResponse.json({ csrfToken });
-  setCsrfCookie(response, csrfToken);
+  if (!existingToken) setCsrfCookie(response, csrfToken);
   return response;
 }
