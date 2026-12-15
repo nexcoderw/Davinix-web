@@ -114,8 +114,25 @@ artifact digest, timestamp and result:
 9. Repeat deletion; missing objects must be handled idempotently.
 10. If direct web upload is enabled, verify CORS from the exact staging origin.
 
-Real R2 connectivity is **not verified** by this repository change because no
-staging credentials or bucket were available.
+## Verification evidence
+
+Verification attempt: **2026-12-15, local repository environment**.
+
+- `MEDIA_STORAGE_*` names are present only in the local `.env`; values were not
+  printed or copied into this report.
+- No R2 endpoint, R2 account ID, `MEDIA_STORAGE_REGION=auto`, or staging R2
+  credentials were present in the process environment.
+- The configured local endpoint is not an `r2.cloudflarestorage.com` endpoint.
+- No Cloudflare API call, bucket listing, upload, retrieval, expiry, replacement,
+  or deletion test was attempted. This avoids accidentally touching local or
+  production storage with an unverified credential set.
+- Mocked storage coverage remains separate from real-provider evidence: the
+  backend storage suite passed, but that does not verify R2 connectivity.
+
+Real R2 connectivity is therefore **BLOCKED pending staging credentials and a
+dedicated test bucket**. Once supplied through the staging secret manager, run
+the smoke-test sequence above using only test-owned keys and record the bucket
+name in the release evidence without recording credentials.
 
 ## Rotation, cleanup and rollback
 
