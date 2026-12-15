@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StoryManuscript } from "./StoryManuscript";
 import type { TextStory } from "@/lib/writing/types";
 
@@ -48,6 +48,10 @@ describe("StoryManuscript", () => {
     });
   });
 
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
   it("renders the private preview in public reading order", () => {
     render(<StoryManuscript story={story} preview />);
     expect(screen.getByText("PRIVATE PREVIEW")).toBeVisible();
@@ -60,7 +64,7 @@ describe("StoryManuscript", () => {
     expect(screen.getByText("A new road appeared.")).toBeVisible();
   });
 
-  it("turns chapters without next or previous buttons", () => {
+  it("turns chapters with keyboard and visible chapter controls", () => {
     render(<StoryManuscript story={story} preview />);
     const chapterTrack = screen.getByLabelText("Story chapters");
     Object.defineProperty(chapterTrack, "clientWidth", { value: 800 });
@@ -75,8 +79,20 @@ describe("StoryManuscript", () => {
     );
     fireEvent.keyDown(chapterTrack, { key: "Home" });
     expect(screen.getByText("Chapter 1 of 2")).toBeVisible();
-    expect(
-      screen.queryByRole("button", { name: /next|previous/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Next" })).not.toBeDisabled();
+  });
+
+  it("applies and persists reader settings", () => {
+    render(<StoryManuscript story={story} preview />);
+    fireEvent.click(screen.getByRole("button", { name: "Reading settings" }));
+    fireEvent.change(screen.getByLabelText("Text size"), {
+      target: { value: "large" },
+    });
+    fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
+    expect(screen.getByRole("radio", { name: "Dark" })).toBeChecked();
+    expect(window.localStorage.getItem("danivix-reader-preferences")).toContain(
+      '"fontSize":"large"',
+    );
   });
 });
