@@ -195,4 +195,5 @@ export async function browserSignOut(): Promise<void> {
     headers: { "x-csrf-token": csrf },
   });
   if (!response.ok) throw await readError(response);
+  window.dispatchEvent(new Event("danivix:profile-cleared"));
 }
