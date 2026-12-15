@@ -5,6 +5,18 @@ observed production evidence. A service is not marked operational merely because
 an adapter or environment variable exists. Account owners must attach evidence
 for each externally verified item before launch.
 
+## Candidate providers (recommendations, not selections)
+
+The current code has no confirmed production provider for payments, storage CDN,
+transactional email, push delivery, or crash reporting. Stage 1 candidates are
+Flutterwave for payment evaluation, Cloudflare R2 for S3-compatible media,
+Resend (with Brevo as an alternative) for transactional email, Firebase Cloud
+Messaging for push, and Sentry for error monitoring. Compatibility, account
+approval, pricing, regional availability, privacy review and sandbox evidence
+must be confirmed before any adapter is implemented. See the
+[`staging-environment-plan.md`](staging-environment-plan.md) for the decision
+record and environment separation plan.
+
 | Service / integration | Existing implementation | Production configuration and credentials | Development / sandbox test | Production verification | Owner | Status / blocker |
 | --- | --- | --- | --- | --- | --- | --- |
 | Backend hosting | Django WSGI/ASGI project, Docker/Compose configuration, production settings | Managed runtime, private network policy, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, database/Redis URLs, TLS termination | Run Compose health checks and Django checks | Deploy a pinned image, verify liveness/readiness, migrations, TLS and rollback | Backend/infrastructure owner | Implemented; infrastructure evidence required |
