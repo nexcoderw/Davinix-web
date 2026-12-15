@@ -12,7 +12,11 @@ type IconName =
   | "bell"
   | "bookmark"
   | "film"
-  | "upload";
+  | "upload"
+  | "message"
+  | "settings"
+  | "menu"
+  | "close";
 
 const paths: Record<IconName, React.ReactNode> = {
   home: (
@@ -78,6 +82,28 @@ const paths: Record<IconName, React.ReactNode> = {
       <path d="M12 16V4" />
       <path d="m7 9 5-5 5 5" />
       <path d="M4 15v5h16v-5" />
+    </>
+  ),
+  message: (
+    <>
+      <path d="M4 5h16v11H8l-4 4V5Z" />
+      <path d="M8 9h8M8 12h5" />
+    </>
+  ),
+  settings: (
+    <>
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" />
+      <circle cx="12" cy="12" r="3.5" />
+    </>
+  ),
+  menu: (
+    <>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </>
+  ),
+  close: (
+    <>
+      <path d="m6 6 12 12M18 6 6 18" />
     </>
   ),
 };
