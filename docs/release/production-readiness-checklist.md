@@ -21,7 +21,7 @@ Repository-side integration details are catalogued in
 | Requirement | Status | Evidence / owner action |
 | --- | --- | --- |
 | PostgreSQL, Redis and Celery production smoke/load tests | Requires infrastructure | Run against isolated staging with queue, dependency and concurrency evidence. Infrastructure owner. |
-| Object storage, CDN, TLS, DNS and CORS/CSRF | Requires infrastructure | Configure private bucket, CDN authorization, domains and certificates; verify signed/expired/unauthorized media access. Media/infrastructure owner. |
+| Object storage, CDN, TLS, DNS and CORS/CSRF | Implemented but not externally verified / Requires infrastructure | R2-compatible S3 configuration, short-lived presigned helpers and fail-closed production bucket creation are implemented. Configure private staging/production buckets, CDN authorization, domains and certificates; verify signed/expired/unauthorized media access. Media/infrastructure owner. |
 | Email delivery | Implemented but not externally verified | SMTP transactional adapter and redacted failure handling exist; configure sender authentication and deliver controlled verification/reset messages. Operations owner. |
 | Push notifications | Blocked | In-app notifications/preferences and Celery fan-out exist; no device-token registry or APNs/FCM provider is configured. Mobile/backend owner. |
 | Crash reporting, metrics, tracing and central logs | Blocked | No crash SDK or central observability provider was found. Select an approved provider and configure redaction/alerts. Operations owner. |
