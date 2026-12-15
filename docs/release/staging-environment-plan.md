@@ -1,8 +1,9 @@
 # Danivix staging environment plan
 
-This is a preparation plan, not a provider selection or deployment approval.
-The recommended providers below are candidates for evaluation only. No account,
-credential, webhook, payment method, or production endpoint has been created.
+This is a preparation plan, not a deployment approval. Cloudflare R2 is now the
+selected media provider for the next integration stage; the remaining providers
+below are candidates only. No account, credential, webhook, payment method, or
+production endpoint has been created.
 
 ## 1. Current architecture
 
@@ -24,7 +25,7 @@ Firebase server credentials, or monitoring write secrets.
 | --- | --- | --- |
 | Payments | Provider-neutral interface with sandbox checkout, signed webhook verification, event deduplication, idempotency and server-side entitlement grants | Keep the abstraction; evaluate Flutterwave behind a new adapter only after business approval |
 | Creator payouts | Eligible-balance and payout-request records; no transfer is executed | Do not call a transfer API until KYC/tax, review and marketplace approval exist |
-| Media | `boto3` S3-compatible storage, upload validation, private keys, Celery FFmpeg/HLS processing and playback sessions | Cloudflare R2 is compatible in principle; prove endpoint/signing/CDN behavior in staging first |
+| Media | `boto3` S3-compatible storage, upload validation, private keys, Celery FFmpeg/HLS processing and playback sessions | Cloudflare R2 selected; configure isolated staging bucket and prove endpoint/signing/CDN behavior before production |
 | Email | Django SMTP transactional delivery for verification and password reset | Resend is a candidate backend adapter; Brevo remains an alternative; preserve a provider-neutral service |
 | Notifications | In-app notification records, preferences and Celery fan-out; no device-token registry or push SDK | FCM is a candidate; requires mobile registration, backend token storage and platform setup |
 | Monitoring | Console logging and admin health indicators; no crash/APM provider | Sentry is a candidate; requires PII filtering, release tagging and alert ownership |
@@ -57,7 +58,7 @@ Required backend work in a later stage:
 The Flutter client should only receive a checkout reference or provider-hosted
 checkout result. It must never hold the secret key or grant an entitlement.
 
-### Cloudflare R2: media storage and CDN
+### Cloudflare R2: selected media storage and CDN
 
 R2 exposes an S3-compatible API and supports server-generated presigned GET,
 PUT, HEAD and DELETE URLs. Its current documentation notes that presigned URLs
@@ -65,6 +66,11 @@ use the R2 S3 endpoint and are not supported through custom domains. That is
 important for Danivix: retain backend authorization and use a controlled CDN or
 tokenized delivery path rather than assuming a custom-domain URL is equivalent
 to a private signed URL.
+
+The repository now supports R2 account-derived endpoints, region `auto`,
+server-only presigned PUT/GET helpers, configurable expirations, and
+fail-closed bucket creation outside local development. This is code support, not
+Cloudflare configuration or connectivity evidence.
 
 Required staging work:
 
@@ -229,4 +235,4 @@ Outstanding decisions are provider selection, Flutterwave marketplace approval,
 R2 delivery design, email provider/domain, FCM scope for web, Sentry retention,
 staging hosting ownership, target RPO/RTO and the accountable on-call owner.
 
-No provider is connected or operational as a result of this plan.
+No external provider is connected or operational as a result of this plan.
