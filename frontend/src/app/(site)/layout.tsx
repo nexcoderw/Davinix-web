@@ -1,18 +1,7 @@
-import { MobileNavigation } from "@/components/layout/MobileNavigation";
-import { IncomingCallMonitor } from "@/components/calls/IncomingCallMonitor";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteShell } from "@/components/layout/SiteShell";
 
 export default function SiteLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <div className="site-frame">
-      <SiteHeader />
-      {children}
-      <SiteFooter />
-      <MobileNavigation />
-      <IncomingCallMonitor />
-    </div>
-  );
+  return <SiteShell>{children}</SiteShell>;
 }
