@@ -6,6 +6,8 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { HomeErrorState } from "@/components/states/HomeErrorState";
 import { CatalogError, getExploreCatalog } from "@/lib/catalog/api";
 import type { CatalogTitle } from "@/lib/catalog/types";
+import { StoryGrid } from "@/components/writing/StoryCard";
+import { getPublicTextStories } from "@/lib/writing/api";
 
 export const dynamic = "force-dynamic";
 
@@ -25,10 +27,13 @@ export default async function ExplorePage({
 }) {
   const params = await searchParams;
   try {
-    const catalog = await getExploreCatalog({
-      genre: params.genre,
-      contentType: params.type,
-    });
+    const [catalog, textStories] = await Promise.all([
+      getExploreCatalog({
+        genre: params.genre,
+        contentType: params.type,
+      }),
+      getPublicTextStories().catch(() => []),
+    ]);
     const ordered =
       params.sort === "new"
         ? [catalog.recent, catalog.featured, catalog.recommended]
@@ -78,6 +83,26 @@ export default async function ExplorePage({
               <EmptyState />
             )}
           </section>
+          {textStories.length ? (
+            <section
+              className="browse-stories"
+              aria-labelledby="browse-stories-title"
+            >
+              <div className="section-heading">
+                <div>
+                  <span className="eyebrow">FROM THE COMMUNITY</span>
+                  <h2 id="browse-stories-title">Published stories</h2>
+                </div>
+                <Link className="text-button" href="/#recent-stories">
+                  View all
+                </Link>
+              </div>
+              <StoryGrid
+                stories={textStories.slice(0, 8)}
+                label="Published community stories"
+              />
+            </section>
+          ) : null}
         </div>
       </main>
     );
