@@ -1,23 +1,28 @@
 :root {
   color-scheme: dark;
-  --color-bg: #090817;
-  --color-bg-deep: #05040d;
-  --color-bg-raised: #11101e;
-  --color-admin-horizon: #0b1020;
-  --color-surface: #1c1930;
-  --color-surface-strong: #292343;
-  --color-surface-soft: rgb(28 25 48 / 72%);
-  --color-primary: #8b5cf6;
-  --color-primary-bright: #a855f7;
-  --color-accent-blue: #2563eb;
-  --color-lavender: #c5a3ff;
-  --color-text: #f5f3ff;
-  --color-text-muted: #b9b4ca;
-  --color-border: rgb(197 163 255 / 28%);
-  --color-border-subtle: rgb(185 180 202 / 16%);
-  --color-error: #ff5c77;
-  --color-success: #3ddc97;
-  --color-warning: #ffbe55;
+  --color-bg: #15111c;
+  --color-bg-deep: #15111c;
+  --color-bg-raised: #211b2b;
+  --color-admin-horizon: #211b2b;
+  --color-surface: #211b2b;
+  --color-surface-strong: #2b2335;
+  --color-surface-soft: rgb(43 35 53 / 82%);
+  --color-primary: #c49ae8;
+  --color-primary-bright: #c49ae8;
+  --color-primary-button: #542078;
+  --color-primary-hover: #693092;
+  --color-primary-pressed: #451961;
+  --color-accent-blue: #8051ad;
+  --color-lavender: #c49ae8;
+  --color-text: #f5f0fa;
+  --color-text-muted: #a79bb5;
+  --color-text-secondary: #c4bacf;
+  --color-border: #403549;
+  --color-border-subtle: rgb(64 53 73 / 72%);
+  --color-error: #fca5a5;
+  --color-success: #86efac;
+  --color-warning: #fcd34d;
+  --color-info: #c49ae8;
   --color-cinematic-gold: #f4ce80;
   --color-reader-paper: #f4efe6;
   --color-reader-paper-alt: #ebe2d4;
@@ -31,10 +36,10 @@
   --color-auth-field: #121a2a;
   --color-auth-field-border: #44506a;
   --color-auth-card: rgb(8 16 32 / 91%);
-  --glass-fill: rgb(28 25 48 / 62%);
-  --glass-fill-strong: rgb(28 25 48 / 82%);
-  --glass-blur: 20px;
-  --glass-saturation: 135%;
+  --glass-fill: rgb(33 27 43 / 82%);
+  --glass-fill-strong: rgb(33 27 43 / 96%);
+  --glass-blur: 16px;
+  --glass-saturation: 120%;
   --gradient-brand: linear-gradient(
     135deg,
     #6d28d9 0%,
@@ -52,8 +57,8 @@
   --space-4: 1rem;
   --space-5: 1.25rem;
   --space-6: 1.5rem;
-  --space-10: 2.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
   --radius-sm: 0.5rem;
@@ -61,14 +66,15 @@
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
   --radius-round: 999px;
-  --shadow-glass: 0 24px 80px rgb(0 0 0 / 38%);
-  --shadow-glow: 0 0 48px rgb(139 92 246 / 28%);
-  --shadow-card: 0 18px 48px rgb(0 0 0 / 32%);
+  --shadow-glass: 0 18px 48px rgb(0 0 0 / 28%);
+  --shadow-glow: 0 0 32px rgb(84 32 120 / 18%);
+  --shadow-card: 0 10px 28px rgb(0 0 0 / 26%);
   --shadow-reader-book: 0 32px 90px rgb(0 0 0 / 52%);
   --shadow-auth: 0 28px 90px rgb(0 0 0 / 52%);
   --shadow-onboarding-selected:
     0 0 0 2px var(--color-primary), 0 0 24px rgb(139 92 246 / 24%);
   --content-max: 90rem;
+  --content-readable: 48rem;
   --header-height: 4rem;
   --mobile-nav-height: 4.5rem;
   --duration-fast: 140ms;
@@ -76,8 +82,11 @@
   --duration-emphasis: 420ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
+  --breakpoint-tablet: 37.5rem;
+  --breakpoint-desktop: 64rem;
+  --breakpoint-wide: 90rem;
   font-family:
-    Inter,
+    Outfit,
     ui-sans-serif,
     system-ui,
     -apple-system,
@@ -88,26 +97,63 @@
   text-rendering: optimizeLegibility;
 }
 
+@font-face {
+  font-family: Outfit;
+  src: url("/fonts/Outfit.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Outfit;
+  src: url("/fonts/Outfit-Medium.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Outfit;
+  src: url("/fonts/Outfit-SemiBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Outfit;
+  src: url("/fonts/Outfit-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-bg: #f0eaf8;
-  --color-bg-deep: #fbf8ff;
+  --color-bg: #faf9fc;
+  --color-bg-deep: #faf9fc;
   --color-bg-raised: #ffffff;
-  --color-admin-horizon: #e7dff2;
+  --color-admin-horizon: #f5f0fa;
   --color-surface: #ffffff;
-  --color-surface-strong: #e1d7f0;
-  --color-surface-soft: rgb(255 255 255 / 78%);
-  --color-primary: #4c4580;
-  --color-primary-bright: #6d63a7;
-  --color-accent-blue: #3659a8;
-  --color-lavender: #4c4580;
-  --color-text: #2f2a55;
-  --color-text-muted: #5e5879;
-  --color-border: rgb(76 69 128 / 38%);
-  --color-border-subtle: rgb(76 69 128 / 18%);
-  --color-error: #b4233d;
-  --color-success: #137a3d;
-  --color-warning: #9a5608;
+  --color-surface-strong: #f5f0fa;
+  --color-surface-soft: rgb(245 240 250 / 82%);
+  --color-primary: #542078;
+  --color-primary-bright: #693092;
+  --color-primary-button: #542078;
+  --color-primary-hover: #693092;
+  --color-primary-pressed: #451961;
+  --color-accent-blue: #8051ad;
+  --color-lavender: #542078;
+  --color-text: #211b2e;
+  --color-text-muted: #756e80;
+  --color-text-secondary: #625b70;
+  --color-border: #e5dfeb;
+  --color-border-subtle: #e5dfeb;
+  --color-error: #b91c1c;
+  --color-success: #166534;
+  --color-warning: #92400e;
+  --color-info: #542078;
   --color-cinematic-gold: #7b551a;
   --color-auth-light: #fbf8ff;
   --color-auth-ink: #2f2a55;
@@ -115,21 +161,16 @@
   --color-auth-field: #ffffff;
   --color-auth-field-border: #9b93bc;
   --color-auth-card: rgb(255 255 255 / 92%);
-  --glass-fill: rgb(255 255 255 / 70%);
-  --glass-fill-strong: rgb(255 255 255 / 88%);
-  --gradient-brand: linear-gradient(
-    135deg,
-    #4c4580 0%,
-    #6d63a7 52%,
-    #8e7cc3 100%
-  );
+  --glass-fill: rgb(255 255 255 / 88%);
+  --glass-fill-strong: rgb(255 255 255 / 98%);
+  --gradient-brand: linear-gradient(135deg, #542078 0%, #8051ad 100%);
   --gradient-cinematic: radial-gradient(
     circle at 50% 0%,
-    #e1d7f0 0%,
-    #fbf8ff 64%
+    #f5f0fa 0%,
+    #faf9fc 64%
   );
-  --shadow-glass: 0 20px 54px rgb(47 42 85 / 15%);
-  --shadow-glow: 0 0 42px rgb(109 99 167 / 18%);
-  --shadow-card: 0 16px 40px rgb(47 42 85 / 12%);
-  --shadow-auth: 0 24px 72px rgb(47 42 85 / 18%);
+  --shadow-glass: 0 18px 48px rgb(33 27 46 / 12%);
+  --shadow-glow: 0 0 32px rgb(84 32 120 / 10%);
+  --shadow-card: 0 10px 28px rgb(33 27 46 / 10%);
+  --shadow-auth: 0 24px 72px rgb(33 27 46 / 14%);
 }
