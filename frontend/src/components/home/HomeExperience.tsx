@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons/Icon";
 import type { TextStory } from "@/lib/writing/types";
+import { StoryGrid } from "@/components/writing/StoryCard";
 import { HOME_ARTWORK, homeCardArtwork } from "./homeArtwork";
 
 function storyArtwork(story: TextStory, index: number): string {
@@ -83,29 +84,7 @@ export function HomeExperience({ stories }: { stories: TextStory[] }) {
               </div>
               <span>{stories.length} published</span>
             </div>
-            <div className="story-card-grid">
-              {stories.map((story, index) => (
-                <Link
-                  className="story-home-card"
-                  href={`/stories/read/${story.id}`}
-                  key={story.id}
-                >
-                  <span className="story-home-card__art">
-                    <img src={storyArtwork(story, index)} alt="" />
-                    <span className="story-home-card__badge">Read</span>
-                  </span>
-                  <span className="story-home-card__copy">
-                    <strong>{story.title}</strong>
-                    <small>
-                      {[story.genreName, story.ownerName]
-                        .filter(Boolean)
-                        .join(" · ") || "DANIVIX original"}
-                    </small>
-                    <span>{story.synopsis}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
+            <StoryGrid stories={stories} label="Recent published stories" />
           </section>
         )}
 
