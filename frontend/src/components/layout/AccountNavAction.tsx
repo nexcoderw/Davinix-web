@@ -5,23 +5,39 @@ import { useEffect, useState } from "react";
 import { browserCurrentUser } from "@/lib/auth/client";
 import type { AuthenticatedUser } from "@/lib/auth/types";
 
-export function AccountNavAction() {
+export function AccountNavAction({
+  userOverride,
+  userOverrideLoaded = false,
+}: {
+  userOverride?: AuthenticatedUser | null;
+  userOverrideLoaded?: boolean;
+}) {
   const [user, setUser] = useState<AuthenticatedUser | null | undefined>();
+  const hasOverride = userOverrideLoaded;
   useEffect(() => {
+    if (hasOverride) {
+      setUser(userOverride);
+      return;
+    }
     let active = true;
     const profileUpdated = (event: Event) => {
       const updated = (event as CustomEvent<AuthenticatedUser>).detail;
       if (active && updated) setUser(updated);
     };
+    const profileCleared = () => {
+      if (active) setUser(null);
+    };
     window.addEventListener("danivix:profile-updated", profileUpdated);
+    window.addEventListener("danivix:profile-cleared", profileCleared);
     browserCurrentUser()
       .then((value) => active && setUser(value))
       .catch(() => active && setUser(null));
     return () => {
       active = false;
       window.removeEventListener("danivix:profile-updated", profileUpdated);
+      window.removeEventListener("danivix:profile-cleared", profileCleared);
     };
-  }, []);
+  }, [hasOverride, userOverride]);
   if (user === undefined)
     return (
       <span
