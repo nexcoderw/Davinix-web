@@ -47,7 +47,8 @@ const writeFields: Record<string, Set<string>> = {
   "POST comment-report": new Set(["reason", "details"]),
   "POST movie-reviews": new Set(["rating", "review_text"]),
   "POST story-like": new Set(),
-  "POST story-comments": new Set(["content"]),
+  "POST story-comments": new Set(["content", "parent_id"]),
+  "POST story-comment-like": new Set(),
   "POST reader-presence": new Set(),
   "POST conversations": new Set(["recipient_id"]),
   "POST conversation-message": new Set(["content"]),
@@ -100,6 +101,13 @@ const writeFields: Record<string, Set<string>> = {
   ]),
   "POST admin-story-action": new Set(["reason"]),
   "DELETE admin-story": new Set(["reason"]),
+  "POST admin-user-restrict": new Set(["reason"]),
+  "POST admin-user-restore": new Set(),
+  "POST admin-creator-verify": new Set(["verified", "reason"]),
+  "POST admin-publication-review": new Set(["decision", "reason"]),
+  "POST admin-moderation-decision": new Set(["decision", "reason"]),
+  "POST admin-payout-review": new Set(["decision", "reason"]),
+  "PATCH admin-setting": new Set(["value", "reason"]),
 };
 
 interface Target {
@@ -155,7 +163,17 @@ export function resolvePlatformTarget(
     "admin/access",
     "admin/stories",
     "admin/stories/options",
+    "admin/users",
+    "admin/creators",
+    "admin/movies",
     "admin/moderation",
+    "admin/ai/jobs",
+    "admin/billing/transactions",
+    "admin/billing/subscriptions",
+    "admin/billing/credits",
+    "admin/payouts",
+    "admin/analytics",
+    "admin/settings",
     "admin/audit-logs",
     "admin/system/health",
   ]);
@@ -184,9 +202,10 @@ export function resolvePlatformTarget(
   if (
     segments[0] === "stories" &&
     isStableId(id ?? "") &&
-    ["likes", "comments"].includes(third ?? "")
+    ["likes", "comments", "readers"].includes(third ?? "")
   ) {
     if (method === "GET") return { path: `${joined}/`, publicRead: true };
+    if (third === "readers") return null;
     if (method === "POST")
       return {
         path: `${joined}/`,
@@ -194,6 +213,70 @@ export function resolvePlatformTarget(
       };
     if (method === "DELETE" && third === "likes") return { path: `${joined}/` };
   }
+
+  if (
+    segments[0] === "admin" &&
+    segments[1] === "users" &&
+    isStableId(id ?? "")
+  ) {
+    if (segments.length === 3 && method === "GET")
+      return { path: `${joined}/` };
+    if (
+      segments.length === 4 &&
+      method === "POST" &&
+      segments[3] === "restrict"
+    )
+      return { path: `${joined}/`, rule: "POST admin-user-restrict" };
+    if (segments.length === 4 && method === "POST" && segments[3] === "restore")
+      return { path: `${joined}/`, rule: "POST admin-user-restore" };
+  }
+  if (
+    segments[0] === "admin" &&
+    segments[1] === "creators" &&
+    isStableId(id ?? "") &&
+    segments[3] === "verify" &&
+    method === "POST"
+  )
+    return { path: `${joined}/`, rule: "POST admin-creator-verify" };
+  if (
+    segments[0] === "admin" &&
+    segments[1] === "movies" &&
+    isStableId(id ?? "") &&
+    segments.length === 3 &&
+    method === "GET"
+  )
+    return { path: `${joined}/` };
+  if (
+    segments[0] === "admin" &&
+    segments[1] === "publications" &&
+    isStableId(id ?? "") &&
+    segments[2] === "review" &&
+    method === "POST"
+  )
+    return { path: `${joined}/`, rule: "POST admin-publication-review" };
+  if (
+    segments[0] === "admin" &&
+    segments[1] === "moderation" &&
+    isStableId(id ?? "") &&
+    segments[2] === "decision" &&
+    method === "POST"
+  )
+    return { path: `${joined}/`, rule: "POST admin-moderation-decision" };
+  if (
+    segments[0] === "admin" &&
+    segments[1] === "payouts" &&
+    isStableId(id ?? "") &&
+    segments[2] === "review" &&
+    method === "POST"
+  )
+    return { path: `${joined}/`, rule: "POST admin-payout-review" };
+  if (
+    segments[0] === "admin" &&
+    segments[1] === "settings" &&
+    segments.length === 3 &&
+    method === "PATCH"
+  )
+    return { path: `${joined}/`, rule: "PATCH admin-setting" };
 
   if (joined === "me/calls" && method === "POST")
     return { path: `${joined}/`, rule: "POST calls" };
@@ -228,6 +311,17 @@ export function resolvePlatformTarget(
     return {
       path: `${joined}/`,
       rule: "POST reader-presence",
+    };
+  if (
+    segments[0] === "story-comments" &&
+    isStableId(id ?? "") &&
+    segments[2] === "likes" &&
+    segments.length === 3 &&
+    ["POST", "DELETE"].includes(method)
+  )
+    return {
+      path: `${joined}/`,
+      ...(method === "POST" ? { rule: "POST story-comment-like" } : {}),
     };
   if (
     segments[0] === "story-comments" &&
