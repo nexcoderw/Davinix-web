@@ -29,6 +29,15 @@ const navigation = [
   { label: "Categories", href: "/admin/categories", icon: "compass" },
   { label: "Media Library", href: "/admin/media", icon: "play" },
   { label: "Users", href: "/admin/users", icon: "user" },
+  { label: "Creators", href: "/admin/creators", icon: "user" },
+  { label: "Movies", href: "/admin/movies", icon: "film" },
+  { label: "Moderation", href: "/admin/moderation", icon: "compass" },
+  { label: "AI jobs", href: "/admin/jobs", icon: "sparkles" },
+  { label: "Transactions", href: "/admin/transactions", icon: "library" },
+  { label: "Payouts", href: "/admin/payouts", icon: "bookmark" },
+  { label: "Analytics", href: "/admin/analytics", icon: "compass" },
+  { label: "Audit logs", href: "/admin/audit-logs", icon: "library" },
+  { label: "System health", href: "/admin/health", icon: "sparkles" },
   { label: "Settings", href: "/admin/settings", icon: "sparkles" },
 ] as const;
 
