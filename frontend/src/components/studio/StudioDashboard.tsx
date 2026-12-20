@@ -100,7 +100,27 @@ export function StudioDashboard() {
         ) : null}
         {error ? (
           <div className="studio-status studio-status--error" role="alert">
-            {error}
+            <p>{error}</p>
+            <button
+              className="button button--secondary button--compact"
+              type="button"
+              onClick={() => {
+                setError("");
+                setLoading(true);
+                void listSourceStories()
+                  .then((items) => setStories(items))
+                  .catch((reason: unknown) => {
+                    setError(
+                      reason instanceof StudioError && reason.status === 401
+                        ? "Your session expired. Sign in again to continue writing."
+                        : "Your stories could not be loaded. Please try again.",
+                    );
+                  })
+                  .finally(() => setLoading(false));
+              }}
+            >
+              Try again
+            </button>
           </div>
         ) : null}
 
