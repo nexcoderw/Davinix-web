@@ -48,8 +48,12 @@ function ProfileStoryCard({
   story: TextStory;
   index: number;
 }) {
+  const href =
+    story.status === "published"
+      ? `/stories/read/${story.id}`
+      : `/stories/manage/${story.id}`;
   return (
-    <Link className="profile-film-card" href={`/stories/read/${story.id}`}>
+    <Link className="profile-film-card" href={href}>
       <div className="profile-film-card__art">
         <MediaArtwork
           src={story.coverUrl || cinematicArtwork(index)}
@@ -231,10 +235,8 @@ export function AccountProfile() {
           <button className="is-active" type="button">
             <Icon name="user" /> Edit Profile
           </button>
-          <Link href="/billing">◎ Account</Link>
-          <Link href="/account">▢ Privacy</Link>
+          <Link href="/billing">◎ Billing & plans</Link>
           <Link href="/notifications">♧ Notifications</Link>
-          <Link href="/account">⌁ Connected Accounts</Link>
           <button type="button" onClick={() => void logOut()}>
             Sign out
           </button>
@@ -282,7 +284,11 @@ export function AccountProfile() {
                   </label>
                   <label>
                     Username
-                    <input value={user.username} readOnly />
+                    <input
+                      aria-label="Username"
+                      value={user.username}
+                      readOnly
+                    />
                   </label>
                 </div>
                 <label>
@@ -305,7 +311,7 @@ export function AccountProfile() {
                   </label>
                   <label>
                     Email
-                    <input value={user.email} readOnly />
+                    <input aria-label="Email" value={user.email} readOnly />
                   </label>
                 </div>
               </div>
