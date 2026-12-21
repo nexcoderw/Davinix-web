@@ -62,6 +62,11 @@ describe("StoryManuscript", () => {
       screen.getByRole("heading", { name: "The Map", level: 2 }),
     ).toBeVisible();
     expect(screen.getByText("A new road appeared.")).toBeVisible();
+    expect(
+      screen.getByText(
+        "Swipe or scroll sideways to turn chapters. Arrow keys also work.",
+      ),
+    ).toBeVisible();
   });
 
   it("turns chapters with keyboard and visible chapter controls", () => {
