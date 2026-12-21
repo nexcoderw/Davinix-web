@@ -419,6 +419,7 @@ export function StoryManuscript({
               <StoryEngagement
                 storyId={story.id}
                 storyTitle={story.title}
+                storyCoverUrl={story.coverUrl}
                 ownerProfileId={story.ownerProfileId}
                 ownerUserId={story.ownerUserId}
               />
