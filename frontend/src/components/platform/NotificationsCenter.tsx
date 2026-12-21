@@ -13,6 +13,9 @@ import type {
   NotificationPreferences,
 } from "@/lib/platform/types";
 import { MediaArtwork } from "@/components/catalog/MediaArtwork";
+import { StoryEngagement } from "@/components/story/StoryEngagement";
+import { getPublicTextStory } from "@/lib/writing/api";
+import type { TextStory } from "@/lib/writing/types";
 
 type PreferenceKey =
   | "new_follower_enabled"
@@ -50,6 +53,11 @@ export function NotificationsCenter() {
     useState<PreferenceKey | null>(null);
   const [notice, setNotice] = useState("");
   const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [selectedItem, setSelectedItem] = useState<NotificationItem | null>(
+    null,
+  );
+  const [selectedStory, setSelectedStory] = useState<TextStory | null>(null);
+  const [storyLoading, setStoryLoading] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -73,6 +81,20 @@ export function NotificationsCenter() {
   }, []);
 
   useEffect(() => void load(), [load]);
+
+  useEffect(() => {
+    if (!selectedItem) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedItem(null);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.addEventListener("keydown", closeOnEscape);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [selectedItem]);
 
   async function markRead(id: string) {
     setUpdatingId(id);
@@ -148,6 +170,26 @@ export function NotificationsCenter() {
       );
     } finally {
       setSavingPreference(null);
+    }
+  }
+
+  async function openNotification(item: NotificationItem) {
+    setSelectedItem(item);
+    setSelectedStory(null);
+    setStoryLoading(false);
+    if (!item.is_read) void markRead(item.id);
+
+    const storyMatch = item.destination_path.match(
+      /^\/stories\/(?:read\/)?([^/?#]+)(?:[/?#]|$)/,
+    );
+    if (!storyMatch) return;
+    setStoryLoading(true);
+    try {
+      setSelectedStory(await getPublicTextStory(storyMatch[1]));
+    } catch {
+      setSelectedStory(null);
+    } finally {
+      setStoryLoading(false);
     }
   }
 
@@ -257,9 +299,13 @@ export function NotificationsCenter() {
               </div>
               <div className="platform-actions">
                 {item.destination_path ? (
-                  <Link className="text-link" href={item.destination_path}>
+                  <button
+                    className="text-link notification-row__open"
+                    type="button"
+                    onClick={() => void openNotification(item)}
+                  >
                     Open
-                  </Link>
+                  </button>
                 ) : null}
                 {!item.is_read ? (
                   <button
@@ -300,6 +346,98 @@ export function NotificationsCenter() {
           </div>
         ) : null}
       </section>
+      {selectedItem ? (
+        <div className="notification-dialog" role="presentation">
+          <button
+            className="notification-dialog__backdrop"
+            type="button"
+            aria-label="Close notification"
+            onClick={() => setSelectedItem(null)}
+          />
+          <section
+            className="notification-dialog__surface"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="notification-dialog-title"
+          >
+            <div className="notification-dialog__media">
+              {selectedStory?.coverUrl ? (
+                <MediaArtwork
+                  src={selectedStory.coverUrl}
+                  alt={`${selectedStory.title} cover`}
+                />
+              ) : selectedItem.actor ? (
+                <MediaArtwork
+                  src={selectedItem.actor.avatar_url}
+                  alt={
+                    selectedItem.actor.display_name ||
+                    selectedItem.actor.username
+                  }
+                />
+              ) : (
+                <span aria-hidden="true">D</span>
+              )}
+              {selectedStory ? (
+                <div className="notification-dialog__media-caption">
+                  <span className="eyebrow">
+                    {selectedStory.genreName || "ORIGINAL STORY"}
+                  </span>
+                  <strong>{selectedStory.title}</strong>
+                </div>
+              ) : null}
+            </div>
+            <div className="notification-dialog__content">
+              <header className="notification-dialog__header">
+                <div>
+                  <span className="eyebrow">RECENT ACTIVITY</span>
+                  <h2 id="notification-dialog-title">
+                    {selectedItem.actor?.display_name || selectedItem.title}
+                  </h2>
+                </div>
+                <button
+                  className="notification-dialog__close"
+                  type="button"
+                  aria-label="Close notification"
+                  onClick={() => setSelectedItem(null)}
+                >
+                  ×
+                </button>
+              </header>
+              <div className="notification-dialog__message">
+                <p>{selectedItem.message || selectedItem.title}</p>
+                <time dateTime={selectedItem.created_at}>
+                  {new Date(selectedItem.created_at).toLocaleString()}
+                </time>
+              </div>
+              {storyLoading ? (
+                <div className="notification-dialog__loading">
+                  Loading story…
+                </div>
+              ) : selectedStory ? (
+                <StoryEngagement
+                  storyId={selectedStory.id}
+                  storyTitle={selectedStory.title}
+                  storyCoverUrl={selectedStory.coverUrl}
+                  ownerProfileId={selectedStory.ownerProfileId}
+                  ownerUserId={selectedStory.ownerUserId}
+                  commentsInline
+                />
+              ) : null}
+              <div className="notification-dialog__actions">
+                {selectedItem.destination_path ? (
+                  <Link
+                    className="button button--secondary"
+                    href={selectedItem.destination_path}
+                    onClick={() => setSelectedItem(null)}
+                  >
+                    Open story
+                  </Link>
+                ) : null}
+              </div>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </main>
   );
 }
