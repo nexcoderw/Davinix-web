@@ -30,6 +30,10 @@
   --color-reader-muted: #6c6073;
   --color-reader-rule: rgb(80 62 96 / 20%);
   --color-black: #000000;
+  --color-social-dialog: #1f2024;
+  --color-social-dialog-text: #f5f5f5;
+  --color-social-dialog-muted: rgb(255 255 255 / 60%);
+  --color-social-dialog-rule: rgb(255 255 255 / 10%);
   --color-auth-light: #f7f7fb;
   --color-auth-ink: #111426;
   --color-auth-muted: #60657a;
@@ -40,6 +44,15 @@
   --glass-fill-strong: rgb(33 27 43 / 96%);
   --glass-blur: 16px;
   --glass-saturation: 120%;
+  --reader-glass-blur: 18px;
+  --reader-glass-fill: rgb(21 17 28 / 86%);
+  --reader-featured-glass-fill: rgb(21 17 28 / 62%);
+  --reader-glass-opaque: #211b2b;
+  --reader-glass-border: rgb(255 255 255 / 24%);
+  --reader-artwork-text: #ffffff;
+  --reader-artwork-muted: #e5ddec;
+  --reader-artwork-scrim: rgb(21 17 28 / 48%);
+  --reader-artwork-chip: rgb(21 17 28 / 88%);
   --gradient-brand: linear-gradient(
     135deg,
     #6d28d9 0%,
@@ -75,6 +88,19 @@
     0 0 0 2px var(--color-primary), 0 0 24px rgb(139 92 246 / 24%);
   --content-max: 90rem;
   --content-readable: 48rem;
+  --reader-content-max: 80rem;
+  --reader-page-inset: clamp(1rem, 2.5vw, 2rem);
+  --reader-dock-max: 27.5rem;
+  --reader-dock-height: 4rem;
+  --reader-dock-clearance: 5.75rem;
+  --reader-sidebar-width: 14rem;
+  --reader-rail-width: 5rem;
+  --reader-cover-min: 10.5rem;
+  --reader-control-height: 3rem;
+  --reader-form-height: 3.5rem;
+  --reader-radius-featured: 1.25rem;
+  --reader-shadow-card: 0 2px 12px rgb(0 0 0 / 14%);
+  --reader-shadow-dock: 0 8px 28px rgb(0 0 0 / 24%);
   --header-height: 4rem;
   --mobile-nav-height: 4.5rem;
   --duration-fast: 140ms;
@@ -131,13 +157,13 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-bg: #faf9fc;
-  --color-bg-deep: #faf9fc;
+  --color-bg: #ffffff;
+  --color-bg-deep: #ffffff;
   --color-bg-raised: #ffffff;
   --color-admin-horizon: #f5f0fa;
   --color-surface: #ffffff;
-  --color-surface-strong: #f5f0fa;
-  --color-surface-soft: rgb(245 240 250 / 82%);
+  --color-surface-strong: #f8f9fb;
+  --color-surface-soft: rgb(248 249 251 / 92%);
   --color-primary: #542078;
   --color-primary-bright: #693092;
   --color-primary-button: #542078;
@@ -146,10 +172,10 @@
   --color-accent-blue: #8051ad;
   --color-lavender: #542078;
   --color-text: #211b2e;
-  --color-text-muted: #756e80;
+  --color-text-muted: #6b7280;
   --color-text-secondary: #625b70;
-  --color-border: #e5dfeb;
-  --color-border-subtle: #e5dfeb;
+  --color-border: #e5e7eb;
+  --color-border-subtle: #e5e7eb;
   --color-error: #b91c1c;
   --color-success: #166534;
   --color-warning: #92400e;
@@ -161,8 +187,14 @@
   --color-auth-field: #ffffff;
   --color-auth-field-border: #9b93bc;
   --color-auth-card: rgb(255 255 255 / 92%);
+  --color-social-dialog: #ffffff;
+  --color-social-dialog-text: #211b2e;
+  --color-social-dialog-muted: #6b7280;
+  --color-social-dialog-rule: #e5e7eb;
   --glass-fill: rgb(255 255 255 / 88%);
   --glass-fill-strong: rgb(255 255 255 / 98%);
+  --reader-shadow-card: 0 2px 12px rgb(33 27 46 / 7%);
+  --reader-shadow-dock: 0 8px 28px rgb(33 27 46 / 14%);
   --gradient-brand: linear-gradient(135deg, #542078 0%, #8051ad 100%);
   --gradient-cinematic: radial-gradient(
     circle at 50% 0%,
