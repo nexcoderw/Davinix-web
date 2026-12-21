@@ -407,22 +407,25 @@ export function StoryManuscript({
             </div>
           )}
 
-          {chapterCount > 1 ? (
-            <p className="book-reader__hint">
-              Swipe or scroll sideways to turn chapters. Arrow keys also work.
-            </p>
-          ) : null}
+          <div className="book-reader__footer">
+            {chapterCount > 1 ? (
+              <p className="book-reader__hint">
+                Swipe or scroll sideways to turn chapters. Arrow keys also work.
+              </p>
+            ) : (
+              <span />
+            )}
+            {!preview ? (
+              <StoryEngagement
+                storyId={story.id}
+                storyTitle={story.title}
+                ownerProfileId={story.ownerProfileId}
+                ownerUserId={story.ownerUserId}
+              />
+            ) : null}
+          </div>
         </div>
       </div>
-
-      {!preview ? (
-        <StoryEngagement
-          storyId={story.id}
-          storyTitle={story.title}
-          ownerProfileId={story.ownerProfileId}
-          ownerUserId={story.ownerUserId}
-        />
-      ) : null}
     </article>
   );
 }
