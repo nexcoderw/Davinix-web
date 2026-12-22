@@ -106,6 +106,7 @@ const writeFields: Record<string, Set<string>> = {
   "POST admin-creator-verify": new Set(["verified", "reason"]),
   "POST admin-publication-review": new Set(["decision", "reason"]),
   "POST admin-moderation-decision": new Set(["decision", "reason"]),
+  "POST admin-report-decision": new Set(["decision", "reason"]),
   "POST admin-payout-review": new Set(["decision", "reason"]),
   "PATCH admin-setting": new Set(["value", "reason"]),
 };
@@ -167,6 +168,7 @@ export function resolvePlatformTarget(
     "admin/creators",
     "admin/movies",
     "admin/moderation",
+    "admin/reports",
     "admin/ai/jobs",
     "admin/billing/transactions",
     "admin/billing/subscriptions",
@@ -262,6 +264,14 @@ export function resolvePlatformTarget(
     method === "POST"
   )
     return { path: `${joined}/`, rule: "POST admin-moderation-decision" };
+  if (
+    segments[0] === "admin" &&
+    segments[1] === "reports" &&
+    isStableId(id ?? "") &&
+    segments[2] === "decision" &&
+    method === "POST"
+  )
+    return { path: `${joined}/`, rule: "POST admin-report-decision" };
   if (
     segments[0] === "admin" &&
     segments[1] === "payouts" &&
