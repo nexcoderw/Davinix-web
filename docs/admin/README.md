@@ -25,3 +25,8 @@ and staff privilege changes are intentionally deferred.
 
 See [phase-1-admin-foundation.md](phase-1-admin-foundation.md) for the
 architecture, security decisions, validation results and Phase 2 plan.
+
+Phase 3 report work is documented in
+[phase-3-moderation.md](phase-3-moderation.md). It currently provides a
+read-only, permission-protected reports queue using the existing community
+report models.
