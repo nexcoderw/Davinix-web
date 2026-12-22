@@ -19,6 +19,19 @@ const sections: Record<string, AdminResourceConfig> = {
       { key: "is_active", label: "Active" },
       { key: "date_joined", label: "Joined" },
     ],
+    actions: [
+      {
+        label: "Suspend",
+        path: (row) => `admin/users/${row.id}/restrict`,
+        body: (_row, reason) => ({ reason }),
+        tone: "danger",
+      },
+      {
+        label: "Reactivate",
+        path: (row) => `admin/users/${row.id}/restore`,
+        body: (_row, reason) => ({ reason }),
+      },
+    ],
   },
   creators: {
     title: "Creators",
@@ -58,6 +71,51 @@ const sections: Record<string, AdminResourceConfig> = {
       { key: "status", label: "Status" },
       { key: "reason", label: "Reason" },
       { key: "created_at", label: "Created" },
+    ],
+    actions: [
+      {
+        label: "Hide",
+        path: (row) => `admin/moderation/${row.id}/decision`,
+        body: (_row, reason) => ({ decision: "hide", reason }),
+        tone: "danger",
+      },
+      {
+        label: "Restore",
+        path: (row) => `admin/moderation/${row.id}/decision`,
+        body: (_row, reason) => ({ decision: "restore", reason }),
+      },
+      {
+        label: "Dismiss",
+        path: (row) => `admin/moderation/${row.id}/decision`,
+        body: (_row, reason) => ({ decision: "dismiss", reason }),
+      },
+    ],
+  },
+  reports: {
+    title: "Reports",
+    description: "Review submitted reports without exposing reporter identity.",
+    endpoint: "admin/reports",
+    icon: "compass",
+    status: true,
+    columns: [
+      { key: "id", label: "Reference" },
+      { key: "target_type", label: "Content type" },
+      { key: "target_label", label: "Reported resource" },
+      { key: "reason", label: "Reason" },
+      { key: "status", label: "Status" },
+      { key: "created_at", label: "Submitted" },
+    ],
+    actions: [
+      {
+        label: "Resolve",
+        path: (row) => `admin/reports/${row.id}/decision`,
+        body: (_row, reason) => ({ decision: "reviewed", reason }),
+      },
+      {
+        label: "Dismiss",
+        path: (row) => `admin/reports/${row.id}/decision`,
+        body: (_row, reason) => ({ decision: "dismissed", reason }),
+      },
     ],
   },
   jobs: {
