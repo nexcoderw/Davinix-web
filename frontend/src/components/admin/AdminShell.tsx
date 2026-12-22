@@ -32,6 +32,7 @@ const navigation = [
   { label: "Creators", href: "/admin/creators", icon: "user" },
   { label: "Movies", href: "/admin/movies", icon: "film" },
   { label: "Moderation", href: "/admin/moderation", icon: "compass" },
+  { label: "Reports", href: "/admin/reports", icon: "compass" },
   { label: "AI jobs", href: "/admin/jobs", icon: "sparkles" },
   { label: "Transactions", href: "/admin/transactions", icon: "library" },
   { label: "Payouts", href: "/admin/payouts", icon: "bookmark" },
