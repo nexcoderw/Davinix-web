@@ -30,3 +30,18 @@ Phase 3 report work is documented in
 [phase-3-moderation.md](phase-3-moderation.md). It currently provides a
 read-only, permission-protected reports queue using the existing community
 report models.
+
+Phase 4 financial work is documented in
+[phase-4-financial-management.md](phase-4-financial-management.md). Financial
+views are read-only unless an existing audited payout review endpoint supports
+the operation; no real payment or payout is executed by the dashboard.
+
+Phase 5 platform management is documented in
+[phase-5-platform-management.md](phase-5-platform-management.md). Unsupported
+announcement, featured-content, feature-flag and staff-role workflows remain
+explicitly unavailable rather than being represented by fake controls.
+
+The final audit is documented in [phase-6-final-audit.md](phase-6-final-audit.md),
+with operating procedures in [admin-operations-guide.md](admin-operations-guide.md),
+the security checklist in [admin-security-checklist.md](admin-security-checklist.md),
+and staging steps in [admin-staging-validation.md](admin-staging-validation.md).
