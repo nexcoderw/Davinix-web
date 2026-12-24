@@ -39,6 +39,35 @@ Do not run migrations against production or an unidentified database. Do not
 enable R2, payment credentials, email delivery or real announcements during
 initial staging validation.
 
+## DisallowedHost correction
+
+The hosted error occurred because the deployed service was running without the
+production settings environment and therefore retained the base default
+`localhost,127.0.0.1` host list. The container now defaults to
+`config.settings.production`, and the settings append Render's
+`RENDER_EXTERNAL_HOSTNAME` safely to `ALLOWED_HOSTS`. The Blueprint also sets
+the known staging host `davinix-backend.onrender.com`; do not use `*` or an
+entire `onrender.com` wildcard.
+
+Configure these non-secret values on the existing Render service:
+
+```text
+DJANGO_SETTINGS_MODULE=config.settings.production
+DJANGO_DEBUG=false
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,davinix-backend.onrender.com
+DJANGO_CSRF_TRUSTED_ORIGINS=https://davinix-backend.onrender.com
+```
+
+If Render assigns a different hostname, replace the explicit hostname with the
+actual service hostname and keep `RENDER_EXTERNAL_HOSTNAME` (automatically
+provided by Render) enabled. Set `CORS_ALLOWED_ORIGINS` to the future web
+frontend origin, not to `*`.
+
+After saving environment changes, trigger a manual redeploy. Verify
+`https://davinix-backend.onrender.com/health/` returns HTTP 200 and then check
+`/api/v1/health/`. A local code change cannot be reported as a remote fix until
+this redeploy and external check succeed.
+
 ## Free-tier constraints
 
 Render documents that free web services spin down, share 750 free instance
