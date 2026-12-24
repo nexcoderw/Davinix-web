@@ -11,6 +11,7 @@ are names and behavior only; no secret values are included.
 | `DJANGO_SECRET_KEY` | yes | yes | Django signing key; generate in Render |
 | `DJANGO_DEBUG` | yes | no | Must be `false` |
 | `DJANGO_ALLOWED_HOSTS` | yes | no | API hostname(s) |
+| `RENDER_EXTERNAL_HOSTNAME` | automatic | no | Render-provided hostname appended safely to allowed hosts |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | yes | no | HTTPS frontend origin(s) |
 | `CORS_ALLOWED_ORIGINS` | yes | no | Exact frontend origin(s) |
 | `FRONTEND_URL` | yes | no | Password and redirect links |
